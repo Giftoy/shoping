@@ -1,26 +1,41 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconGrid, IconHeart, IconHome, IconUser } from "@/components/icons";
+import { IconCart, IconHeart, IconHome, IconSearch, IconUser } from "@/components/icons";
 
-/** Bottom navigation on phones: home, categories, wishlist, account. */
-export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }) {
+/** Bottom navigation on phones: home, search, cart, wishlist, account. */
+export function TabBar({
+  cart,
+  favorites,
+  signedIn,
+}: {
+  cart: number;
+  favorites: number;
+  signedIn: boolean;
+}) {
   const path = usePathname();
   // Checkout gets the whole screen: no distractions on the way to paying.
   if (path.startsWith("/checkout") || path.startsWith("/pay")) return null;
   const tabs = [
     { href: "/", label: "მთავარი", icon: <IconHome />, on: path === "/" },
     {
-      href: "/catalog",
-      label: "კატეგორიები",
-      icon: <IconGrid />,
-      on: path.startsWith("/catalog") || path.startsWith("/product"),
+      href: "/search",
+      label: "ძებნა",
+      icon: <IconSearch />,
+      on: path.startsWith("/search") || path.startsWith("/catalog") || path.startsWith("/product"),
+    },
+    {
+      href: "/cart",
+      label: "კალათა",
+      icon: <IconCart />,
+      badge: cart,
+      on: path.startsWith("/cart"),
     },
     {
       href: "/favorites",
       label: "სურვილები",
       icon: <IconHeart />,
-      badge: count,
+      badge: favorites,
       on: path.startsWith("/favorites"),
     },
     {
@@ -35,7 +50,7 @@ export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }
       aria-label="ნავიგაცია"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {tabs.map((t) => (
           <li key={t.href}>
             <Link

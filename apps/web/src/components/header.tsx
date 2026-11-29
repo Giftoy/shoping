@@ -7,38 +7,18 @@ import {
   IconHeart,
   IconMenu,
   IconPercent,
-  IconSearch,
   IconUser,
 } from "@/components/icons";
+import { SearchBox as Search } from "@/components/search-box";
 import { TabBar } from "@/components/tab-bar";
 import { cartCount, readFavorites } from "@/lib/cart";
 import { listCategories } from "@/lib/queries";
 import { getActor } from "@/server/actor";
 
-function Search({ className = "" }: { className?: string }) {
-  return (
-    <search className={className}>
-      <form action="/catalog">
-        <label className="flex min-w-0 items-center gap-2 rounded-full border border-transparent bg-card px-4 py-3 focus-within:border-brand/50">
-          <IconSearch />
-          <input
-            name="q"
-            type="search"
-            enterKeyHint="search"
-            placeholder="პროდუქტის ძებნა…"
-            aria-label="ძებნა"
-            className="w-full min-w-0 bg-transparent text-base outline-none"
-          />
-        </label>
-      </form>
-    </search>
-  );
-}
-
 const cat = (c: string) => `/catalog?category=${encodeURIComponent(c)}` as "/catalog";
 
 /**
- * Phones: logo + cart on top, search underneath, main navigation in a bottom tab bar.
+ * Phones: only the logo on top; search, cart and the rest live in the bottom tab bar.
  * Computers: logo, search and icons, then a category bar.
  * The admin button shows only for accounts with the admin role.
  */
@@ -76,10 +56,10 @@ export async function Header() {
               <Link
                 href="/admin"
                 aria-label="ადმინ პანელი"
-                className="inline-flex size-11 items-center justify-center gap-1.5 rounded-full bg-card text-ink md:size-auto md:min-h-10 md:bg-sidebar md:px-3.5 md:text-sm md:font-bold md:text-white"
+                className="hidden min-h-10 items-center justify-center gap-1.5 rounded-full bg-sidebar px-3.5 text-sm font-bold text-white md:inline-flex"
               >
                 <IconGear />
-                <span className="max-md:sr-only">ადმინ პანელი</span>
+                <span>ადმინ პანელი</span>
               </Link>
             )}
             <Link href="/favorites" className={iconLink}>
@@ -91,15 +71,9 @@ export async function Header() {
               <IconUser />
               {actor ? "ჩემი ანგარიში" : "შესვლა"}
             </Link>
-            <Link
-              href="/cart"
-              aria-label={`კალათა, ${count} ნივთი`}
-              className="relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
-            >
-              <span className="grid size-11 place-items-center rounded-full bg-card text-ink md:size-auto md:bg-transparent">
-                <IconCart />
-              </span>
-              <span className="hidden md:inline">კალათა</span>
+            <Link href="/cart" aria-label={`კალათა, ${count} ნივთი`} className={iconLink}>
+              <IconCart />
+              კალათა
               {badge(count)}
             </Link>
           </nav>
@@ -153,10 +127,7 @@ export async function Header() {
           </div>
         </nav>
       </header>
-      <div className="wrap pt-2.5 md:hidden">
-        <Search />
-      </div>
-      <TabBar count={favs.length} signedIn={Boolean(actor)} />
+      <TabBar cart={count} favorites={favs.length} signedIn={Boolean(actor)} />
     </>
   );
 }
