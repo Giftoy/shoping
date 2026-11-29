@@ -13,7 +13,10 @@ export function getProvider(name = process.env.PAYMENT_PROVIDER ?? "test"): Paym
     }
     return testProvider(
       process.env.PAYMENT_WEBHOOK_SECRET ?? "dev-webhook-secret",
-      process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+      process.env.BETTER_AUTH_URL ??
+        process.env.NEXT_PUBLIC_SITE_URL ??
+        process.env.APP_URL ??
+        "http://localhost:3000",
     );
   }
   throw new AppError("NOT_FOUND", `payment provider "${name}" is not configured`);

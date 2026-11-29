@@ -11,7 +11,13 @@ function createClient() {
   if (!url && process.env.NEXT_PHASE !== "phase-production-build") {
     throw new Error("DATABASE_URL is not set");
   }
-  return postgres(url ?? "postgres://build-placeholder/none", { max: 10, ...sslFor(url ?? "") });
+  // prepare: false — managed Postgres (Laravel Cloud, Neon, Supabase) may sit behind a
+  // transaction-mode pooler that cannot keep prepared statements between queries.
+  return postgres(url ?? "postgres://build-placeholder/none", {
+    max: 10,
+    prepare: false,
+    ...sslFor(url ?? ""),
+  });
 }
 
 /** Lazily created so `next build` works without a database. */
