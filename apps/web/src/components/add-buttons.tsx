@@ -1,9 +1,10 @@
 "use client";
-import { Button } from "@molo/ui";
+import { formatGel } from "@kokrochina/core";
+import { Button } from "@kokrochina/ui";
 import { useState, useTransition } from "react";
-import { addLookAction, addVariantAction } from "@/lib/actions";
+import { addBundleAction, addVariantAction } from "@/lib/actions";
 
-export function AddLookButton({ lookId }: { lookId: string }) {
+export function AddBundleButton({ bundleId }: { bundleId: string }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string>();
   return (
@@ -13,53 +14,97 @@ export function AddLookButton({ lookId }: { lookId: string }) {
       disabled={pending}
       onClick={() =>
         start(async () => {
-          const n = await addLookAction(lookId);
+          const n = await addBundleAction(bundleId);
           setMsg(`✓ ${n} ნივთი კალათაშია`);
         })
       }
     >
-      {msg ?? (pending ? "ვამატებ…" : "მთლიანი სახე კალათაში")}
+      {msg ?? (pending ? "ვამატებ…" : "ნაკრები კალათაში")}
     </Button>
   );
 }
 
-export function SizePicker({
-  sizes,
-  best,
+type Variant = { id: string; label: string; priceDelta: number; stock: number };
+
+/** Storage picker + optional trade-in of the shopper's own phone. */
+export function BuyBox({
+  basePrice,
+  variants,
+  tradeIn,
 }: {
-  sizes: Array<{ id: string; size: string; stock: number }>;
-  best?: string;
+  basePrice: number;
+  variants: Variant[];
+  tradeIn?: { model: string; name: string; value: number };
 }) {
-  const initial =
-    sizes.find((s) => s.size === best && s.stock > 0) ?? sizes.find((s) => s.stock > 0);
-  const [selected, setSelected] = useState(initial?.id);
+  const first =
+    variants.find((v) => v.priceDelta === 0 && v.stock > 0) ?? variants.find((v) => v.stock > 0);
+  const [selected, setSelected] = useState(first?.id);
+  const [useTradeIn, setUseTradeIn] = useState(Boolean(tradeIn));
   const [pending, start] = useTransition();
   const [added, setAdded] = useState(false);
+  const v = variants.find((x) => x.id === selected);
+  const price = basePrice + (v?.priceDelta ?? 0);
+  const final = useTradeIn && tradeIn ? Math.max(0, price - tradeIn.value) : price;
+  const many = variants.length > 1;
+
   return (
     <div>
-      <div className="mt-5 mb-2.5 flex justify-between text-sm font-bold">
-        <span>ზომა</span>
-        {best && <span className="text-muted">ყვითელი წერტილი: შენი ზომა</span>}
-      </div>
-      <div className="grid grid-cols-5 gap-2">
-        {sizes.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            disabled={s.stock === 0}
-            aria-pressed={selected === s.id}
-            onClick={() => setSelected(s.id)}
-            className={`relative h-12 cursor-pointer rounded-xl border font-bold disabled:cursor-not-allowed disabled:line-through disabled:opacity-40 ${
-              selected === s.id ? "border-ink bg-ink text-bg" : "border-line bg-bg"
-            }`}
-          >
-            {s.size}
-            {s.size === best && (
-              <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-bg bg-sun" />
-            )}
-          </button>
-        ))}
-      </div>
+      <p
+        className={`mt-3.5 mb-1 font-display text-[28px] font-extrabold ${final < price ? "text-brand" : ""}`}
+      >
+        {formatGel(final)}
+        {final < price && (
+          <s className="ml-2 text-base font-normal text-muted">{formatGel(price)}</s>
+        )}
+      </p>
+      <p className="text-sm text-muted">
+        ან 12 × {formatGel(Math.ceil(final / 1200) * 100)} განვადებით, 0%
+      </p>
+
+      {many && (
+        <>
+          <div className="mt-5 mb-2.5 text-sm font-bold">მეხსიერება</div>
+          <div className="grid grid-cols-3 gap-2">
+            {variants.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                disabled={x.stock === 0}
+                aria-pressed={selected === x.id}
+                onClick={() => setSelected(x.id)}
+                className={`min-h-14 cursor-pointer rounded-xl border leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 ${
+                  selected === x.id ? "border-ink bg-ink text-bg" : "border-line bg-bg"
+                }`}
+              >
+                {x.label}
+                <small className="block text-[13px] font-normal opacity-80">
+                  {x.stock === 0 ? "ამოიწურა" : formatGel(basePrice + x.priceDelta)}
+                </small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {tradeIn && (
+        <label className="mt-2.5 flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3.5 text-[15px]">
+          <input
+            type="checkbox"
+            checked={useTradeIn}
+            onChange={(e) => setUseTradeIn(e.target.checked)}
+            className="mt-1 size-5"
+          />
+          <span>
+            <b className="block">
+              ჩააბარე შენი {tradeIn.name} · −{formatGel(tradeIn.value)}
+            </b>
+            <small className="text-[13px] text-muted">
+              კარგი მდგომარეობა · კურიერი ძველ ტელეფონს ახლის მოტანისას წაიღებს
+            </small>
+          </span>
+        </label>
+      )}
+
       <Button
         variant="brand"
         className="mt-5 w-full"
@@ -67,7 +112,12 @@ export function SizePicker({
         onClick={() =>
           selected &&
           start(async () => {
-            await addVariantAction(selected);
+            await addVariantAction(
+              selected,
+              useTradeIn && tradeIn
+                ? { model: tradeIn.model, storage: 128, condition: "good" }
+                : undefined,
+            );
             setAdded(true);
           })
         }

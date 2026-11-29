@@ -2,10 +2,10 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: molo
-      POSTGRES_PASSWORD: molo
-      POSTGRES_DB: molo
+      POSTGRES_USER: kk
+      POSTGRES_PASSWORD: kk
+      POSTGRES_DB: kk
     ports: ["5432:5432"]
-    volumes: [molo-pg:/var/lib/postgresql/data]
+    volumes: [kk-pg:/var/lib/postgresql/data]
 volumes:
-  molo-pg:
+  kk-pg:

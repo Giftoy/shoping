@@ -1,4 +1,4 @@
-import { formatGel } from "@molo/core";
+import { formatGel } from "@kokrochina/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -12,6 +12,14 @@ const STATUS: Record<string, [string, string]> = {
   packing: ["იფუთება", "bg-[#fff1c9] text-[#7a5600]"],
   out_for_delivery: ["გზაშია", "bg-[#fff1c9] text-[#7a5600]"],
   delivered: ["მიტანილი", "bg-[#dcf3e6] text-[#145f37]"],
+};
+
+const TRADE_IN_STATUS: Record<string, [string, string]> = {
+  quoted: ["შეფასებული", "bg-card"],
+  scheduled: ["კურიერი წაიღებს", "bg-[#fff1c9] text-[#7a5600]"],
+  inspected: ["შემოწმდა", "bg-[#e4e7ff] text-[#2b3a9e]"],
+  accepted: ["მიღებული", "bg-[#dcf3e6] text-[#145f37]"],
+  rejected: ["უარყოფილი", "bg-blush text-brand"],
 };
 
 export default async function SellerPage() {
@@ -37,7 +45,8 @@ export default async function SellerPage() {
         {[
           ["შემოსავალი", formatGel(d.revenue)],
           ["შეკვეთები", String(d.orders)],
-          ["საშუალო ჩეკი", formatGel(d.orders ? Math.round(d.revenue / d.orders) : 0)],
+          ["ჩაბარებული ტელეფონები", String(d.tradeIns)],
+          ["დაბრუნებები", `${(d.returnRate * 100).toFixed(1)}%`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-line px-4 py-3.5">
             <small className="text-[13px] text-muted">{label}</small>
@@ -122,6 +131,37 @@ export default async function SellerPage() {
         </section>
       </div>
 
+      <section className="mt-4 rounded-[18px] border border-line p-[18px]">
+        <h3 className="font-bold">ჩაბარებები</h3>
+        <p className="text-sm text-muted">
+          ბოლო 14 დღეში: {d.tradeIns} ტელეფონი, {formatGel(d.tradeInValue)} კრედიტი
+        </p>
+        <table className="mt-2 w-full border-collapse text-sm">
+          <tbody>
+            {d.recentTradeIns.map((t) => {
+              const [label, cls] = TRADE_IN_STATUS[t.status] ?? [t.status, "bg-card"];
+              return (
+                <tr key={t.id}>
+                  <td className="border-b border-line py-2.5">
+                    {t.model} · {t.storage} GB
+                  </td>
+                  <td className="border-b border-line py-2.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}
+                    >
+                      {label}
+                    </span>
+                  </td>
+                  <td className="border-b border-line py-2.5 text-right tabular-nums">
+                    {formatGel(t.value)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
       {worst && worst.returned > 0 && (
         <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4 rounded-[18px] bg-ink p-[18px] text-bg">
           <div className="font-display text-[34px] font-extrabold text-sun">
@@ -130,7 +170,8 @@ export default async function SellerPage() {
           <div>
             <b>„{worst.name}“ ყველაზე ხშირად ბრუნდება.</b>
             <p className="mt-1 text-[15px] opacity-80">
-              შეამოწმე ზომების ცხრილი: MoLo-ს ზომის პროფილები აჩვენებს, სად არის ცხრილი არაზუსტი.
+              ხშირად მიზეზი თავსებადობაა: მონიშნე თავსებადი მოდელები ზუსტად და კოკროჭინა ამ ნივთს
+              სხვა მოდელის მფლობელებს აღარ შესთავაზებს.
             </p>
           </div>
         </div>

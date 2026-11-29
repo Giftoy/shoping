@@ -1,10 +1,16 @@
 import "server-only";
-import { and, asc, desc, eq, getDb, inArray, schema } from "@molo/db";
+import { and, arrayOverlaps, asc, desc, eq, getDb, inArray, schema } from "@kokrochina/db";
 
-const { products, shops, looks } = schema;
+const { products, shops, bundles, deviceModels } = schema;
 
 export async function listProducts(
-  filter: { category?: string; shop?: string; limit?: number } = {},
+  filter: {
+    category?: string;
+    shop?: string;
+    condition?: "new" | "used";
+    fits?: string;
+    limit?: number;
+  } = {},
 ) {
   const db = getDb();
   const shopRow = filter.shop
@@ -15,19 +21,21 @@ export async function listProducts(
       eq(products.published, true),
       filter.category ? eq(products.category, filter.category) : undefined,
       shopRow ? eq(products.shopId, shopRow.id) : undefined,
+      filter.condition ? eq(products.condition, filter.condition) : undefined,
+      filter.fits ? arrayOverlaps(products.fits, [filter.fits, "*"]) : undefined,
     ),
-    with: { shop: true, variants: true },
+    with: { shop: true, variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
     orderBy: desc(products.createdAt),
     limit: filter.limit,
   });
 }
 
-export type ProductWithShop = Awaited<ReturnType<typeof listProducts>>[number];
+export type ProductFull = Awaited<ReturnType<typeof listProducts>>[number];
 
 export async function getProduct(slug: string) {
   return getDb().query.products.findFirst({
     where: eq(products.slug, slug),
-    with: { shop: true, variants: { orderBy: (v, { asc }) => asc(v.id) } },
+    with: { shop: true, variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
   });
 }
 
@@ -43,9 +51,15 @@ export async function listCategories() {
   return rows.map((r) => r.category);
 }
 
-export async function listLooks() {
-  return getDb().query.looks.findMany({
-    orderBy: asc(looks.position),
+export async function listDeviceModels() {
+  return getDb().query.deviceModels.findMany({
+    orderBy: [asc(deviceModels.brand), desc(deviceModels.tradeInBase)],
+  });
+}
+
+export async function listBundles() {
+  return getDb().query.bundles.findMany({
+    orderBy: asc(bundles.position),
     with: {
       items: {
         orderBy: (i, { asc }) => asc(i.position),
@@ -61,4 +75,10 @@ export async function getVariants(ids: string[]) {
     where: inArray(schema.variants.id, ids),
     with: { product: { with: { shop: true } } },
   });
+}
+
+/** Lowest price of the default variant, for cards. */
+export function displayPrice(p: { price: number; variants: { priceDelta: number }[] }) {
+  const deltas = p.variants.map((v) => v.priceDelta);
+  return p.price + (deltas.includes(0) || !deltas.length ? 0 : Math.min(...deltas));
 }

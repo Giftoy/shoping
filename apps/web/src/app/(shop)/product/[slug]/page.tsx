@@ -1,16 +1,14 @@
-import { formatGel } from "@molo/core";
-import { Garment } from "@molo/ui";
+import { compatibility, formatGel } from "@kokrochina/core";
+import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SizePicker } from "@/components/add-buttons";
+import { BuyBox } from "@/components/add-buttons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
-import { fitFor, getFitProfile } from "@/lib/fit";
-import { getProduct, listProducts } from "@/lib/queries";
+import { getMyDevice } from "@/lib/device";
+import { getProduct, listDeviceModels, listProducts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
-
-const SIZE_ORDER = ["XS", "S", "M", "L", "XL"];
 
 export async function generateMetadata({
   params,
@@ -21,59 +19,120 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const [product, profile] = await Promise.all([getProduct(slug), getFitProfile()]);
+  const [product, device, models] = await Promise.all([
+    getProduct(slug),
+    getMyDevice(),
+    listDeviceModels(),
+  ]);
   if (!product) notFound();
 
-  const fit = fitFor(profile, product.sizeChart);
-  const sizes = [...product.variants].sort(
-    (a, b) => SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size),
-  );
-  const pairs = (await listProducts({ limit: 12 }))
-    .filter((p) => p.id !== product.id && p.category !== product.category)
-    .slice(0, 4);
+  const isPhone = Boolean(product.deviceModelId);
+  const compat = compatibility(product.fits, device?.slug);
+  const fitNames = product.fits.map((f) => models.find((m) => m.slug === f)?.name ?? f).join(", ");
+  const all = await listProducts();
+  const related = isPhone
+    ? all
+        .filter(
+          (p) =>
+            product.deviceModel &&
+            (p.fits.includes(product.deviceModel.slug) || p.fits.includes("*")),
+        )
+        .sort((a, b) => Number(a.fits.includes("*")) - Number(b.fits.includes("*")))
+    : all.filter(
+        (p) =>
+          p.id !== product.id &&
+          p.fits.length > 0 &&
+          (!device || compatibility(p.fits, device.slug) !== "no"),
+      );
+  const warranty = isPhone
+    ? product.condition === "used"
+      ? `კოკროჭინას გარანტია ${product.warrantyMonths} თვე`
+      : `ოფიციალური გარანტია ${product.warrantyMonths / 12} წელი`
+    : null;
 
   return (
     <>
       <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.1fr_1fr]">
         <div className="aspect-[4/5] overflow-hidden rounded-[20px]">
-          <Garment kind={product.garment} color={product.color} />
+          <DeviceArt kind={product.art} color={product.color} />
         </div>
         <div>
           <div className="mb-2.5 text-sm text-muted">
-            <Link href="/catalog">კატალოგი</Link> / {product.category}
+            <Link href="/catalog">კატალოგი</Link> / {product.category} / {product.shop.name}
           </div>
-          <Link href={`/catalog?shop=${product.shop.slug}`} className="text-[15px] text-muted">
-            {product.shop.name}
-          </Link>
-          <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">{product.name}</h1>
-          <p className="mt-3.5 mb-1 font-display text-[28px] font-extrabold">
-            {formatGel(product.price)}
-            {product.compareAtPrice && (
-              <s className="ml-2 text-lg font-normal text-muted">
-                {formatGel(product.compareAtPrice)}
-              </s>
-            )}
-          </p>
-          {fit && (
-            <div className="mt-3 rounded-2xl bg-blush px-3.5 py-3 text-[15px]">
-              <b>შენთვის ზომა {fit.size}</b> · {fit.score}% მოგერგება ({product.shop.name}-ის
-              ზომების ცხრილით, შენი პროფილი: {profile.label})
+          <small className="text-muted">
+            {product.shop.name} · {product.condition === "used" ? "მეორადი" : "ახალი"}
+            {warranty && ` · ${warranty}`}
+          </small>
+          <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{product.name}</h1>
+
+          <BuyBox
+            basePrice={product.price}
+            variants={product.variants}
+            tradeIn={
+              isPhone && device && device.estimate > 0
+                ? { model: device.slug, name: device.name, value: device.estimate }
+                : undefined
+            }
+          />
+
+          {product.specs && (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {[
+                ["ეკრანი", product.specs.screen],
+                ["კამერა", product.specs.camera],
+                ["ბატარეა", product.specs.battery],
+                ...(product.batteryHealth
+                  ? [["ბატარეის მდგომარეობა", `${product.batteryHealth}% · შემოწმებული`]]
+                  : []),
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-card px-3 py-2.5 text-sm">
+                  <small className="text-muted">{label}</small>
+                  <b className="block text-[15px]">{value}</b>
+                </div>
+              ))}
             </div>
           )}
-          <SizePicker sizes={sizes} best={fit?.size} />
-          {product.tryAtHome && (
-            <div className="mt-2.5 rounded-2xl border border-line p-3.5 text-[15px]">
-              <b className="block">მოსინჯე სახლში</b>
-              <small className="text-[13px] text-muted">
-                კურიერი 15 წუთი გელოდება, ზედმეტს უკან წაიღებს უფასოდ.
-              </small>
+
+          {!isPhone && compat !== "unknown" && (
+            <div
+              className={`mt-4 rounded-2xl px-3.5 py-3 text-[15px] ${compat === "no" ? "bg-blush" : "bg-[color-mix(in_srgb,var(--color-sun)_35%,var(--color-bg))]"}`}
+            >
+              {compat === "universal" && (
+                <>
+                  <b>✓ უნივერსალურია.</b> მუშაობს ნებისმიერ USB-C / Bluetooth ტელეფონთან.
+                </>
+              )}
+              {compat === "fits" && (
+                <>
+                  <b>✓ ერგება შენს {device?.name}-ს.</b> გამყიდველმა ზუსტი მოდელი დაადასტურა.
+                </>
+              )}
+              {compat === "no" && (
+                <>
+                  <b>არ ერგება შენს {device?.name}-ს.</b> თავსებადია: {fitNames}.{" "}
+                  <Link
+                    href={`/catalog?category=${encodeURIComponent(product.category)}&mine=1`}
+                    className="font-bold text-brand"
+                  >
+                    ნახე {device?.name}-ის {product.category.toLowerCase()}
+                  </Link>
+                </>
+              )}
             </div>
           )}
+          {!isPhone && compat === "unknown" && product.fits.length > 0 && (
+            <p className="mt-4 rounded-2xl bg-blush px-3.5 py-3 text-[15px]">
+              თავსებადია: {fitNames}.
+            </p>
+          )}
+
           {product.sameDay && (
             <div className="mt-2.5 rounded-2xl border border-line p-3.5 text-[15px]">
-              <b className="block">თბილისში დღესვე</b>
+              <b className="block">დღესვე, 19:00-მდე</b>
               <small className="text-[13px] text-muted">
-                ერთი კურიერი ყველა მაღაზიის ნივთისთვის.
+                თბილისი · უფასო {formatGel(10000)}-დან · ერთ კურიერთან სხვა მაღაზიების ნივთებთან
+                ერთად
               </small>
             </div>
           )}
@@ -82,12 +141,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           )}
         </div>
       </div>
-      {pairs.length > 0 && (
+      {related.length > 0 && (
         <section className="wrap pb-[clamp(24px,4vw,52px)]">
-          <h2 className="mb-[18px] text-[clamp(22px,2.6vw,28px)] font-extrabold">შეუხამე</h2>
+          <h2 className="mb-[18px] text-[clamp(22px,2.6vw,28px)] font-extrabold">
+            {isPhone ? `${product.name.split(",")[0]}-ის აქსესუარები` : "შეიძლება დაგჭირდეს"}
+          </h2>
           <ProductGrid>
-            {pairs.map((p) => (
-              <ProductCard key={p.id} product={p} profile={profile} />
+            {related.slice(0, 4).map((p) => (
+              <ProductCard key={p.id} product={p} device={device} />
             ))}
           </ProductGrid>
         </section>

@@ -1,24 +1,39 @@
-import { formatGel } from "@molo/core";
-import { buttonClass, Garment } from "@molo/ui";
+import { formatGel } from "@kokrochina/core";
+import { buttonClass, DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
-import { AddLookButton } from "@/components/add-buttons";
+import { AddBundleButton } from "@/components/add-buttons";
+import { CompareTable } from "@/components/compare-table";
+import { DevicePicker } from "@/components/device-picker";
 import { ProductCard, ProductGrid } from "@/components/product-card";
-import { SwipeFeed } from "@/components/swipe-feed";
-import { getFitProfile } from "@/lib/fit";
-import { listLooks, listProducts, listShops } from "@/lib/queries";
+import { TradeInCalculator } from "@/components/trade-in-calculator";
+import { toComparePhones } from "@/lib/compare";
+import { getMyDevice } from "@/lib/device";
+import {
+  displayPrice,
+  listBundles,
+  listDeviceModels,
+  listProducts,
+  listShops,
+} from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+const h2 = "text-[clamp(22px,2.6vw,28px)] font-extrabold";
+const band = "wrap pb-[clamp(24px,4vw,52px)]";
+
 export default async function HomePage() {
-  const [products, looks, shops, profile] = await Promise.all([
+  const [products, bundles, shops, models, device] = await Promise.all([
     listProducts(),
-    listLooks(),
+    listBundles(),
     listShops(),
-    getFitProfile(),
+    listDeviceModels(),
+    getMyDevice(),
   ]);
-  const windowItems = products
-    .filter((p) => ["coat", "skirt", "jacket"].includes(p.garment))
-    .slice(0, 3);
+  const hero = ["nova-12-pro", "leather-case-nova-12-pro", "pods-air"].flatMap((slug) =>
+    products.filter((p) => p.slug === slug),
+  );
+  const heroItems = hero.length === 3 ? hero : products.slice(0, 3);
+  const phones = toComparePhones(products);
 
   return (
     <>
@@ -26,32 +41,32 @@ export default async function HomePage() {
         <div className="wrap grid items-center gap-8 md:grid-cols-[1fr_1.15fr]">
           <div>
             <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
-              ზამთრის ახალი სახეები {shops.length}+ ქართული მაღაზიიდან
+              ახალი ტელეფონი და ყველა აქსესუარი {shops.length}+ ქართული მაღაზიიდან
             </h1>
             <p className="mt-3.5 max-w-[34em] text-[17px] opacity-90">
-              ერთი კალათა, ბევრი მაღაზია, ერთი კურიერი. თბილისში დღესვე მიიღებ, ზომას კი MoLo
-              შეგირჩევს.
+              ერთი კალათა, ბევრი მაღაზია, ერთი კურიერი. ძველ ტელეფონს ჩაგიბარებთ, ქეისს კი მხოლოდ
+              შენს მოდელზე გაჩვენებთ.
             </p>
             <div className="mt-[22px] flex flex-wrap gap-2.5">
               <Link href="/catalog" className={buttonClass("white")}>
                 ნახე კატალოგი
               </Link>
-              <a href="#looks" className={buttonClass("outline")}>
-                სრული სახეები
+              <a href="#tradein" className={buttonClass("outline")}>
+                ჩააბარე ძველი
               </a>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            {windowItems.map((p, i) => (
+            {heroItems.map((p, i) => (
               <figure
                 key={p.id}
                 className={`relative m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
               >
-                <Garment kind={p.garment} color={p.color} background="transparent" />
+                <DeviceArt kind={p.art} color={p.color} background="transparent" />
                 <figcaption className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-white px-2.5 py-1.5 text-[13px] leading-tight text-[#1d0f15]">
-                  {p.shop.name}
+                  {p.name}
                   <br />
-                  <b className="font-display">{formatGel(p.price)}</b>
+                  <b className="font-display">{formatGel(displayPrice(p))}</b>
                 </figcaption>
               </figure>
             ))}
@@ -62,32 +77,42 @@ export default async function HomePage() {
       <div className="bg-blush">
         <div className="wrap flex flex-wrap items-center gap-4 py-3.5">
           <span className="inline-flex min-h-10 items-center rounded-full bg-sun px-3.5 text-sm font-bold text-[#1d0f15]">
-            ✓ შენი ზომა
+            ✓ ჩემი ტელეფონი
           </span>
-          <strong className="text-[17px]">{profile.label}</strong>
-          <span className="text-[15px] text-muted">
-            ყველა პროდუქტზე ვაჩვენებთ, რომელი ზომა მოგერგება ამ კონკრეტულ ბრენდში.
-          </span>
+          {device ? (
+            <>
+              <strong className="text-[17px]">{device.name}</strong>
+              <span className="text-[15px] text-muted">
+                აქსესუარებზე ვაჩვენებთ, ერგება თუ არა. ჩაბარების ღირებულება:{" "}
+                <b className="font-display text-ink">~{formatGel(device.estimate)}</b>
+              </span>
+            </>
+          ) : (
+            <span className="text-[15px] text-muted">
+              მიუთითე შენი მოდელი და ყველა ქეისზე და მინაზე დაინახავ, ერგება თუ არა.
+            </span>
+          )}
+          <DevicePicker models={models} current={device?.slug} />
         </div>
       </div>
 
-      <section id="looks" className="wrap py-[clamp(24px,4vw,52px)]">
+      <section id="bundles" className="wrap py-[clamp(24px,4vw,52px)]">
         <div className="mb-[18px]">
-          <h2 className="text-[clamp(22px,2.6vw,28px)] font-extrabold">სრული სახეები</h2>
+          <h2 className={h2}>მზა ნაკრებები</h2>
           <p className="text-muted">
-            სტილისტების აწყობილი, სხვადასხვა მაღაზიიდან, ერთი დაჭერით კალათაში
+            ტელეფონი და მისი აქსესუარები სხვადასხვა მაღაზიიდან, ერთი დაჭერით კალათაში
           </p>
         </div>
         <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-          {looks.map((look) => {
-            const items = look.items.map((i) => i.product);
-            const sum = items.reduce((a, p) => a + p.price, 0);
+          {bundles.map((b) => {
+            const items = b.items.map((i) => i.product);
+            const sum = items.reduce((a, p) => a + displayPrice(p), 0);
             return (
               <div
-                key={look.id}
+                key={b.id}
                 className="flex-[0_0_min(340px,82%)] snap-start rounded-[20px] border border-line bg-card p-4"
               >
-                <h3 className="text-[17px] font-bold">{look.title}</h3>
+                <h3 className="text-[17px] font-bold">{b.title}</h3>
                 <p className="text-sm text-muted">
                   {[...new Set(items.map((p) => p.shop.name))].join(", ")}
                 </p>
@@ -97,14 +122,15 @@ export default async function HomePage() {
                       key={p.id}
                       href={`/product/${p.slug}`}
                       className="aspect-[3/4] overflow-hidden rounded-xl"
+                      aria-label={p.name}
                     >
-                      <Garment kind={p.garment} color={p.color} />
+                      <DeviceArt kind={p.art} color={p.color} />
                     </Link>
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-2.5">
                   <b className="font-display">{formatGel(sum)}</b>
-                  <AddLookButton lookId={look.id} />
+                  <AddBundleButton bundleId={b.id} />
                 </div>
               </div>
             );
@@ -112,46 +138,54 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="wrap grid items-center gap-7 pb-[clamp(24px,4vw,52px)] md:grid-cols-2">
+      <section id="tradein" className={`${band} grid items-center gap-7 md:grid-cols-2`}>
         <div>
-          <h2 className="text-[clamp(22px,2.6vw,28px)] font-extrabold">
-            შენთვის: გადაფურცლე და გემოვნებას ვისწავლით
-          </h2>
+          <h2 className={h2}>ჩააბარე ძველი ტელეფონი და ფასი მაშინვე დააკლდება</h2>
           <p className="mt-3.5 text-lg text-muted">
-            მოგწონს: ♥, არა: ✕. რამდენიმე წამში მთავარი გვერდი შენს სტილს ერგება.
+            აირჩიე მოდელი და მდგომარეობა. თანხა ახალი ტელეფონის ფასს მაშინვე აკლდება, ძველს კი
+            კურიერი იმავე ვიზიტზე წაიღებს.
+          </p>
+          <p className="mt-3.5 text-[15px] text-muted">
+            საბოლოო ფასს მაღაზია ადასტურებს, როცა კურიერი ტელეფონს შეამოწმებს.
           </p>
         </div>
-        <SwipeFeed
-          cards={products.slice(0, 6).map((p) => ({
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            shop: p.shop.name,
-            price: p.price,
-            garment: p.garment,
-            color: p.color,
-          }))}
-        />
+        <TradeInCalculator models={models} initial={device?.slug} />
       </section>
 
-      <section className="wrap pb-[clamp(24px,4vw,52px)]">
+      {phones.length > 1 && (
+        <section className={band}>
+          <div className="mb-[18px] flex items-end justify-between">
+            <div>
+              <h2 className={h2}>შეადარე ტელეფონები</h2>
+              <p className="text-muted">აირჩიე სამამდე მოდელი</p>
+            </div>
+            <Link href="/compare" className="font-bold text-brand">
+              სრულად →
+            </Link>
+          </div>
+          <CompareTable
+            phones={phones}
+            tradeIn={device ? { name: device.name, value: device.estimate } : undefined}
+          />
+        </section>
+      )}
+
+      <section className={band}>
         <div className="mb-[18px] flex items-end justify-between">
-          <h2 className="text-[clamp(22px,2.6vw,28px)] font-extrabold">ახალი შემოსვლები</h2>
+          <h2 className={h2}>ახალი შემოსვლები</h2>
           <Link href="/catalog" className="font-bold text-brand">
             ყველა →
           </Link>
         </div>
         <ProductGrid>
           {products.slice(0, 8).map((p) => (
-            <ProductCard key={p.id} product={p} profile={profile} />
+            <ProductCard key={p.id} product={p} device={device} />
           ))}
         </ProductGrid>
       </section>
 
-      <section className="wrap pb-[clamp(24px,4vw,52px)]">
-        <h2 className="mb-[18px] text-[clamp(22px,2.6vw,28px)] font-extrabold">
-          მაღაზიები MoLo-ზე
-        </h2>
+      <section className={band}>
+        <h2 className={`${h2} mb-[18px]`}>მაღაზიები კოკროჭინაზე</h2>
         <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
           {shops.map((s) => (
             <Link

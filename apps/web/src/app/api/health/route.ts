@@ -1,4 +1,4 @@
-import { getDb, sql } from "@molo/db";
+import { getDb, sql } from "@kokrochina/db";
 
 export const dynamic = "force-dynamic";
 

@@ -8,9 +8,10 @@ import type { Tetri } from "./money";
 export type CartLine = {
   variantId: string;
   productName: string;
+  /** e.g. "256 GB" for phones, "სტანდარტი" for accessories. */
   shopId: string;
   shopName: string;
-  size: string;
+  label: string;
   unitPrice: Tetri;
   quantity: number;
 };
@@ -22,13 +23,15 @@ export type CartSummary = {
   itemCount: number;
   subtotal: Tetri;
   delivery: Tetri;
+  tradeInCredit: Tetri;
   total: Tetri;
 };
 
-export const DELIVERY_FEE: Tetri = 500;
-export const FREE_DELIVERY_FROM: Tetri = 15000;
+export const DELIVERY_FEE: Tetri = 600;
+export const FREE_DELIVERY_FROM: Tetri = 10000;
 
-export function summarizeCart(lines: CartLine[]): CartSummary {
+/** Trade-in credit is subtracted after delivery and never makes the total negative. */
+export function summarizeCart(lines: CartLine[], tradeIn: Tetri = 0): CartSummary {
   const byShop = new Map<string, ShopGroup>();
   for (const line of lines) {
     const g = byShop.get(line.shopId) ?? {
@@ -45,7 +48,15 @@ export function summarizeCart(lines: CartLine[]): CartSummary {
   const subtotal = groups.reduce((a, g) => a + g.subtotal, 0);
   const itemCount = lines.reduce((a, l) => a + l.quantity, 0);
   const delivery = itemCount === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
-  return { groups, itemCount, subtotal, delivery, total: subtotal + delivery };
+  const tradeInCredit = itemCount === 0 ? 0 : Math.min(tradeIn, subtotal);
+  return {
+    groups,
+    itemCount,
+    subtotal,
+    delivery,
+    tradeInCredit,
+    total: subtotal + delivery - tradeInCredit,
+  };
 }
 
 /** Pure reducer over the serialized cart kept in a cookie. */

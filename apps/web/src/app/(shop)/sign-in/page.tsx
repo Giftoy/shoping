@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@molo/ui";
+import { Button } from "@kokrochina/ui";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";

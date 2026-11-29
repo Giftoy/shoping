@@ -20,13 +20,13 @@ importers:
 
   apps/web:
     dependencies:
-      '@molo/core':
+      '@kokrochina/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@molo/db':
+      '@kokrochina/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@molo/ui':
+      '@kokrochina/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       better-auth:
@@ -78,7 +78,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@molo/core':
+      '@kokrochina/core':
         specifier: workspace:*
         version: link:../core
       drizzle-orm:

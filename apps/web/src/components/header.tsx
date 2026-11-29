@@ -1,4 +1,4 @@
-import { Logo } from "@molo/ui";
+import { Logo } from "@kokrochina/ui";
 import Link from "next/link";
 import { cartCount } from "@/lib/cart";
 
@@ -7,7 +7,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-bg">
       <div className="wrap flex h-[68px] items-center gap-4">
-        <Link href="/" aria-label="MoLo" className="text-ink no-underline">
+        <Link href="/" aria-label="კოკროჭინა" className="text-ink no-underline">
           <Logo />
         </Link>
         <form action="/catalog" className="hidden flex-1 md:block">
@@ -26,7 +26,7 @@ export async function Header() {
             </svg>
             <input
               name="q"
-              placeholder="მოძებნე: შავი პალტო, M ზომა…"
+              placeholder="მოძებნე: ქეისი, დამტენი, Nova 12…"
               className="w-full bg-transparent outline-none"
             />
           </label>

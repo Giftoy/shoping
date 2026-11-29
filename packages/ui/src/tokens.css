@@ -1,4 +1,4 @@
-/* MoLo design tokens (Tailwind v4 theme). Import from the app's globals.css. */
+/* კოკროჭინა design tokens (Tailwind v4 theme). Import from the app's globals.css. */
 @theme {
   --color-bg: light-dark(#ffffff, #140b0f);
   --color-ink: light-dark(#1d0f15, #f7eef1);

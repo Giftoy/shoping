@@ -1,4 +1,4 @@
-import { Logo } from "@molo/ui";
+import { Logo } from "@kokrochina/ui";
 import Link from "next/link";
 
 export default function SellerLayout({ children }: { children: React.ReactNode }) {

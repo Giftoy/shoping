@@ -1,4 +1,3 @@
-import type { SizeRow } from "@molo/core";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -101,15 +100,38 @@ export const shopMembers = pgTable(
   (t) => [primaryKey({ columns: [t.shopId, t.userId] })],
 );
 
-export const garmentKind = pgEnum("garment_kind", [
-  "tee",
-  "coat",
-  "jacket",
-  "dress",
-  "pants",
-  "skirt",
-  "hoodie",
+export const productArt = pgEnum("product_art", [
+  "phone",
+  "fold",
+  "case",
+  "glass",
+  "charger",
+  "buds",
+  "watch",
+  "power",
 ]);
+export const productCondition = pgEnum("product_condition", ["new", "used"]);
+
+/** Phone models known to the platform: used for "my phone", compatibility and trade-in. */
+export const deviceModels = pgTable("device_models", {
+  id: uuid().primaryKey().defaultRandom(),
+  slug: text().notNull().unique(),
+  brand: text().notNull(),
+  name: text().notNull(),
+  /** Trade-in base value (128 GB, perfect condition), in tetri. 0 = not accepted. */
+  tradeInBase: integer().notNull().default(0),
+  ...timestamps,
+});
+
+export type PhoneSpecs = {
+  screen: string;
+  camera: string;
+  battery: string;
+  /** Numeric values for comparison. */
+  screenIn: number;
+  cameraMp: number;
+  batteryMah: number;
+};
 
 export const products = pgTable(
   "products",
@@ -122,21 +144,25 @@ export const products = pgTable(
     name: text().notNull(),
     description: text(),
     category: text().notNull(),
-    gender: text({ enum: ["women", "men", "unisex"] })
-      .notNull()
-      .default("women"),
-    garment: garmentKind().notNull(),
+    art: productArt().notNull(),
     color: text().notNull(),
-    /** Prices in tetri. */
+    /** Base price in tetri; variants add a delta. */
     price: integer().notNull(),
     compareAtPrice: integer(),
-    sizeChart: jsonb().$type<SizeRow[]>().notNull().default([]),
-    tryAtHome: boolean().notNull().default(true),
+    condition: productCondition().notNull().default("new"),
+    /** Verified battery health for used phones, 0..100. */
+    batteryHealth: integer(),
+    warrantyMonths: integer().notNull().default(24),
+    /** Phones: which model this is (links accessories and trade-in). */
+    deviceModelId: uuid().references(() => deviceModels.id),
+    specs: jsonb().$type<PhoneSpecs>(),
+    /** Accessories: model slugs this fits, or ["*"] when universal. */
+    fits: text().array().notNull().default([]),
     sameDay: boolean().notNull().default(true),
     published: boolean().notNull().default(true),
     ...timestamps,
   },
-  (t) => [index().on(t.shopId), index().on(t.category)],
+  (t) => [index().on(t.shopId), index().on(t.category), index().using("gin", t.fits)],
 );
 
 export const variants = pgTable(
@@ -146,13 +172,17 @@ export const variants = pgTable(
     productId: uuid()
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
-    size: text().notNull(),
+    /** "128 GB", "256 GB", or "სტანდარტი" for single-variant accessories. */
+    label: text().notNull(),
+    priceDelta: integer().notNull().default(0),
     stock: integer().notNull().default(0),
+    position: integer().notNull().default(0),
   },
-  (t) => [uniqueIndex().on(t.productId, t.size)],
+  (t) => [uniqueIndex().on(t.productId, t.label)],
 );
 
-export const looks = pgTable("looks", {
+/** Ready bundles: a phone and its accessories from different shops. */
+export const bundles = pgTable("bundles", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),
   title: text().notNull(),
@@ -160,28 +190,29 @@ export const looks = pgTable("looks", {
   ...timestamps,
 });
 
-export const lookItems = pgTable(
-  "look_items",
+export const bundleItems = pgTable(
+  "bundle_items",
   {
-    lookId: uuid()
+    bundleId: uuid()
       .notNull()
-      .references(() => looks.id, { onDelete: "cascade" }),
+      .references(() => bundles.id, { onDelete: "cascade" }),
     productId: uuid()
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     position: integer().notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.lookId, t.productId] })],
+  (t) => [primaryKey({ columns: [t.bundleId, t.productId] })],
 );
 
-export const fitProfiles = pgTable("fit_profiles", {
+/** The signed-in shopper's own phone. Guests keep it in a cookie. */
+export const userDevices = pgTable("user_devices", {
   userId: text()
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  chestCm: integer(),
-  waistCm: integer(),
-  hipsCm: integer(),
-  shoeEu: integer(),
+  deviceModelId: uuid()
+    .notNull()
+    .references(() => deviceModels.id),
+  storage: integer().notNull().default(128),
   ...timestamps,
 });
 
@@ -218,9 +249,9 @@ export const orders = pgTable("orders", {
   status: orderStatus().notNull().default("pending"),
   subtotal: integer().notNull(),
   delivery: integer().notNull(),
+  tradeInCredit: integer().notNull().default(0),
   total: integer().notNull(),
   address: text(),
-  tryAtHome: boolean().notNull().default(false),
   ...timestamps,
 });
 
@@ -250,11 +281,39 @@ export const orderItems = pgTable("order_items", {
     .notNull()
     .references(() => variants.id),
   productName: text().notNull(),
-  size: text().notNull(),
+  label: text().notNull(),
   unitPrice: integer().notNull(),
   quantity: integer().notNull(),
   returned: boolean().notNull().default(false),
 });
+
+export const tradeInStatus = pgEnum("trade_in_status", [
+  "quoted",
+  "scheduled",
+  "inspected",
+  "accepted",
+  "rejected",
+]);
+
+/** An old phone handed to the courier when the new one is delivered. */
+export const tradeIns = pgTable(
+  "trade_ins",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid().references(() => orders.id, { onDelete: "set null" }),
+    shopId: uuid().references(() => shops.id),
+    deviceModelId: uuid()
+      .notNull()
+      .references(() => deviceModels.id),
+    storage: integer().notNull(),
+    condition: text({ enum: ["perfect", "good", "scratched"] }).notNull(),
+    quotedValue: integer().notNull(),
+    finalValue: integer(),
+    status: tradeInStatus().notNull().default("quoted"),
+    ...timestamps,
+  },
+  (t) => [index().on(t.shopId)],
+);
 
 /* ───────────── Relations ───────────── */
 
@@ -266,17 +325,37 @@ export const shopMembersRelations = relations(shopMembers, ({ one }) => ({
   shop: one(shops, { fields: [shopMembers.shopId], references: [shops.id] }),
   user: one(user, { fields: [shopMembers.userId], references: [user.id] }),
 }));
+export const deviceModelsRelations = relations(deviceModels, ({ many }) => ({
+  products: many(products),
+}));
 export const productsRelations = relations(products, ({ one, many }) => ({
   shop: one(shops, { fields: [products.shopId], references: [shops.id] }),
+  deviceModel: one(deviceModels, {
+    fields: [products.deviceModelId],
+    references: [deviceModels.id],
+  }),
   variants: many(variants),
 }));
 export const variantsRelations = relations(variants, ({ one }) => ({
   product: one(products, { fields: [variants.productId], references: [products.id] }),
 }));
-export const looksRelations = relations(looks, ({ many }) => ({ items: many(lookItems) }));
-export const lookItemsRelations = relations(lookItems, ({ one }) => ({
-  look: one(looks, { fields: [lookItems.lookId], references: [looks.id] }),
-  product: one(products, { fields: [lookItems.productId], references: [products.id] }),
+export const bundlesRelations = relations(bundles, ({ many }) => ({ items: many(bundleItems) }));
+export const bundleItemsRelations = relations(bundleItems, ({ one }) => ({
+  bundle: one(bundles, { fields: [bundleItems.bundleId], references: [bundles.id] }),
+  product: one(products, { fields: [bundleItems.productId], references: [products.id] }),
+}));
+export const userDevicesRelations = relations(userDevices, ({ one }) => ({
+  deviceModel: one(deviceModels, {
+    fields: [userDevices.deviceModelId],
+    references: [deviceModels.id],
+  }),
+}));
+export const tradeInsRelations = relations(tradeIns, ({ one }) => ({
+  deviceModel: one(deviceModels, {
+    fields: [tradeIns.deviceModelId],
+    references: [deviceModels.id],
+  }),
+  order: one(orders, { fields: [tradeIns.orderId], references: [orders.id] }),
 }));
 export const ordersRelations = relations(orders, ({ many }) => ({ shopOrders: many(shopOrders) }));
 export const shopOrdersRelations = relations(shopOrders, ({ one, many }) => ({

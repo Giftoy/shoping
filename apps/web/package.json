@@ -1,5 +1,5 @@
 {
-  "name": "@molo/web",
+  "name": "@kokrochina/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "next typegen && tsc"
   },
   "dependencies": {
-    "@molo/core": "workspace:*",
-    "@molo/db": "workspace:*",
-    "@molo/ui": "workspace:*",
+    "@kokrochina/core": "workspace:*",
+    "@kokrochina/db": "workspace:*",
+    "@kokrochina/ui": "workspace:*",
     "better-auth": "^1.7.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

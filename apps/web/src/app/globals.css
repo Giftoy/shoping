@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@molo/ui/tokens.css";
+@import "@kokrochina/ui/tokens.css";
 @source "../../../../packages/ui/src";
 
 :root {

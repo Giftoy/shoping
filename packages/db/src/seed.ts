@@ -1,11 +1,12 @@
 /**
- * Demo data matching the MoLo design prototype.
- * Idempotent: wipes marketplace tables and re-inserts. Never run against production data.
+ * Demo data matching the design prototype (phones & accessories).
+ * Wipes marketplace tables and re-inserts. Never run against production data.
  */
-import { lari, type SizeRow } from "@molo/core";
+import { estimateTradeIn, lari } from "@kokrochina/core";
 import { hashPassword } from "better-auth/crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import type { PhoneSpecs } from "./schema";
 import * as s from "./schema";
 
 const url = process.env.DATABASE_URL;
@@ -18,188 +19,265 @@ const client = postgres(url, { max: 1 });
 const db = drizzle(client, { schema: s, casing: "snake_case" });
 
 const SHOPS = [
-  { slug: "kvali-studio", name: "Kvali Studio", color: "#7b2d26", initial: "K" },
-  { slug: "ninia", name: "Ninia", color: "#1f3a5f", initial: "N" },
-  { slug: "rike", name: "Rike", color: "#3b3b3b", initial: "R" },
-  { slug: "peri", name: "ფერი", color: "#c4122f", initial: "ფ" },
-  { slug: "basti", name: "Basti", color: "#1d1a1c", initial: "B" },
-  { slug: "tsitsa", name: "Tsitsa", color: "#5a1b3d", initial: "ც" },
+  { slug: "mobi-center", name: "Mobi Center", color: "#1d2b4a", initial: "M" },
+  { slug: "tekno-sakhli", name: "ტექნო სახლი", color: "#c4122f", initial: "ტ" },
+  { slug: "zari-mobile", name: "Zari Mobile", color: "#2f7d5b", initial: "Z" },
+  { slug: "ekrani", name: "Ekrani", color: "#4a3b5c", initial: "E" },
+  { slug: "kabeli", name: "Kabeli", color: "#7b4a2a", initial: "K" },
+  { slug: "smart-corner", name: "Smart Corner", color: "#3b3b3b", initial: "S" },
 ] as const;
+type ShopSlug = (typeof SHOPS)[number]["slug"];
 
-type G = (typeof s.garmentKind.enumValues)[number];
-const PRODUCTS: Array<{
+const MODELS = [
+  { slug: "nova-12-pro", brand: "Nova", name: "Nova 12 Pro", tradeIn: 1500 },
+  { slug: "nova-12", brand: "Nova", name: "Nova 12", tradeIn: 1150 },
+  { slug: "nova-11", brand: "Nova", name: "Nova 11", tradeIn: 900 },
+  { slug: "nova-10", brand: "Nova", name: "Nova 10", tradeIn: 620 },
+  { slug: "orbi-s5", brand: "Orbi", name: "Orbi S5", tradeIn: 1200 },
+  { slug: "orbi-s4", brand: "Orbi", name: "Orbi S4", tradeIn: 700 },
+  { slug: "lumo-a3", brand: "Lumo", name: "Lumo A3", tradeIn: 380 },
+  { slug: "lumo-a2", brand: "Lumo", name: "Lumo A2", tradeIn: 280 },
+  { slug: "vega-fold-2", brand: "Vega", name: "Vega Fold 2", tradeIn: 2000 },
+  { slug: "vega-fold", brand: "Vega", name: "Vega Fold", tradeIn: 1400 },
+] as const;
+type ModelSlug = (typeof MODELS)[number]["slug"];
+
+const spec = (
+  screen: string,
+  camera: string,
+  mah: number,
+  screenIn: number,
+  cameraMp: number,
+): PhoneSpecs => ({
+  screen,
+  camera,
+  battery: `${mah} mAh`,
+  screenIn,
+  cameraMp,
+  batteryMah: mah,
+});
+
+type Seed = {
   slug: string;
   name: string;
-  shop: (typeof SHOPS)[number]["slug"];
+  shop: ShopSlug;
   price: number;
   was?: number;
-  garment: G;
+  art: (typeof s.productArt.enumValues)[number];
   color: string;
   category: string;
-}> = [
+  model?: ModelSlug;
+  specs?: PhoneSpecs;
+  storages?: Array<[string, number]>;
+  used?: { battery: number };
+  fits?: Array<ModelSlug | "*">;
+};
+
+const STORAGE_3: Array<[string, number]> = [
+  ["128 GB", -250],
+  ["256 GB", 0],
+  ["512 GB", 450],
+];
+
+const PRODUCTS: Seed[] = [
   {
-    slug: "wool-long-coat",
-    name: "მატყლის გრძელი პალტო",
-    shop: "kvali-studio",
-    price: 389,
-    garment: "coat",
-    color: "#7b2d26",
-    category: "პალტო",
+    slug: "nova-12-pro",
+    name: "Nova 12 Pro",
+    shop: "mobi-center",
+    price: 2899,
+    art: "phone",
+    color: "#2b2f3a",
+    category: "ტელეფონი",
+    model: "nova-12-pro",
+    storages: STORAGE_3,
+    specs: spec("6.7″ OLED 120 Hz", "50 MP × 3", 5000, 6.7, 50),
   },
   {
-    slug: "knit-midi-dress",
-    name: "ტრიკოტაჟის მიდი კაბა",
-    shop: "ninia",
-    price: 149,
-    was: 189,
-    garment: "dress",
-    color: "#1f3a5f",
-    category: "კაბა",
+    slug: "orbi-s5",
+    name: "Orbi S5",
+    shop: "tekno-sakhli",
+    price: 2349,
+    was: 2599,
+    art: "phone",
+    color: "#c9d6e3",
+    category: "ტელეფონი",
+    model: "orbi-s5",
+    storages: STORAGE_3,
+    specs: spec("6.4″ OLED 120 Hz", "48 MP × 2", 4600, 6.4, 48),
   },
   {
-    slug: "wide-wool-trousers",
-    name: "ფართო შალის შარვალი",
-    shop: "rike",
-    price: 129,
-    garment: "pants",
-    color: "#3b3b3b",
-    category: "შარვალი",
+    slug: "lumo-a3",
+    name: "Lumo A3",
+    shop: "zari-mobile",
+    price: 899,
+    art: "phone",
+    color: "#9fc5a8",
+    category: "ტელეფონი",
+    model: "lumo-a3",
+    storages: [
+      ["128 GB", 0],
+      ["256 GB", 120],
+    ],
+    specs: spec("6.5″ LCD 90 Hz", "50 MP × 2", 5500, 6.5, 50),
   },
   {
-    slug: "organic-cotton-tee",
-    name: "ორგანული ბამბის მაისური",
-    shop: "peri",
-    price: 45,
-    garment: "tee",
-    color: "#f2efe8",
-    category: "მაისური",
+    slug: "vega-fold-2",
+    name: "Vega Fold 2",
+    shop: "ekrani",
+    price: 3999,
+    art: "fold",
+    color: "#4a3b5c",
+    category: "ტელეფონი",
+    model: "vega-fold-2",
+    storages: [["512 GB", 0]],
+    specs: spec("7.6″ დასაკეცი OLED", "50 MP × 3", 4400, 7.6, 50),
   },
   {
-    slug: "leather-biker-jacket",
-    name: "ტყავის ბაიკერ ქურთუკი",
-    shop: "basti",
-    price: 459,
-    garment: "jacket",
-    color: "#1d1a1c",
-    category: "ქურთუკი",
+    slug: "orbi-s4-used-91",
+    name: "Orbi S4, ბატარეა 91%",
+    shop: "smart-corner",
+    price: 1199,
+    art: "phone",
+    color: "#e8e2d6",
+    category: "ტელეფონი",
+    model: "orbi-s4",
+    storages: [["128 GB", 0]],
+    used: { battery: 91 },
+    specs: spec("6.2″ OLED", "12 MP × 3", 4000, 6.2, 12),
   },
   {
-    slug: "pleated-skirt",
-    name: "პლისირებული ქვედაბოლო",
-    shop: "ninia",
-    price: 119,
-    garment: "skirt",
+    slug: "silicone-case-nova-11",
+    name: "სილიკონის ქეისი Nova 11",
+    shop: "kabeli",
+    price: 59,
+    art: "case",
     color: "#c4122f",
-    category: "ქვედაბოლო",
+    category: "ქეისი",
+    fits: ["nova-11"],
   },
   {
-    slug: "fleece-hoodie",
-    name: "ფლისის ჰუდი",
-    shop: "peri",
-    price: 99,
-    was: 129,
-    garment: "hoodie",
-    color: "#9fb4a2",
-    category: "ჰუდი",
+    slug: "glass-nova-12-pro",
+    name: "დამცავი მინა Nova 12 Pro",
+    shop: "kabeli",
+    price: 35,
+    art: "glass",
+    color: "#99aabb",
+    category: "დამცავი მინა",
+    fits: ["nova-12-pro"],
   },
   {
-    slug: "cashmere-cardigan",
-    name: "ქაშმირის კარდიგანი",
-    shop: "kvali-studio",
-    price: 239,
-    garment: "jacket",
-    color: "#d9b48f",
-    category: "ქურთუკი",
+    slug: "charger-45w",
+    name: "სწრაფი დამტენი 45W USB-C",
+    shop: "mobi-center",
+    price: 79,
+    was: 99,
+    art: "charger",
+    color: "#f4f2ee",
+    category: "დამტენი",
+    fits: ["*"],
   },
   {
-    slug: "satin-evening-dress",
-    name: "ატლასის საღამოს კაბა",
-    shop: "tsitsa",
-    price: 279,
-    garment: "dress",
-    color: "#5a1b3d",
-    category: "კაბა",
+    slug: "pods-air",
+    name: "უსადენო ყურსასმენი Pods Air",
+    shop: "tekno-sakhli",
+    price: 249,
+    art: "buds",
+    color: "#f4f2ee",
+    category: "ყურსასმენი",
+    fits: ["*"],
   },
   {
-    slug: "straight-jeans",
-    name: "ჯინსის პირდაპირი შარვალი",
-    shop: "rike",
-    price: 139,
-    garment: "pants",
-    color: "#46658c",
-    category: "შარვალი",
+    slug: "orbi-watch-3",
+    name: "ჭკვიანი საათი Orbi Watch 3",
+    shop: "tekno-sakhli",
+    price: 599,
+    art: "watch",
+    color: "#1d1a1c",
+    category: "საათი",
+    fits: ["orbi-s5", "orbi-s4", "lumo-a3"],
   },
   {
-    slug: "felt-short-coat",
-    name: "ქეჩის მოკლე პალტო",
-    shop: "tsitsa",
-    price: 319,
-    garment: "coat",
-    color: "#c8c2b8",
-    category: "პალტო",
+    slug: "powerbank-20k",
+    name: "პაუერბანკი 20 000 mAh",
+    shop: "zari-mobile",
+    price: 109,
+    art: "power",
+    color: "#2f5d8c",
+    category: "პაუერბანკი",
+    fits: ["*"],
   },
   {
-    slug: "striped-longsleeve",
-    name: "ზოლიანი გრძელსახელო",
-    shop: "basti",
+    slug: "leather-case-nova-12-pro",
+    name: "ტყავის ქეისი Nova 12 Pro",
+    shop: "ekrani",
+    price: 89,
+    art: "case",
+    color: "#7b4a2a",
+    category: "ქეისი",
+    fits: ["nova-12-pro"],
+  },
+  {
+    slug: "magnetic-case-orbi-s5",
+    name: "მაგნიტური ქეისი Orbi S5",
+    shop: "smart-corner",
     price: 69,
-    garment: "tee",
+    art: "case",
     color: "#e8a33d",
-    category: "მაისური",
+    category: "ქეისი",
+    fits: ["orbi-s5"],
+  },
+  {
+    slug: "case-nova-12",
+    name: "Nova 12 ქეისი",
+    shop: "mobi-center",
+    price: 49,
+    art: "case",
+    color: "#2f5d8c",
+    category: "ქეისი",
+    fits: ["nova-12"],
   },
 ];
 
-const LOOKS = [
+const BUNDLES = [
   {
-    slug: "office-to-dinner",
-    title: "ოფისიდან ვახშამზე",
-    items: ["wool-long-coat", "organic-cotton-tee", "wide-wool-trousers"],
+    slug: "nova-12-pro-protected",
+    title: "Nova 12 Pro, სრული დაცვით",
+    items: ["nova-12-pro", "leather-case-nova-12-pro", "glass-nova-12-pro"],
   },
   {
-    slug: "saturday-old-tbilisi",
-    title: "შაბათი ძველ თბილისში",
-    items: ["fleece-hoodie", "straight-jeans", "striped-longsleeve"],
+    slug: "orbi-s5-watch",
+    title: "Orbi S5 და საათი",
+    items: ["orbi-s5", "magnetic-case-orbi-s5", "orbi-watch-3"],
   },
-  {
-    slug: "evening-out",
-    title: "საღამოს გამოსვლა",
-    items: ["satin-evening-dress", "cashmere-cardigan", "pleated-skirt"],
-  },
+  { slug: "student", title: "სტუდენტის ნაკრები", items: ["lumo-a3", "pods-air", "powerbank-20k"] },
 ];
-
-/** Each shop cuts slightly differently: shift the base chart by a few cm. */
-function chartFor(shift: number): SizeRow[] {
-  const base: Array<[string, number, number, number]> = [
-    ["XS", 78, 60, 86],
-    ["S", 84, 66, 92],
-    ["M", 90, 72, 98],
-    ["L", 96, 78, 104],
-    ["XL", 102, 84, 110],
-  ];
-  return base.map(([size, c, w, h]) => ({
-    size,
-    chestCm: [c + shift - 3, c + shift + 3],
-    waistCm: [w + shift - 3, w + shift + 3],
-    hipsCm: [h + shift - 3, h + shift + 3],
-  }));
-}
 
 async function main() {
   await db.transaction(async (tx) => {
+    await tx.delete(s.tradeIns);
     await tx.delete(s.orders);
-    await tx.delete(s.looks);
+    await tx.delete(s.bundles);
     await tx.delete(s.shops);
     await tx.delete(s.user);
+    await tx.delete(s.deviceModels);
 
     const shopRows = await tx
       .insert(s.shops)
       .values([...SHOPS])
       .returning();
-    const shopId = (slug: string) => {
-      const row = shopRows.find((r) => r.slug === slug);
-      if (!row) throw new Error(`unknown shop ${slug}`);
-      return row.id;
-    };
+    const modelRows = await tx
+      .insert(s.deviceModels)
+      .values(
+        MODELS.map((m) => ({
+          slug: m.slug,
+          brand: m.brand,
+          name: m.name,
+          tradeInBase: lari(m.tradeIn),
+        })),
+      )
+      .returning();
+    const shopId = (slug: string) => shopRows.find((r) => r.slug === slug)?.id ?? fail(slug);
+    const modelId = (slug: string) => modelRows.find((r) => r.slug === slug)?.id ?? fail(slug);
 
     const productRows = await tx
       .insert(s.products)
@@ -210,11 +288,18 @@ async function main() {
           shopId: shopId(p.shop),
           price: lari(p.price),
           compareAtPrice: p.was ? lari(p.was) : null,
-          garment: p.garment,
+          art: p.art,
           color: p.color,
           category: p.category,
-          description: "ქართული წარმოების, შეზღუდული რაოდენობით.",
-          sizeChart: chartFor((i % 3) - 1),
+          condition: p.used ? ("used" as const) : ("new" as const),
+          batteryHealth: p.used?.battery ?? null,
+          warrantyMonths: p.used ? 6 : p.model ? 24 : 12,
+          deviceModelId: p.model ? modelId(p.model) : null,
+          specs: p.specs ?? null,
+          fits: p.fits ?? [],
+          description: p.used
+            ? "შემოწმებული მეორადი: ბატარეა, ეკრანი და კამერები გატესტილია. კოკროჭინას გარანტია 6 თვე."
+            : "ოფიციალური პროდუქტი, ქართული მაღაზიიდან.",
           createdAt: new Date(Date.now() - i * 86_400_000),
         })),
       )
@@ -223,37 +308,40 @@ async function main() {
     const variantRows = await tx
       .insert(s.variants)
       .values(
-        productRows.flatMap((p, i) =>
-          ["XS", "S", "M", "L", "XL"].map((size, j) => ({
-            productId: p.id,
-            size,
-            stock: (i + j) % 7 === 0 ? 0 : 3 + ((i * j) % 9),
-          })),
-        ),
+        productRows.flatMap((row, i) => {
+          const seed = PRODUCTS[i];
+          const storages = seed?.storages ?? [["სტანდარტი", 0] as [string, number]];
+          return storages.map(([label, delta], position) => ({
+            productId: row.id,
+            label,
+            priceDelta: lari(delta),
+            stock: (i + position) % 6 === 5 ? 0 : 2 + ((i * 3 + position) % 9),
+            position,
+          }));
+        }),
       )
       .returning();
 
-    const lookRows = await tx
-      .insert(s.looks)
-      .values(LOOKS.map((l, i) => ({ slug: l.slug, title: l.title, position: i })))
+    const bundleRows = await tx
+      .insert(s.bundles)
+      .values(BUNDLES.map((b, i) => ({ slug: b.slug, title: b.title, position: i })))
       .returning();
-    await tx.insert(s.lookItems).values(
-      LOOKS.flatMap((l, i) =>
-        l.items.map((slug, position) => {
-          const product = productRows.find((p) => p.slug === slug);
-          const look = lookRows[i];
-          if (!product || !look) throw new Error(`bad look item ${slug}`);
-          return { lookId: look.id, productId: product.id, position };
-        }),
+    await tx.insert(s.bundleItems).values(
+      BUNDLES.flatMap((b, i) =>
+        b.items.map((slug, position) => ({
+          bundleId: bundleRows[i]?.id ?? fail(b.slug),
+          productId: productRows.find((p) => p.slug === slug)?.id ?? fail(slug),
+          position,
+        })),
       ),
     );
 
-    // Demo seller for Kvali Studio.
+    // Demo seller for Mobi Center.
     const sellerId = "demo-seller";
     await tx.insert(s.user).values({
       id: sellerId,
-      name: "Kvali Studio",
-      email: "seller@molo.ge",
+      name: "Mobi Center",
+      email: "seller@kokrochina.ge",
       emailVerified: true,
       role: "seller",
     });
@@ -262,29 +350,37 @@ async function main() {
       accountId: sellerId,
       providerId: "credential",
       userId: sellerId,
-      password: await hashPassword("molo-demo-2026"),
+      password: await hashPassword("kokrochina-demo-2026"),
     });
-    await tx.insert(s.shopMembers).values({ shopId: shopId("kvali-studio"), userId: sellerId });
+    const mobi = shopId("mobi-center");
+    await tx.insert(s.shopMembers).values({ shopId: mobi, userId: sellerId });
 
-    // 14 days of orders so the seller dashboard has something to show.
-    const kvaliProducts = productRows.filter((p) => p.shopId === shopId("kvali-studio"));
+    // 14 days of orders + trade-ins so the seller dashboard has something to show.
+    const mobiProducts = productRows.filter((p) => p.shopId === mobi);
     const statuses = ["delivered", "out_for_delivery", "packing", "paid"] as const;
+    const tradeModels: ModelSlug[] = ["nova-11", "nova-10", "orbi-s4", "lumo-a2"];
     for (let day = 13; day >= 0; day--) {
-      const perDay = 2 + ((day * 7) % 5);
+      const perDay = 3 + ((day * 7) % 5);
       for (let k = 0; k < perDay; k++) {
-        const product = kvaliProducts[(day + k) % kvaliProducts.length];
-        if (!product) continue;
-        const variant = variantRows.find((v) => v.productId === product.id && v.size === "M");
-        if (!variant) continue;
+        const product = mobiProducts[(day + k) % mobiProducts.length];
+        const variant = variantRows.find((v) => v.productId === product?.id && v.priceDelta === 0);
+        if (!product || !variant) continue;
+        const unit = product.price + variant.priceDelta;
         const createdAt = new Date(Date.now() - day * 86_400_000 - k * 3_600_000);
         const status = day > 2 ? "delivered" : (statuses[k % statuses.length] ?? "paid");
+        const isPhone = product.art === "phone";
+        const withTradeIn = isPhone && k % 2 === 0;
+        const tModel = tradeModels[(day + k) % tradeModels.length] ?? "nova-11";
+        const base = modelRows.find((m) => m.slug === tModel)?.tradeInBase ?? 0;
+        const credit = withTradeIn ? estimateTradeIn(base, 128, "good") : 0;
         const [order] = await tx
           .insert(s.orders)
           .values({
             status,
-            subtotal: product.price,
+            subtotal: unit,
             delivery: 0,
-            total: product.price,
+            tradeInCredit: credit,
+            total: unit - credit,
             address: "თბილისი",
             createdAt,
           })
@@ -292,28 +388,39 @@ async function main() {
         if (!order) continue;
         const [so] = await tx
           .insert(s.shopOrders)
-          .values({
-            orderId: order.id,
-            shopId: product.shopId,
-            status,
-            subtotal: product.price,
-            createdAt,
-          })
+          .values({ orderId: order.id, shopId: mobi, status, subtotal: unit, createdAt })
           .returning();
         if (!so) continue;
         await tx.insert(s.orderItems).values({
           shopOrderId: so.id,
           variantId: variant.id,
           productName: product.name,
-          size: "M",
-          unitPrice: product.price,
+          label: variant.label,
+          unitPrice: unit,
           quantity: 1,
-          returned: product.slug === "wool-long-coat" && k % 3 === 0,
+          returned: product.slug === "case-nova-12" && k % 4 !== 3,
         });
+        if (withTradeIn) {
+          await tx.insert(s.tradeIns).values({
+            orderId: order.id,
+            shopId: mobi,
+            deviceModelId: modelId(tModel),
+            storage: 128,
+            condition: "good",
+            quotedValue: credit,
+            finalValue: status === "delivered" ? credit : null,
+            status: status === "delivered" ? "accepted" : "scheduled",
+            createdAt,
+          });
+        }
       }
     }
   });
-  console.log("✓ seeded demo data (seller login: seller@molo.ge / molo-demo-2026)");
+  console.log("✓ seeded demo data (seller login: seller@kokrochina.ge / kokrochina-demo-2026)");
+}
+
+function fail(what: string): never {
+  throw new Error(`seed: unknown reference ${what}`);
 }
 
 await main();

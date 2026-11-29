@@ -6,7 +6,7 @@ const line = (shopId: string, unitPrice: number, quantity = 1): CartLine => ({
   productName: "x",
   shopId,
   shopName: shopId,
-  size: "M",
+  label: "256 GB",
   unitPrice,
   quantity,
 });
@@ -23,6 +23,13 @@ describe("summarizeCart", () => {
   it("is free over the threshold and for an empty cart", () => {
     expect(summarizeCart([line("a", 20000)]).delivery).toBe(0);
     expect(summarizeCart([]).total).toBe(0);
+  });
+  it("subtracts trade-in credit, capped at the subtotal", () => {
+    const s = summarizeCart([line("a", 289900)], 76500);
+    expect(s.tradeInCredit).toBe(76500);
+    expect(s.total).toBe(289900 - 76500);
+    expect(summarizeCart([line("a", 3000)], 76500).total).toBe(DELIVERY_FEE);
+    expect(summarizeCart([], 76500).tradeInCredit).toBe(0);
   });
 });
 

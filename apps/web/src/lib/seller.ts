@@ -1,7 +1,7 @@
 import "server-only";
-import { and, count, desc, eq, getDb, gte, schema, sql, sum } from "@molo/db";
+import { and, count, desc, eq, getDb, gte, schema, sql, sum } from "@kokrochina/db";
 
-const { shopOrders, orderItems, shopMembers, orders } = schema;
+const { shopOrders, orderItems, shopMembers, orders, tradeIns, deviceModels } = schema;
 
 export async function getSellerShop(userId: string) {
   const m = await getDb().query.shopMembers.findFirst({
@@ -61,5 +61,45 @@ export async function getDashboard(shopId: string) {
     .orderBy(desc(shopOrders.createdAt))
     .limit(6);
 
-  return { revenue: kpi?.revenue ?? 0, orders: kpi?.orders ?? 0, daily, top, recent };
+  const [ti] = await db
+    .select({ count: count(), value: sum(tradeIns.quotedValue).mapWith(Number) })
+    .from(tradeIns)
+    .where(and(eq(tradeIns.shopId, shopId), gte(tradeIns.createdAt, since)));
+
+  const recentTradeIns = await db
+    .select({
+      id: tradeIns.id,
+      model: deviceModels.name,
+      storage: tradeIns.storage,
+      status: tradeIns.status,
+      value: tradeIns.quotedValue,
+    })
+    .from(tradeIns)
+    .innerJoin(deviceModels, eq(deviceModels.id, tradeIns.deviceModelId))
+    .where(eq(tradeIns.shopId, shopId))
+    .orderBy(desc(tradeIns.createdAt))
+    .limit(5);
+
+  const [ret] = await db
+    .select({
+      items: count(),
+      returned: sql<number>`sum(case when ${orderItems.returned} then 1 else 0 end)`.mapWith(
+        Number,
+      ),
+    })
+    .from(orderItems)
+    .innerJoin(shopOrders, eq(orderItems.shopOrderId, shopOrders.id))
+    .where(inShop);
+
+  return {
+    revenue: kpi?.revenue ?? 0,
+    orders: kpi?.orders ?? 0,
+    tradeIns: ti?.count ?? 0,
+    tradeInValue: ti?.value ?? 0,
+    returnRate: ret?.items ? (ret.returned ?? 0) / ret.items : 0,
+    daily,
+    top,
+    recent,
+    recentTradeIns,
+  };
 }

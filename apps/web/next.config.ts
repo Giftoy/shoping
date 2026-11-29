@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  transpilePackages: ["@molo/core", "@molo/db", "@molo/ui"],
+  transpilePackages: ["@kokrochina/core", "@kokrochina/db", "@kokrochina/ui"],
   typedRoutes: true,
   poweredByHeader: false,
 };

@@ -1,47 +1,72 @@
 import "server-only";
-import { addItems, type CartItem, type CartLine, removeItem, summarizeCart } from "@molo/core";
+import {
+  addItems,
+  type CartItem,
+  type CartLine,
+  estimateTradeIn,
+  isCondition,
+  isStorage,
+  removeItem,
+  summarizeCart,
+} from "@kokrochina/core";
+import { eq, getDb, schema } from "@kokrochina/db";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { getVariants } from "./queries";
 
-const COOKIE = "molo_cart";
+const CART = "kk_cart";
+const TRADE_IN = "kk_tradein";
+const opts = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 30,
+};
+
 const CartSchema = z
   .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(10) }))
   .max(50);
+const TradeInSchema = z.object({
+  model: z.string().min(1),
+  storage: z.number().refine(isStorage),
+  condition: z.string().refine(isCondition),
+});
+export type TradeInChoice = z.infer<typeof TradeInSchema>;
 
-export async function readCart(): Promise<CartItem[]> {
-  const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return [];
+async function readJson<T>(name: string, schema: z.ZodType<T>): Promise<T | null> {
+  const raw = (await cookies()).get(name)?.value;
+  if (!raw) return null;
   try {
-    return CartSchema.parse(JSON.parse(raw));
+    return schema.parse(JSON.parse(raw));
   } catch {
-    return [];
+    return null;
   }
 }
 
-async function writeCart(items: CartItem[]) {
-  (await cookies()).set(COOKIE, JSON.stringify(items), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
+export async function readCart(): Promise<CartItem[]> {
+  return (await readJson(CART, CartSchema)) ?? [];
 }
 
 export async function addToCart(add: CartItem[]) {
-  await writeCart(addItems(await readCart(), add));
+  (await cookies()).set(CART, JSON.stringify(addItems(await readCart(), add)), opts);
 }
 
 export async function removeFromCart(variantId: string) {
-  await writeCart(removeItem(await readCart(), variantId));
+  (await cookies()).set(CART, JSON.stringify(removeItem(await readCart(), variantId)), opts);
+}
+
+export async function setTradeIn(choice: TradeInChoice | null) {
+  const jar = await cookies();
+  if (choice) jar.set(TRADE_IN, JSON.stringify(TradeInSchema.parse(choice)), opts);
+  else jar.delete(TRADE_IN);
 }
 
 export async function cartCount() {
   return (await readCart()).reduce((a, i) => a + i.quantity, 0);
 }
 
-/** Resolve the cookie cart against the database (prices always come from the DB). */
+/** Resolve the cookie cart against the database (prices and trade-in values come from the DB). */
 export async function loadCart() {
   const items = await readCart();
   const variants = await getVariants(items.map((i) => i.variantId));
@@ -54,11 +79,27 @@ export async function loadCart() {
         productName: v.product.name,
         shopId: v.product.shopId,
         shopName: v.product.shop.name,
-        size: v.size,
-        unitPrice: v.product.price,
+        label: v.label,
+        unitPrice: v.product.price + v.priceDelta,
         quantity: i.quantity,
       },
     ];
   });
-  return { summary: summarizeCart(lines), variants };
+
+  let tradeIn: { modelName: string; value: number; choice: TradeInChoice } | null = null;
+  const choice = await readJson(TRADE_IN, TradeInSchema);
+  const hasPhone = variants.some((v) => v.product.deviceModelId);
+  if (choice && hasPhone) {
+    const model = await getDb().query.deviceModels.findFirst({
+      where: eq(schema.deviceModels.slug, choice.model),
+    });
+    if (model && isStorage(choice.storage) && isCondition(choice.condition)) {
+      tradeIn = {
+        modelName: model.name,
+        value: estimateTradeIn(model.tradeInBase, choice.storage, choice.condition),
+        choice,
+      };
+    }
+  }
+  return { summary: summarizeCart(lines, tradeIn?.value ?? 0), variants, tradeIn };
 }

@@ -14,7 +14,7 @@ const unbounded = Unbounded({
 });
 
 export const metadata: Metadata = {
-  title: { default: "MoLo · ქართული მაღაზიები ერთ ვიტრინაში", template: "%s · MoLo" },
+  title: { default: "კოკროჭინა · ტელეფონები და აქსესუარები", template: "%s · კოკროჭინა" },
   description:
     "ტანსაცმელი 40+ ქართული მაღაზიიდან. ერთი კალათა, ერთი კურიერი, შენს ზომაზე მორგებული.",
 };

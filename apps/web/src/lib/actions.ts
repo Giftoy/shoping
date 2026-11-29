@@ -1,43 +1,53 @@
 "use server";
-import { eq, getDb, inArray, schema } from "@molo/db";
+import { type Condition, isCondition, isStorage, type Storage } from "@kokrochina/core";
+import { eq, getDb, schema } from "@kokrochina/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addToCart, removeFromCart } from "./cart";
-import { fitFor, getFitProfile } from "./fit";
+import { addToCart, removeFromCart, setTradeIn } from "./cart";
+import { setMyDevice } from "./device";
 
-export async function addVariantAction(variantId: string) {
+const refresh = () => revalidatePath("/", "layout");
+
+export async function addVariantAction(
+  variantId: string,
+  tradeIn?: { model: string; storage: Storage; condition: Condition },
+) {
   z.uuid().parse(variantId);
   await addToCart([{ variantId, quantity: 1 }]);
-  revalidatePath("/", "layout");
+  if (tradeIn && isStorage(tradeIn.storage) && isCondition(tradeIn.condition))
+    await setTradeIn(tradeIn);
+  refresh();
 }
 
 export async function removeVariantAction(variantId: string) {
   z.uuid().parse(variantId);
   await removeFromCart(variantId);
-  revalidatePath("/", "layout");
+  refresh();
 }
 
-/** "Full look in one click": adds every item of a look in the shopper's best size. */
-export async function addLookAction(lookId: string) {
-  z.uuid().parse(lookId);
-  const db = getDb();
-  const items = await db.query.lookItems.findMany({
-    where: eq(schema.lookItems.lookId, lookId),
+export async function clearTradeInAction() {
+  await setTradeIn(null);
+  refresh();
+}
+
+/** "Ready bundle in one click": adds the default in-stock variant of every item. */
+export async function addBundleAction(bundleId: string) {
+  z.uuid().parse(bundleId);
+  const items = await getDb().query.bundleItems.findMany({
+    where: eq(schema.bundleItems.bundleId, bundleId),
     with: { product: { with: { variants: true } } },
   });
-  const profile = await getFitProfile();
   const picks = items.flatMap(({ product }) => {
-    const best = fitFor(profile, product.sizeChart)?.size ?? "M";
     const inStock = product.variants.filter((v) => v.stock > 0);
-    const v = inStock.find((x) => x.size === best) ?? inStock[0];
+    const v = inStock.find((x) => x.priceDelta === 0) ?? inStock[0];
     return v ? [{ variantId: v.id, quantity: 1 }] : [];
   });
   await addToCart(picks);
-  revalidatePath("/", "layout");
+  refresh();
   return picks.length;
 }
 
-export async function variantsInStock(ids: string[]) {
-  const rows = await getDb().query.variants.findMany({ where: inArray(schema.variants.id, ids) });
-  return rows.filter((r) => r.stock > 0).map((r) => r.id);
+export async function setDeviceAction(slug: string) {
+  await setMyDevice(z.string().min(1).max(64).parse(slug));
+  refresh();
 }

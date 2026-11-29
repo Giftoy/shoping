@@ -1,35 +1,53 @@
-import { formatGel } from "@molo/core";
-import { Garment } from "@molo/ui";
+import { compatibility, formatGel } from "@kokrochina/core";
+import { DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
-import { type FitProfile, fitFor } from "@/lib/fit";
-import type { ProductWithShop } from "@/lib/queries";
+import type { MyDevice } from "@/lib/device";
+import { displayPrice, type ProductFull } from "@/lib/queries";
+
+function Badge({ product, device }: { product: ProductFull; device: MyDevice | null }) {
+  const base =
+    "absolute top-2.5 left-2.5 max-w-[calc(100%-20px)] rounded-full px-2.5 py-0.5 text-xs font-bold";
+  if (product.deviceModelId) {
+    return device && device.estimate > 0 ? (
+      <span className={`${base} bg-[#1d0f15] text-white`}>
+        ჩაბარებით −{formatGel(device.estimate)}
+      </span>
+    ) : null;
+  }
+  const c = compatibility(product.fits, device?.slug);
+  if (c === "universal")
+    return <span className={`${base} bg-sun text-[#1d0f15]`}>✓ უნივერსალური</span>;
+  if (c === "fits")
+    return <span className={`${base} bg-sun text-[#1d0f15]`}>✓ ერგება {device?.name}-ს</span>;
+  if (c === "no")
+    return <span className={`${base} bg-white text-[#6e5a62]`}>არ ერგება {device?.name}-ს</span>;
+  return null;
+}
 
 export function ProductCard({
   product,
-  profile,
+  device,
 }: {
-  product: ProductWithShop;
-  profile: FitProfile;
+  product: ProductFull;
+  device: MyDevice | null;
 }) {
-  const fit = fitFor(profile, product.sizeChart);
   const href = `/product/${product.slug}` as const;
   return (
     <div>
       <Link href={href} className="relative block aspect-[4/5] overflow-hidden rounded-2xl">
-        <Garment kind={product.garment} color={product.color} />
-        {fit && (
-          <span className="absolute top-2.5 left-2.5 rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-[#1d0f15]">
-            {fit.size} · {fit.score}% მოგერგება
-          </span>
-        )}
+        <DeviceArt kind={product.art} color={product.color} />
+        <Badge product={product} device={device} />
       </Link>
       <Link href={href} className="block px-0.5 pt-2.5">
-        <small className="block text-[13px] text-muted">{product.shop.name}</small>
+        <small className="block text-[13px] text-muted">
+          {product.shop.name}
+          {product.condition === "used" && " · მეორადი"}
+        </small>
         <span className="mt-0.5 mb-1 block leading-tight font-medium">{product.name}</span>
         <span
           className={`font-display text-[15px] font-semibold whitespace-nowrap ${product.compareAtPrice ? "text-brand" : ""}`}
         >
-          {formatGel(product.price)}
+          {formatGel(displayPrice(product))}
           {product.compareAtPrice && (
             <s className="ml-1.5 text-[13px] font-normal text-muted">
               {formatGel(product.compareAtPrice)}

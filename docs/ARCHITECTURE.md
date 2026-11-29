@@ -2,7 +2,7 @@
 
 ## Principles
 
-1. **Domain logic is framework-free.** Sizing, cart splitting and money live in `@molo/core`
+1. **Domain logic is framework-free.** Compatibility, trade-in pricing, comparison, cart splitting and money live in `@kokrochina/core`
    as pure functions with unit tests. The web app and future mobile app / workers reuse them.
 2. **The database is the source of truth.** The cart cookie stores only variant ids and
    quantities; prices are always re-read from Postgres.
@@ -16,17 +16,21 @@
 ## Data model
 
 ```
+device_models (Nova 11, Orbi S5 …, trade-in base value)
+   │
 user ─┬─ session / account (Better Auth)
-      ├─ fit_profiles (chest / waist / hips / shoe)
+      ├─ user_devices ("my phone")
       ├─ likes ── products
-      └─ shop_members ── shops ── products ── variants (size, stock)
-                                     │
-looks ── look_items ─────────────────┘
-orders ── shop_orders ── order_items ── variants
+      └─ shop_members ── shops ── products ── variants (storage, price delta, stock)
+                                    │   ├─ device_model_id (phones)
+                                    │   └─ fits[] (accessories: model slugs or "*")
+bundles ── bundle_items ────────────┘
+orders (trade_in_credit) ── shop_orders ── order_items ── variants
+trade_ins (model, storage, condition, quoted / final value, status)
 ```
 
-Each product carries its shop's `size_chart` (jsonb), which the fit engine scores against
-the shopper's measurements to show "M · 94% fits you" on every card.
+Accessories carry `fits` (a Postgres text array with a GIN index), so "only for my phone"
+is a single `fits && ARRAY[$model, '*']` query.
 
 ## Inspiration
 

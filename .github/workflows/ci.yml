@@ -8,12 +8,12 @@ jobs:
     services:
       postgres:
         image: postgres:17-alpine
-        env: { POSTGRES_USER: molo, POSTGRES_PASSWORD: molo, POSTGRES_DB: molo }
+        env: { POSTGRES_USER: kk, POSTGRES_PASSWORD: kk, POSTGRES_DB: kk }
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://molo:molo@localhost:5432/molo
+      DATABASE_URL: postgres://kk:kk@localhost:5432/kk
       BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
       BETTER_AUTH_URL: http://localhost:3000
     steps:
