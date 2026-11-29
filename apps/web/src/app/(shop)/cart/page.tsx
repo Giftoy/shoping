@@ -1,7 +1,8 @@
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, formatGel } from "@kokrochina/core";
-import { buttonClass, DeviceArt } from "@kokrochina/ui";
+import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProductVisual } from "@/components/product-visual";
 import { clearTradeInAction, removeVariantAction } from "@/lib/actions";
 import { loadCart } from "@/lib/cart";
 
@@ -36,7 +37,7 @@ export default async function CartPage() {
                 className="grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]"
               >
                 <div className="aspect-[4/5] overflow-hidden rounded-[10px]">
-                  {v && <DeviceArt kind={v.product.art} color={v.product.color} />}
+                  {v && <ProductVisual product={v.product} />}
                 </div>
                 <div>
                   <b className="block">{l.productName}</b>

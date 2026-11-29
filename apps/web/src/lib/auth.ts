@@ -5,6 +5,12 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 
+const adminEmails = () =>
+  (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
 export const auth = betterAuth({
   // Laravel Cloud sets NEXT_PUBLIC_SITE_URL to the app's URL; BETTER_AUTH_URL wins when set.
   baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? process.env.APP_URL,
@@ -32,25 +38,32 @@ export const auth = betterAuth({
       create: {
         // Bootstrap: emails listed in ADMIN_EMAILS become admins on sign-up.
         before: async (u) => {
-          const admins = (process.env.ADMIN_EMAILS ?? "")
-            .split(",")
-            .map((e) => e.trim().toLowerCase())
-            .filter(Boolean);
           return {
-            data: { ...u, role: admins.includes(u.email.toLowerCase()) ? "admin" : "customer" },
+            data: {
+              ...u,
+              role: adminEmails().includes(u.email.toLowerCase()) ? "admin" : "customer",
+            },
           };
         },
       },
     },
     session: {
       create: {
-        // Banned users cannot sign in.
+        // Banned users cannot sign in; emails listed in ADMIN_EMAILS become admins on sign-in
+        // too, so an account created before the variable was set is promoted.
         before: async (s) => {
           const u = await getDb().query.user.findFirst({
             where: eq(schema.user.id, s.userId),
-            columns: { banned: true },
+            columns: { banned: true, email: true, role: true },
           });
-          return u?.banned ? false : { data: s };
+          if (u?.banned) return false;
+          if (u && u.role !== "admin" && adminEmails().includes(u.email.toLowerCase())) {
+            await getDb()
+              .update(schema.user)
+              .set({ role: "admin" })
+              .where(eq(schema.user.id, s.userId));
+          }
+          return { data: s };
         },
       },
     },

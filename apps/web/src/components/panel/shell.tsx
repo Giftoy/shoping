@@ -11,7 +11,7 @@ export function PanelShell({
 }) {
   return (
     <div className="wrap grid gap-7 py-[clamp(24px,4vw,52px)] lg:grid-cols-[220px_1fr]">
-      <aside>
+      <aside className="min-w-0">
         <p className="mb-2 px-3.5 text-sm text-muted">{title}</p>
         <PanelNav items={items} />
       </aside>

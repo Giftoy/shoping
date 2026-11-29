@@ -31,3 +31,23 @@
     transition: none !important;
   }
 }
+
+/* Room for the fixed bottom tab bar on phones; never scroll sideways. */
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  /* Form controls and fieldsets default to min-content width and push grids off-screen. */
+  input,
+  select,
+  textarea,
+  fieldset {
+    min-width: 0;
+  }
+  @media (width < 48rem) {
+    body {
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+  }
+}

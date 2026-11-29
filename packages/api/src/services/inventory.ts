@@ -67,6 +67,10 @@ export async function updateProduct(db: Db, actor: Actor | null, productId: stri
   const product = await db.query.products.findFirst({ where: eq(products.id, productId) });
   if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
   if (patch.fits) await assertKnownModels(db, patch.fits);
+  if (patch.slug && patch.slug !== product.slug) {
+    const taken = await db.query.products.findFirst({ where: eq(products.slug, patch.slug) });
+    if (taken) throw new AppError("CONFLICT", "ეს მისამართი (slug) უკვე დაკავებულია");
+  }
   const price = patch.price ?? product.price;
   const was = patch.compareAtPrice === undefined ? product.compareAtPrice : patch.compareAtPrice;
   if (was != null && was <= price)

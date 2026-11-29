@@ -112,6 +112,7 @@ export async function adminListProducts(db: Db, actor: Actor | null, raw: unknow
         orderBy: (v, { asc }) => asc(v.position),
       },
       deviceModel: { columns: { name: true } },
+      images: { orderBy: (i, { asc }) => asc(i.position), columns: { mediaId: true } },
     },
     orderBy: desc(products.createdAt),
     limit: q.limit,

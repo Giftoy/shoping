@@ -230,7 +230,10 @@ export function ProductForm({ models }: { models: Model[] }) {
           {isPhone ? "მეხსიერების ვარიანტები" : "მარაგი"}
         </legend>
         {variants.map((v, i) => (
-          <div key={v.key} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
+          <div
+            key={v.key}
+            className="grid grid-cols-[repeat(3,minmax(0,1fr))_auto] items-end gap-2"
+          >
             <label className="grid gap-1 text-xs text-muted">
               სახელი
               <input

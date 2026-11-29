@@ -1,12 +1,13 @@
 import { adminListProducts } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
-import { buttonClass, DeviceArt } from "@kokrochina/ui";
+import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RowButton } from "@/components/forms";
 import { ListFilter, str } from "@/components/panel/search";
 import { card, Empty, PageHead, Pill } from "@/components/panel/shell";
+import { ProductVisual } from "@/components/product-visual";
 import { saveStockAction, setProductPublishedAction } from "@/server/admin-actions";
 import { needAdmin } from "@/server/guards";
 
@@ -36,12 +37,16 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
             const stock = p.variants.reduce((a, v) => a + v.stock, 0);
             return (
               <section key={p.id} className={`${card} grid gap-3 md:grid-cols-[64px_1fr_auto]`}>
-                <div className="hidden aspect-[4/5] overflow-hidden rounded-[10px] md:block">
-                  <DeviceArt kind={p.art} color={p.color} />
-                </div>
+                <Link
+                  href={`/admin/products/${p.id}`}
+                  className="hidden aspect-[4/5] overflow-hidden rounded-[10px] md:block"
+                  aria-label={`${p.name}: რედაქტირება`}
+                >
+                  <ProductVisual product={p} />
+                </Link>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/product/${p.slug}`} className="font-bold">
+                    <Link href={`/admin/products/${p.id}`} className="font-bold">
                       {p.name}
                     </Link>
                     {p.published ? <Pill tone="green">გამოქვეყნებული</Pill> : <Pill>დამალული</Pill>}
@@ -77,14 +82,19 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
                     <RowButton tone="outline">მარაგის შენახვა</RowButton>
                   </form>
                 </div>
-                <form
-                  action={setProductPublishedAction.bind(null, p.id, !p.published)}
-                  className="self-start"
-                >
-                  <RowButton tone={p.published ? "outline" : "ink"}>
-                    {p.published ? "დამალვა" : "გამოქვეყნება"}
-                  </RowButton>
-                </form>
+                <div className="flex flex-wrap gap-2 self-start">
+                  <Link
+                    href={`/admin/products/${p.id}`}
+                    className="inline-flex min-h-9 items-center rounded-full bg-ink px-3.5 text-sm font-bold text-bg"
+                  >
+                    რედაქტირება
+                  </Link>
+                  <form action={setProductPublishedAction.bind(null, p.id, !p.published)}>
+                    <RowButton tone={p.published ? "outline" : "ink"}>
+                      {p.published ? "დამალვა" : "გამოქვეყნება"}
+                    </RowButton>
+                  </form>
+                </div>
               </section>
             );
           })}

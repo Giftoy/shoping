@@ -255,6 +255,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
       await tx.delete(s.orders);
       await tx.delete(s.bundles);
       await tx.delete(s.products);
+      await tx.delete(s.media);
       await tx.delete(s.user);
       await tx.delete(s.deviceModels);
     }

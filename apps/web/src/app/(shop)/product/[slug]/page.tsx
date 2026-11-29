@@ -4,9 +4,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/add-buttons";
+import { Gallery } from "@/components/gallery";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getMyDevice } from "@/lib/device";
 import { getProduct, listDeviceModels, listProducts } from "@/lib/queries";
+import { mediaUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +16,24 @@ export async function generateMetadata({
   params,
 }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const product = await getProduct((await params).slug);
-  return { title: product?.name ?? "პროდუქტი" };
+  if (!product) return { title: "პროდუქტი" };
+  const description =
+    product.seoDescription ||
+    product.description?.slice(0, 160) ||
+    `${product.name}: ${formatGel(product.price)}, მიტანა იმავე დღეს.`;
+  const cover = product.images[0];
+  return {
+    title: product.seoTitle || product.name,
+    description,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      type: "website",
+      title: product.seoTitle || product.name,
+      description,
+      url: `/product/${product.slug}`,
+      ...(cover ? { images: [{ url: mediaUrl(cover.mediaId) }] } : {}),
+    },
+  };
 }
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
@@ -50,12 +69,42 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       : `ოფიციალური გარანტია ${product.warrantyMonths / 12} წელი`
     : null;
 
+  const inStock = product.variants.some((v) => v.stock > 0);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.seoDescription || product.description || undefined,
+    image: product.images.map((i) => `${siteUrl()}${mediaUrl(i.mediaId)}`),
+    sku: product.slug,
+    itemCondition:
+      product.condition === "used"
+        ? "https://schema.org/UsedCondition"
+        : "https://schema.org/NewCondition",
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "GEL",
+      price: (product.price / 100).toFixed(2),
+      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `${siteUrl()}/product/${product.slug}`,
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped below
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.1fr_1fr]">
-        <div className="aspect-[4/5] overflow-hidden rounded-[20px]">
-          <DeviceArt kind={product.art} color={product.color} />
-        </div>
+        {product.images.length > 0 ? (
+          <Gallery name={product.name} ids={product.images.map((i) => i.mediaId)} />
+        ) : (
+          <div className="aspect-[4/5] overflow-hidden rounded-[20px]">
+            <DeviceArt kind={product.art} color={product.color} />
+          </div>
+        )}
         <div>
           <div className="mb-2.5 text-sm text-muted">
             <Link href="/catalog">კატალოგი</Link> / {product.category}
@@ -105,7 +154,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               )}
               {compat === "fits" && (
                 <>
-                  <b>✓ ერგება შენს {device?.name}-ს.</b> გამყიდველმა ზუსტი მოდელი დაადასტურა.
+                  <b>✓ ერგება შენს {device?.name}-ს.</b> მაღაზიამ ზუსტი მოდელი დაადასტურა.
                 </>
               )}
               {compat === "no" && (
@@ -131,8 +180,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <div className="mt-2.5 rounded-2xl border border-line p-3.5 text-[15px]">
               <b className="block">დღესვე, 19:00-მდე</b>
               <small className="text-[13px] text-muted">
-                თბილისი · უფასო {formatGel(10000)}-დან · ერთ კურიერთან სხვა მაღაზიების ნივთებთან
-                ერთად
+                თბილისი · უფასო {formatGel(10000)}-დან
               </small>
             </div>
           )}

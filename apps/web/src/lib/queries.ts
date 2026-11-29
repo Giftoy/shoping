@@ -13,7 +13,11 @@ export async function listProducts(
       filter.condition ? eq(products.condition, filter.condition) : undefined,
       filter.fits ? arrayOverlaps(products.fits, [filter.fits, "*"]) : undefined,
     ),
-    with: { variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
+    with: {
+      variants: { orderBy: (v, { asc }) => asc(v.position) },
+      deviceModel: true,
+      images: { orderBy: (i, { asc }) => asc(i.position), columns: { mediaId: true } },
+    },
     orderBy: desc(products.createdAt),
     limit: filter.limit,
   });
@@ -24,7 +28,11 @@ export type ProductFull = Awaited<ReturnType<typeof listProducts>>[number];
 export async function getProduct(slug: string) {
   return getDb().query.products.findFirst({
     where: and(eq(products.slug, slug), eq(products.published, true)),
-    with: { variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
+    with: {
+      variants: { orderBy: (v, { asc }) => asc(v.position) },
+      deviceModel: true,
+      images: { orderBy: (i, { asc }) => asc(i.position), columns: { mediaId: true } },
+    },
   });
 }
 
@@ -49,7 +57,14 @@ export async function listBundles() {
     with: {
       items: {
         orderBy: (i, { asc }) => asc(i.position),
-        with: { product: { with: { variants: true } } },
+        with: {
+          product: {
+            with: {
+              variants: true,
+              images: { orderBy: (i, { asc }) => asc(i.position), columns: { mediaId: true } },
+            },
+          },
+        },
       },
     },
   });
@@ -59,7 +74,11 @@ export async function getVariants(ids: string[]) {
   if (!ids.length) return [];
   return getDb().query.variants.findMany({
     where: inArray(schema.variants.id, ids),
-    with: { product: true },
+    with: {
+      product: {
+        with: { images: { orderBy: (i, { asc }) => asc(i.position), columns: { mediaId: true } } },
+      },
+    },
   });
 }
 

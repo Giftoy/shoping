@@ -1,6 +1,6 @@
 import { compatibility, formatGel } from "@kokrochina/core";
-import { DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
+import { ProductVisual } from "@/components/product-visual";
 import type { MyDevice } from "@/lib/device";
 import { displayPrice, type ProductFull } from "@/lib/queries";
 
@@ -35,7 +35,7 @@ export function ProductCard({
   return (
     <div>
       <Link href={href} className="relative block aspect-[4/5] overflow-hidden rounded-2xl">
-        <DeviceArt kind={product.art} color={product.color} />
+        <ProductVisual product={product} />
         <Badge product={product} device={device} />
       </Link>
       <Link href={href} className="block px-0.5 pt-2.5">

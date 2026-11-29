@@ -2,6 +2,7 @@ import { ORDER_STATUSES } from "@kokrochina/core";
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -134,6 +135,9 @@ export const products = pgTable(
     fits: text().array().notNull().default([]),
     sameDay: boolean().notNull().default(true),
     published: boolean().notNull().default(true),
+    /** SEO overrides; fall back to name / description when empty. */
+    seoTitle: text(),
+    seoDescription: text(),
     ...timestamps,
   },
   (t) => [index().on(t.category), index().using("gin", t.fits)],
@@ -154,6 +158,61 @@ export const variants = pgTable(
   },
   (t) => [uniqueIndex().on(t.productId, t.label)],
 );
+
+/* ───────────── Media and site content ───────────── */
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Uploaded images, stored in Postgres so the shop needs no extra storage service.
+ * Images are resized in the browser before upload (≤ 1600 px WebP), so rows stay small.
+ */
+export const media = pgTable("media", {
+  id: uuid().primaryKey().defaultRandom(),
+  mime: text().notNull(),
+  bytes: bytea().notNull(),
+  size: integer().notNull(),
+  width: integer(),
+  height: integer(),
+  alt: text(),
+  createdAt: timestamp().notNull().defaultNow(),
+});
+
+export const productImages = pgTable(
+  "product_images",
+  {
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    mediaId: uuid()
+      .notNull()
+      .references(() => media.id, { onDelete: "cascade" }),
+    position: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.mediaId] })],
+);
+
+export type SiteContent = {
+  storeName: string;
+  phone: string;
+  address: string;
+  heroTitle: string;
+  heroText: string;
+  heroCta: string;
+  heroCtaHref: string;
+  heroImageId: string | null;
+  promises: Array<{ title: string; text: string }>;
+  seoTitle: string;
+  seoDescription: string;
+  ogImageId: string | null;
+};
+
+/** Editable site content and SEO defaults: one row per key ("site"). */
+export const settings = pgTable("settings", {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  ...timestamps,
+});
 
 /** Ready bundles: a phone together with matching accessories. */
 export const bundles = pgTable("bundles", {
@@ -319,6 +378,11 @@ export const productsRelations = relations(products, ({ one, many }) => ({
     references: [deviceModels.id],
   }),
   variants: many(variants),
+  images: many(productImages),
+}));
+export const productImagesRelations = relations(productImages, ({ one }) => ({
+  product: one(products, { fields: [productImages.productId], references: [products.id] }),
+  media: one(media, { fields: [productImages.mediaId], references: [media.id] }),
 }));
 export const variantsRelations = relations(variants, ({ one }) => ({
   product: one(products, { fields: [variants.productId], references: [products.id] }),

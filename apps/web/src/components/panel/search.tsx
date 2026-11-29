@@ -15,14 +15,17 @@ export function ListFilter({
       <input
         name="q"
         defaultValue={q}
+        type="search"
         placeholder="ძებნა…"
-        className="min-h-10 flex-1 rounded-full border border-line bg-bg px-4"
+        aria-label="ძებნა"
+        className="min-h-11 flex-[1_1_100%] rounded-full border border-line bg-bg px-4 sm:flex-[1_1_12rem]"
       />
       {statuses && (
         <select
           name="status"
           defaultValue={status ?? ""}
-          className="min-h-10 rounded-full border border-line bg-bg px-3"
+          aria-label="სტატუსი"
+          className="min-h-11 flex-1 rounded-full border border-line bg-bg px-3 sm:flex-none"
         >
           {statuses.map(([v, l]) => (
             <option key={v} value={v}>
@@ -33,7 +36,7 @@ export function ListFilter({
       )}
       <button
         type="submit"
-        className="min-h-10 cursor-pointer rounded-full bg-ink px-4 font-bold text-bg"
+        className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-bold text-bg"
       >
         ძებნა
       </button>

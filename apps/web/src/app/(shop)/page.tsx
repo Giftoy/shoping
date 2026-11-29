@@ -5,10 +5,12 @@ import { AddBundleButton } from "@/components/add-buttons";
 import { CompareTable } from "@/components/compare-table";
 import { DevicePicker } from "@/components/device-picker";
 import { ProductCard, ProductGrid } from "@/components/product-card";
+import { ProductVisual } from "@/components/product-visual";
 import { TradeInCalculator } from "@/components/trade-in-calculator";
 import { toComparePhones } from "@/lib/compare";
 import { getMyDevice } from "@/lib/device";
 import { displayPrice, listBundles, listDeviceModels, listProducts } from "@/lib/queries";
+import { getSite, mediaUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -22,15 +24,9 @@ const HERO_ART = [
   ["buds", "#f4efe9"],
 ] as const;
 
-const PROMISES: Array<[string, string]> = [
-  ["მიტანა იმავე დღეს", "თბილისში 19:00-მდე, 100 ₾-დან უფასოდ."],
-  ["ოფიციალური გარანტია", "ახალ ტელეფონებზე 24 თვე, მეორადებზე 6 თვე."],
-  ["ძველის ჩაბარება", "კურიერი ძველ ტელეფონს ახლის მოტანისას წაიღებს."],
-  ["ზუსტი თავსებადობა", "აქსესუარს მხოლოდ შენს მოდელზე გაჩვენებთ."],
-];
-
 export default async function HomePage() {
-  const [products, bundles, models, device] = await Promise.all([
+  const [site, products, bundles, models, device] = await Promise.all([
+    getSite(),
     listProducts(),
     listBundles(),
     listDeviceModels(),
@@ -47,46 +43,56 @@ export default async function HomePage() {
       <section className="bg-hero py-[clamp(24px,4vw,52px)] text-white">
         <div className="wrap grid items-center gap-8 md:grid-cols-[1fr_1.15fr]">
           <div>
-            <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
-              ახალი ტელეფონი და ყველა აქსესუარი ერთ ადგილას
-            </h1>
-            <p className="mt-3.5 max-w-[34em] text-[17px] opacity-90">
-              მიტანა იმავე დღეს, ოფიციალური გარანტია. ძველ ტელეფონს ჩაგიბარებთ, ქეისს კი მხოლოდ შენს
-              მოდელზე გაჩვენებთ.
-            </p>
+            <h1 className="text-[clamp(28px,4.4vw,48px)] font-extrabold">{site.heroTitle}</h1>
+            {site.heroText && (
+              <p className="mt-3.5 max-w-[34em] text-[17px] opacity-90">{site.heroText}</p>
+            )}
             <div className="mt-[22px] flex flex-wrap gap-2.5">
-              <Link href="/catalog" className={buttonClass("white")}>
-                ნახე კატალოგი
-              </Link>
+              {site.heroCta && (
+                <Link href={site.heroCtaHref as "/"} className={buttonClass("white")}>
+                  {site.heroCta}
+                </Link>
+              )}
               <a href="#tradein" className={buttonClass("outline")}>
                 ჩააბარე ძველი
               </a>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {heroItems.length === 0 &&
-              HERO_ART.map(([kind, color], i) => (
+          {site.heroImageId ? (
+            <div className="aspect-[4/3] overflow-hidden rounded-[20px]">
+              {/* biome-ignore lint/performance/noImgElement: served pre-sized from /media */}
+              <img
+                src={mediaUrl(site.heroImageId)}
+                alt={site.heroTitle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-3">
+              {heroItems.length === 0 &&
+                HERO_ART.map(([kind, color], i) => (
+                  <figure
+                    key={kind}
+                    className={`m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
+                  >
+                    <DeviceArt kind={kind} color={color} background="transparent" />
+                  </figure>
+                ))}
+              {heroItems.map((p, i) => (
                 <figure
-                  key={kind}
-                  className={`m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
+                  key={p.id}
+                  className={`relative m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
                 >
-                  <DeviceArt kind={kind} color={color} background="transparent" />
+                  <ProductVisual product={p} background="transparent" eager />
+                  <figcaption className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-white px-2.5 py-1.5 text-[13px] leading-tight text-[#1d0f15]">
+                    {p.name}
+                    <br />
+                    <b className="font-display">{formatGel(displayPrice(p))}</b>
+                  </figcaption>
                 </figure>
               ))}
-            {heroItems.map((p, i) => (
-              <figure
-                key={p.id}
-                className={`relative m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
-              >
-                <DeviceArt kind={p.art} color={p.color} background="transparent" />
-                <figcaption className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-white px-2.5 py-1.5 text-[13px] leading-tight text-[#1d0f15]">
-                  {p.name}
-                  <br />
-                  <b className="font-display">{formatGel(displayPrice(p))}</b>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -138,7 +144,7 @@ export default async function HomePage() {
                       className="aspect-[3/4] overflow-hidden rounded-xl"
                       aria-label={p.name}
                     >
-                      <DeviceArt kind={p.art} color={p.color} />
+                      <ProductVisual product={p} />
                     </Link>
                   ))}
                 </div>
@@ -201,7 +207,7 @@ export default async function HomePage() {
       <section className={band}>
         <h2 className={`${h2} mb-[18px]`}>რატომ კოკროჭინა</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {PROMISES.map(([title, text]) => (
+          {site.promises.map(({ title, text }) => (
             <div key={title} className="rounded-2xl border border-line p-4">
               <b className="block">{title}</b>
               <p className="mt-1 text-[15px] text-muted">{text}</p>

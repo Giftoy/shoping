@@ -100,7 +100,12 @@ export type ProductInput = z.input<typeof ProductInput>;
 
 export const ProductPatch = z.object({
   name: z.string().trim().min(2).max(120).optional(),
+  slug: slug.optional(),
+  category: z.string().trim().min(2).max(40).optional(),
   description: z.string().trim().max(5000).optional(),
+  warrantyMonths: z.number().int().min(0).max(60).optional(),
+  seoTitle: z.string().trim().max(70).nullish(),
+  seoDescription: z.string().trim().max(170).nullish(),
   price: tetri.min(100).optional(),
   compareAtPrice: tetri.nullish(),
   fits: z.array(z.string().min(1).max(64)).max(100).optional(),
@@ -149,4 +154,39 @@ export const AdminListQuery = z.object({
   status: z.string().max(30).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const MEDIA_TYPES = ["image/webp", "image/jpeg", "image/png", "image/avif"] as const;
+export const MEDIA_MAX_BYTES = 3 * 1024 * 1024;
+
+export const MediaInput = z.object({
+  mime: z.enum(MEDIA_TYPES, "მხოლოდ სურათი: WebP, JPEG, PNG ან AVIF"),
+  bytes: z
+    .instanceof(Uint8Array)
+    .refine((b) => b.byteLength > 0, "ფაილი ცარიელია")
+    .refine((b) => b.byteLength <= MEDIA_MAX_BYTES, "სურათი 3 MB-ზე დიდი არ უნდა იყოს"),
+  width: z.number().int().min(1).max(10_000).nullish(),
+  height: z.number().int().min(1).max(10_000).nullish(),
+  alt: z.string().trim().max(200).nullish(),
+});
+export type MediaInput = z.input<typeof MediaInput>;
+
+const shortText = (max: number) => z.string().trim().max(max);
+
+export const SiteContentInput = z.object({
+  storeName: shortText(60).min(1),
+  phone: shortText(40),
+  address: shortText(160),
+  heroTitle: shortText(120).min(1),
+  heroText: shortText(400),
+  heroCta: shortText(40),
+  heroCtaHref: shortText(200).regex(/^(\/|https:\/\/)/, "ბმული უნდა იწყებოდეს / ან https://-ით"),
+  heroImageId: z.uuid().nullable(),
+  promises: z
+    .array(z.object({ title: shortText(60), text: shortText(200) }))
+    .max(8)
+    .transform((list) => list.filter((p) => p.title)),
+  seoTitle: shortText(70).min(1),
+  seoDescription: shortText(170),
+  ogImageId: z.uuid().nullable(),
 });

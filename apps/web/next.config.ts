@@ -4,6 +4,8 @@ const config: NextConfig = {
   transpilePackages: ["@kokrochina/api", "@kokrochina/core", "@kokrochina/db", "@kokrochina/ui"],
   typedRoutes: true,
   poweredByHeader: false,
+  // Photos are resized in the browser (≤ 1600 px WebP) but a few at once can exceed 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   async headers() {
     return [
       {

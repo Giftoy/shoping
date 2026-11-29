@@ -16,6 +16,7 @@ export * from "./services/account";
 export * from "./services/admin";
 export * from "./services/catalog";
 export * from "./services/checkout";
+export * from "./services/content";
 export * from "./services/inventory";
 export * from "./services/orders";
 export * from "./services/payments";
