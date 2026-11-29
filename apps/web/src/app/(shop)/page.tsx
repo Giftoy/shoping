@@ -4,12 +4,10 @@ import { getDb } from "@kokrochina/db";
 import { DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
 import { AddBundleButton } from "@/components/add-buttons";
-import { CompareTable } from "@/components/compare-table";
 import { DevicePicker } from "@/components/device-picker";
 import { IconCalendar, IconStore, IconTools, IconTruck } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { ProductVisual } from "@/components/product-visual";
-import { toComparePhones } from "@/lib/compare";
 import { getMyDevice } from "@/lib/device";
 import {
   displayPrice,
@@ -51,7 +49,6 @@ export default async function HomePage() {
     <IconCalendar key="c" />,
     <IconTools key="w" />,
   ];
-  const phones = toComparePhones(products);
 
   return (
     <>
@@ -259,21 +256,6 @@ export default async function HomePage() {
           })}
         </div>
       </section>
-
-      {phones.length > 1 && (
-        <section className={band}>
-          <div className="mb-[18px] flex items-end justify-between">
-            <div>
-              <h2 className={h2}>შეადარე ტელეფონები</h2>
-              <p className="text-muted">აირჩიე სამამდე მოდელი</p>
-            </div>
-            <Link href="/compare" className="font-bold text-brand">
-              სრულად →
-            </Link>
-          </div>
-          <CompareTable phones={phones} />
-        </section>
-      )}
 
       <section className={band}>
         <div className="mb-[18px] flex items-end justify-between">

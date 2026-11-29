@@ -155,12 +155,6 @@ export async function Header() {
               >
                 <IconCalendar /> განვადება
               </Link>
-              <Link
-                href="/compare"
-                className="rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-card"
-              >
-                შედარება
-              </Link>
               <a
                 href="#contact"
                 className="rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-card"
