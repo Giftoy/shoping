@@ -5,21 +5,25 @@ import postgres from "postgres";
 
 export const MIGRATIONS = fileURLToPath(new URL("../drizzle", import.meta.url));
 
-/** Safe to run on every start: an advisory lock keeps parallel replicas from racing. */
+/** Applies pending migrations. Idempotent: already-applied ones are skipped. */
 export async function runMigrations(url: string) {
-  const client = postgres(url, { max: 1, onnotice: () => {} });
+  const client = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
   try {
-    await client`select pg_advisory_lock(728001)`;
     await migrate(drizzle(client), { migrationsFolder: MIGRATIONS });
   } finally {
-    await client`select pg_advisory_unlock(728001)`.catch(() => {});
-    await client.end();
+    await client.end({ timeout: 5 });
   }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
+  // Never hang a deploy: give up after 2 minutes.
+  const timer = setTimeout(() => {
+    console.error("✗ migrations timed out");
+    process.exit(1);
+  }, 120_000);
   await runMigrations(url);
+  clearTimeout(timer);
   console.log("✓ migrations applied");
 }

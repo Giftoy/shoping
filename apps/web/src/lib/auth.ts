@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 
 export const auth = betterAuth({
   // Laravel Cloud sets NEXT_PUBLIC_SITE_URL to the app's URL; BETTER_AUTH_URL wins when set.
-  baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL,
+  baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? process.env.APP_URL,
   database: drizzleAdapter(getDb(), {
     provider: "pg",
     schema: {

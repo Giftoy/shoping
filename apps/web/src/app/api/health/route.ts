@@ -10,7 +10,9 @@ export async function GET() {
   const env = {
     DATABASE_URL: Boolean(process.env.DATABASE_URL),
     BETTER_AUTH_SECRET: Boolean(process.env.BETTER_AUTH_SECRET),
-    BETTER_AUTH_URL: Boolean(process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL),
+    BETTER_AUTH_URL: Boolean(
+      process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? process.env.APP_URL,
+    ),
   };
   let database: "ok" | "unreachable" | "not_migrated" = "unreachable";
   if (env.DATABASE_URL) {

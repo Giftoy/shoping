@@ -10,7 +10,7 @@ if (process.env.NODE_ENV === "production" && !process.env.ALLOW_SEED) {
   throw new Error("Refusing to seed in production. Set ALLOW_SEED=1 to override.");
 }
 
-const client = postgres(url, { max: 1 });
+const client = postgres(url, { max: 1, prepare: false });
 await seedDemo(drizzle(client, { schema: s, casing: "snake_case" }));
 await client.end();
 console.log(`✓ seeded demo data\n  admin:  ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`);
