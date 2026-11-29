@@ -22,4 +22,5 @@ export * from "./services/content";
 export * from "./services/inventory";
 export * from "./services/orders";
 export * from "./services/payments";
+export * from "./services/pos";
 export * from "./services/staff";

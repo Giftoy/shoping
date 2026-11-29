@@ -53,3 +53,15 @@ export const PAYMENT_METHOD: Record<string, string> = {
 
 export const date = (d: Date) =>
   `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+
+export const FULFILLMENT: Record<string, string> = {
+  courier: "კურიერი",
+  pickup: "გატანა",
+  store: "მაღაზიაში",
+};
+
+export const STORE_PAYMENT: Record<string, string> = {
+  cash: "ნაღდი",
+  tbc: "TBC ბარათი",
+  bog: "საქართველოს ბანკი",
+};

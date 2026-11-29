@@ -6,7 +6,7 @@ import Link from "next/link";
 import { RowButton } from "@/components/forms";
 import { ListFilter, str } from "@/components/panel/search";
 import { card, Empty, PageHead, Pill } from "@/components/panel/shell";
-import { date, ORDER_ACTION, ORDER_STATUS, PAYMENT_METHOD } from "@/lib/labels";
+import { date, FULFILLMENT, ORDER_ACTION, ORDER_STATUS, PAYMENT_METHOD } from "@/lib/labels";
 import { setOrderStatusAction } from "@/server/admin-actions";
 import { needAdmin } from "@/server/guards";
 
@@ -46,7 +46,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
                     #{o.number} · {date(o.createdAt)}
                   </Link>
                   <div className="flex items-center gap-2">
-                    <Pill tone="blue">{o.fulfillment === "pickup" ? "გატანა" : "კურიერი"}</Pill>
+                    <Pill tone="blue">{FULFILLMENT[o.fulfillment] ?? o.fulfillment}</Pill>
                     <b className="tabular-nums">{formatGel(o.total)}</b>
                     <Pill tone={tone}>{label}</Pill>
                   </div>

@@ -1,4 +1,5 @@
 import { type Db, eq, inArray, schema } from "@kokrochina/db";
+import type { StaffPermission } from "@kokrochina/db/schema";
 import { type Actor, requireAdmin, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
@@ -10,7 +11,7 @@ const KEY = "staff_invites";
 export type PendingInvite = {
   email: string;
   role: "staff" | "admin";
-  permissions: ("orders" | "products" | "delivery" | "reports")[];
+  permissions: StaffPermission[];
   invitedAt: string;
 };
 

@@ -1,4 +1,5 @@
 import { CONDITIONS, ORDER_STATUSES, type STORAGE_BONUS } from "@kokrochina/core";
+import { STAFF_PERMISSIONS } from "@kokrochina/db/schema";
 import { z } from "zod";
 
 const tetri = z.number().int().min(0).max(100_000_000);
@@ -227,11 +228,29 @@ export const ShopSettingsInput = z.object({
 
 export const StaffInput = z.object({
   role: z.enum(["staff", "admin"]),
-  permissions: z
-    .array(z.enum(["orders", "products", "delivery", "reports"]))
-    .max(4)
-    .default([]),
+  permissions: z.array(z.enum(STAFF_PERMISSIONS)).max(4).default([]),
 });
 export const StaffInvite = StaffInput.extend({
   email: z.email("ელფოსტა არასწორია").transform((e) => e.trim().toLowerCase()),
 });
+
+/** A sale at the shop's register (staff with the "sales" area). */
+export const StoreSaleInput = z.object({
+  items: z
+    .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(20) }))
+    .min(1)
+    .max(50),
+  payment: z.enum(["cash", "tbc", "bog"]),
+  /** Discount off the whole sale, in tetri. */
+  discount: tetri.default(0),
+  customerName: z.string().trim().max(80).optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .optional()
+    .transform((v) => v || undefined)
+    .pipe(phone.optional()),
+  idempotencyKey: z.string().min(8).max(100),
+});
+export type StoreSaleInput = z.input<typeof StoreSaleInput>;

@@ -29,6 +29,13 @@
       "when": 1795955373286,
       "tag": "0003_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795966527249,
+      "tag": "0004_pos",
+      "breakpoints": true
     }
   ]
 }

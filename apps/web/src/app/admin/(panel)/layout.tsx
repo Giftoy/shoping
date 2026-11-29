@@ -6,6 +6,7 @@ import {
   IconAlert,
   IconBox,
   IconCart,
+  IconCash,
   IconChart,
   IconGear,
   IconHome,
@@ -41,6 +42,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const all: (AdminNavItem & { area?: Parameters<typeof can>[1] })[] = [
     { href: "/admin", label: "მთავარი", icon: <IconHome />, area: "panel" },
+    {
+      href: "/admin/pos",
+      area: "sales",
+      label: "სალარო",
+      icon: <IconCash />,
+      children: [
+        { href: "/admin/pos", label: "გაყიდვა" },
+        { href: "/admin/pos/day", label: "დღის სალარო" },
+      ],
+    },
     {
       href: "/admin/products",
       area: "products",

@@ -9,7 +9,7 @@ import { StatCard } from "@/components/admin/stat";
 import { IconBox, IconCart, IconCash, IconLayers, IconUsers } from "@/components/icons";
 import { Pill } from "@/components/panel/shell";
 import { getSession } from "@/lib/auth";
-import { ORDER_STATUS } from "@/lib/labels";
+import { FULFILLMENT, ORDER_STATUS } from "@/lib/labels";
 import { needAdmin } from "@/server/guards";
 
 export const metadata: Metadata = { title: "ადმინ პანელი" };
@@ -106,7 +106,7 @@ export default async function AdminHome() {
                       <b className="text-right whitespace-nowrap">{formatGel(o.total)}</b>
                       <span />
                       <span className="text-sm text-muted">
-                        {o.fulfillment === "pickup" ? "გატანა" : "კურიერი"}
+                        {FULFILLMENT[o.fulfillment] ?? o.fulfillment}
                       </span>
                       <span className="text-right">
                         <Pill tone={tone}>{label}</Pill>

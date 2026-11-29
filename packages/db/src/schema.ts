@@ -28,7 +28,7 @@ const timestamps = {
 export const userRole = pgEnum("user_role", ["customer", "staff", "admin"]);
 
 /** What a staff member may manage. The owner (admin) can do everything. */
-export const STAFF_PERMISSIONS = ["orders", "products", "delivery", "reports"] as const;
+export const STAFF_PERMISSIONS = ["sales", "orders", "products", "delivery", "reports"] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export const user = pgTable("user", {
@@ -291,7 +291,11 @@ export const likes = pgTable(
 
 export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
 export const paymentMethod = pgEnum("payment_method", ["card", "installment", "cash", "transfer"]);
-export const fulfillment = pgEnum("fulfillment", ["courier", "pickup"]);
+export const fulfillment = pgEnum("fulfillment", ["courier", "pickup", "store"]);
+/** How an in-store sale was paid at the register. */
+export const STORE_PAYMENTS = ["cash", "tbc", "bog"] as const;
+export type StorePayment = (typeof STORE_PAYMENTS)[number];
+export const storePayment = pgEnum("store_payment", STORE_PAYMENTS);
 
 export const orders = pgTable("orders", {
   id: uuid().primaryKey().defaultRandom(),
@@ -309,6 +313,9 @@ export const orders = pgTable("orders", {
   tradeInCredit: integer().notNull().default(0),
   total: integer().notNull(),
   address: text(),
+  /** In-store sales (fulfillment "store"): register payment and who sold it. */
+  storePayment: storePayment(),
+  soldById: text().references(() => user.id, { onDelete: "set null" }),
   ...timestamps,
 });
 
