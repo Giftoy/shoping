@@ -59,6 +59,27 @@ Seed ქმნის სადემო ადმინს: `admin@kokrochina.ge
 ამ ელფოსტით რეგისტრაციისას ანგარიში ავტომატურად ადმინი ხდება. შემდეგ სხვებს როლს ადმინ პანელიდან
 („მომხმარებლები“) შეცვლი.
 
+## Laravel Cloud-ზე განთავსება
+
+1. **Infrastructure** canvas-ზე დაამატე **Postgres** ბაზა და მიაბი გარემოს: Cloud თავად ჩაწერს `DATABASE_URL`-ს.
+2. **Settings → Environment variables**:
+   - `BETTER_AUTH_SECRET` = გრძელი შემთხვევითი სტრიქონი (`openssl rand -base64 32`)
+   - `ADMIN_EMAILS` = შენი ელფოსტა
+   - `PAYMENT_WEBHOOK_SECRET` = გრძელი შემთხვევითი სტრიქონი
+   - `ALLOW_TEST_PAYMENTS` = `1` (სანამ ბანკი არ არის მიერთებული)
+   - `CI` = `true`
+   - `BETTER_AUTH_URL` არ არის აუცილებელი: Cloud-ის `NEXT_PUBLIC_SITE_URL` გამოიყენება
+3. **Build commands**:
+
+   ```sh
+   corepack enable
+   pnpm install --frozen-lockfile
+   pnpm build --filter=@kokrochina/web...
+   ```
+4. **Deploy commands** (ყოველ deploy-მდე, მიგრაციები): `pnpm db:migrate`
+5. Start command ცარიელი დატოვე (`package.json`-ის `start` = `next start`, `PORT`-ს თავად კითხულობს).
+6. Redeploy. შემოწმება: `/api/health` აჩვენებს, რა აკლია (`database`: `ok` / `unreachable` / `not_migrated`, და რომელი ცვლადია დაყენებული).
+
 ## Railway-ზე განთავსება
 
 1. Railway-ზე: **New Project → Deploy from GitHub repo** → აირჩიე ეს რეპო.
