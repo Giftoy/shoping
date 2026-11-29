@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 const MAX_SIDE = 1600;
 
 /** Resize in the browser so uploads are small and fast, whatever the phone camera produced. */
-async function toWebp(file: File): Promise<{ blob: Blob; width: number; height: number }> {
+export async function toWebp(file: File): Promise<{ blob: Blob; width: number; height: number }> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);

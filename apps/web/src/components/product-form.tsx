@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createProductAction } from "@/server/admin-actions";
 import { ActionForm, field, labelCls } from "./forms";
+import { appendPhotos, PhotoPicker, type PickedPhoto } from "./photo-picker";
 
 type Model = { slug: string; name: string };
 
@@ -14,8 +15,12 @@ const ACCESSORY_ART = [
   ["power", "პაუერბანკი"],
 ] as const;
 
-export function ProductForm({ models }: { models: Model[] }) {
+const NEW = "__new";
+
+export function ProductForm({ models, categories }: { models: Model[]; categories: string[] }) {
   const [kind, setKind] = useState<"phone" | "accessory">("accessory");
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const [category, setCategory] = useState(categories[0] ?? NEW);
   const [condition, setCondition] = useState<"new" | "used">("new");
   const [universal, setUniversal] = useState(false);
   const [variants, setVariants] = useState([{ key: 0 }]);
@@ -26,6 +31,7 @@ export function ProductForm({ models }: { models: Model[] }) {
       action={createProductAction}
       submit="პროდუქტის დამატება"
       className="grid max-w-2xl gap-4"
+      prepare={(form) => appendPhotos(form, photos)}
     >
       <input type="hidden" name="kind" value={kind} />
 
@@ -46,8 +52,13 @@ export function ProductForm({ models }: { models: Model[] }) {
         ))}
       </div>
 
+      <fieldset className="grid gap-2 rounded-2xl border border-line p-4">
+        <legend className="px-1 text-sm font-bold">ფოტოები</legend>
+        <PhotoPicker photos={photos} onChange={setPhotos} />
+      </fieldset>
+
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={labelCls}>
+        <label className={`${labelCls} sm:col-span-2`}>
           სახელი
           <input
             name="name"
@@ -58,12 +69,14 @@ export function ProductForm({ models }: { models: Model[] }) {
           />
         </label>
         <label className={labelCls}>
-          მისამართი (ლათინურად)
+          ფასი, ₾
           <input
-            name="slug"
+            name="price"
+            type="number"
+            inputMode="decimal"
             required
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            placeholder={isPhone ? "nova-12-pro-mobi" : "case-nova-11-red"}
+            min={1}
+            step="0.01"
             className={field}
           />
         </label>
@@ -79,69 +92,48 @@ export function ProductForm({ models }: { models: Model[] }) {
             </select>
           </label>
         ) : (
-          <label className={labelCls}>
-            კატეგორია
-            <input
-              name="category"
-              required
-              list="categories"
-              placeholder="ქეისი"
-              className={field}
-            />
-            <datalist id="categories">
-              {ACCESSORY_ART.map(([, l]) => (
-                <option key={l} value={l} />
-              ))}
-            </datalist>
-          </label>
-        )}
-        <label className={labelCls}>
-          გამოსახულება
-          <select name="art" className={field} defaultValue={isPhone ? "phone" : "case"} key={kind}>
-            {isPhone ? (
-              <>
-                <option value="phone">ტელეფონი</option>
-                <option value="fold">დასაკეცი</option>
-              </>
-            ) : (
-              ACCESSORY_ART.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))
+          <div className="grid gap-2">
+            <label className={labelCls}>
+              კატეგორია
+              <select
+                name={category === NEW ? undefined : "category"}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={field}
+              >
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+                <option value={NEW}>+ ახალი კატეგორია…</option>
+              </select>
+            </label>
+            {category === NEW && (
+              <input
+                name="category"
+                required
+                minLength={2}
+                maxLength={40}
+                placeholder="ახალი კატეგორიის სახელი"
+                aria-label="ახალი კატეგორიის სახელი"
+                className={field}
+              />
             )}
-          </select>
-        </label>
-        <label className={labelCls}>
-          ფასი, ₾
-          <input name="price" type="number" required min={1} step="0.01" className={field} />
-        </label>
-        <label className={labelCls}>
-          ძველი ფასი, ₾ (ფასდაკლებისთვის)
-          <input name="compareAtPrice" type="number" min={1} step="0.01" className={field} />
-        </label>
-        <label className={labelCls}>
-          ფერი
-          <input
-            name="color"
-            type="color"
-            defaultValue="#1d2b4a"
-            className="h-12 w-full rounded-xl border border-line bg-bg px-1"
-          />
-        </label>
-        <label className={labelCls}>
-          გარანტია, თვე
-          <input
-            name="warrantyMonths"
-            type="number"
-            min={0}
-            max={60}
-            defaultValue={isPhone ? 24 : 12}
-            key={`w-${kind}`}
-            className={field}
-          />
-        </label>
+          </div>
+        )}
       </div>
+
+      <label className={labelCls}>
+        აღწერა
+        <textarea
+          name="description"
+          rows={4}
+          maxLength={5000}
+          placeholder="მასალა, თავსებადობა, რა მოყვება კომპლექტში…"
+          className={field}
+        />
+      </label>
 
       {isPhone && (
         <fieldset className="grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2">
@@ -286,10 +278,76 @@ export function ProductForm({ models }: { models: Model[] }) {
         </button>
       </fieldset>
 
-      <label className={labelCls}>
-        აღწერა
-        <textarea name="description" rows={4} maxLength={5000} className={field} />
-      </label>
+      <details className="rounded-2xl border border-line p-4">
+        <summary className="cursor-pointer font-bold">დამატებითი პარამეტრები</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className={labelCls}>
+            ძველი ფასი, ₾ (ფასდაკლებისთვის)
+            <input
+              name="compareAtPrice"
+              type="number"
+              inputMode="decimal"
+              min={1}
+              step="0.01"
+              className={field}
+            />
+          </label>
+          <label className={labelCls}>
+            გარანტია, თვე
+            <input
+              name="warrantyMonths"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={60}
+              defaultValue={isPhone ? 24 : 12}
+              key={`w-${kind}`}
+              className={field}
+            />
+          </label>
+          <label className={labelCls}>
+            მისამართი (ლათინურად, არასავალდებულო)
+            <input
+              name="slug"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              placeholder="თავისით შეიქმნება სახელიდან"
+              autoCapitalize="none"
+              className={field}
+            />
+          </label>
+          <label className={labelCls}>
+            ხატულა (როცა ფოტო არ არის)
+            <select
+              name="art"
+              className={field}
+              defaultValue={isPhone ? "phone" : "case"}
+              key={kind}
+            >
+              {isPhone ? (
+                <>
+                  <option value="phone">ტელეფონი</option>
+                  <option value="fold">დასაკეცი</option>
+                </>
+              ) : (
+                ACCESSORY_ART.map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))
+              )}
+            </select>
+          </label>
+          <label className={labelCls}>
+            ფერი
+            <input
+              name="color"
+              type="color"
+              defaultValue="#1d2b4a"
+              className="h-12 w-full rounded-xl border border-line bg-bg px-1"
+            />
+          </label>
+        </div>
+      </details>
       <label className="flex items-center gap-2 text-[15px]">
         <input type="checkbox" name="published" defaultChecked className="size-4" /> მაშინვე
         გამოქვეყნება

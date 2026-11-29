@@ -29,6 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           { href: "/admin", label: "მიმოხილვა" },
           { href: "/admin/orders", label: "შეკვეთები", badge: toPack?.n },
           { href: "/admin/products", label: "პროდუქტები და მარაგი", badge: stats.lowStock },
+          { href: "/admin/categories", label: "კატეგორიები" },
           { href: "/admin/trade-ins", label: "ჩაბარებები", badge: stats.openTradeIns },
           { href: "/admin/content", label: "საიტი და SEO" },
           { href: "/admin/users", label: "მომხმარებლები" },

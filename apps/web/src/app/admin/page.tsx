@@ -25,6 +25,27 @@ export default async function AdminHome() {
       <p className="text-muted">კოკროჭინა · მიმოხილვა</p>
       <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">ბოლო 14 დღე</h1>
 
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
+        <Link
+          href="/admin/products/new"
+          className="col-span-2 flex min-h-12 items-center justify-center rounded-full bg-brand px-5 font-bold text-white"
+        >
+          + ახალი ნივთი
+        </Link>
+        <Link
+          href="/admin/orders"
+          className="flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-bold"
+        >
+          შეკვეთები
+        </Link>
+        <Link
+          href="/admin/categories"
+          className="flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-bold"
+        >
+          კატეგორიები
+        </Link>
+      </div>
+
       <div className="my-[18px] grid grid-cols-[repeat(auto-fit,minmax(10em,1fr))] gap-3">
         {[
           ["შემოსავალი", formatGel(d.revenue)],

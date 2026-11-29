@@ -1,3 +1,4 @@
+import { listCategories } from "@kokrochina/api";
 import { eq, getDb, schema } from "@kokrochina/db";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,7 +13,10 @@ export const metadata: Metadata = { title: "პროდუქტის რე�
 
 const counter = "text-xs font-normal text-muted";
 
-export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: PageProps<"/admin/products/[id]">) {
   await needAdmin();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -24,6 +28,8 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
     },
   });
   if (!product) notFound();
+  const categories = (await listCategories(getDb())).map((c) => c.name);
+  const photoFailed = (await searchParams).photo === "failed";
   const lari = (t: number | null) => (t == null ? "" : String(t / 100));
 
   return (
@@ -41,6 +47,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           </Link>
         }
       />
+      {photoFailed && (
+        <p role="alert" className="mb-4 rounded-xl bg-blush px-3.5 py-3 text-[15px] text-brand">
+          ნივთი დაემატა, მაგრამ ზოგი ფოტო ვერ აიტვირთა. დაამატე ქვემოთ.
+        </p>
+      )}
 
       <section className={`${card} mb-4`}>
         <h2 className="mb-1 font-bold">ფოტოები</h2>
@@ -61,7 +72,13 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={labelCls}>
               კატეგორია
-              <input name="category" required defaultValue={product.category} className={field} />
+              <select name="category" required defaultValue={product.category} className={field}>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className={labelCls}>
               გარანტია, თვე

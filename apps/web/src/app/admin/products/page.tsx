@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "პროდუქტები დ�
 
 export default async function AdminProducts({ searchParams }: PageProps<"/admin/products">) {
   const actor = await needAdmin();
-  const q = str((await searchParams).q);
+  const sp = await searchParams;
+  const q = str(sp.q);
   const products = await adminListProducts(getDb(), actor, { q, limit: 200 });
   return (
     <>
@@ -28,6 +29,21 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
           </Link>
         }
       />
+      <Link
+        href="/admin/products/new"
+        aria-label="ახალი პროდუქტი"
+        className="fixed right-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-brand text-3xl text-white shadow-lg md:hidden"
+      >
+        +
+      </Link>
+      {sp.added && (
+        <p
+          role="status"
+          className="mb-4 rounded-xl bg-[#dcf3e6] px-3.5 py-3 text-[15px] text-[#145f37]"
+        >
+          ✓ ნივთი დაემატა
+        </p>
+      )}
       <ListFilter action="/admin/products" q={q} />
       {products.length === 0 ? (
         <Empty>{q ? "ვერაფერი მოიძებნა." : "ჯერ პროდუქტი არ არის. დაამატე პირველი."}</Empty>
@@ -36,10 +52,13 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
           {products.map((p) => {
             const stock = p.variants.reduce((a, v) => a + v.stock, 0);
             return (
-              <section key={p.id} className={`${card} grid gap-3 md:grid-cols-[64px_1fr_auto]`}>
+              <section
+                key={p.id}
+                className={`${card} grid grid-cols-[56px_minmax(0,1fr)] gap-3 md:grid-cols-[64px_minmax(0,1fr)_auto]`}
+              >
                 <Link
                   href={`/admin/products/${p.id}`}
-                  className="hidden aspect-[4/5] overflow-hidden rounded-[10px] md:block"
+                  className="block aspect-[4/5] self-start overflow-hidden rounded-[10px]"
                   aria-label={`${p.name}: რედაქტირება`}
                 >
                   <ProductVisual product={p} />
@@ -82,7 +101,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
                     <RowButton tone="outline">მარაგის შენახვა</RowButton>
                   </form>
                 </div>
-                <div className="flex flex-wrap gap-2 self-start">
+                <div className="col-span-2 flex flex-wrap gap-2 self-start md:col-span-1">
                   <Link
                     href={`/admin/products/${p.id}`}
                     className="inline-flex min-h-9 items-center rounded-full bg-ink px-3.5 text-sm font-bold text-bg"

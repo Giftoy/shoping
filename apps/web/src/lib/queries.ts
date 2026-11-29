@@ -1,3 +1,4 @@
+import { listCategories as allCategories } from "@kokrochina/api";
 import "server-only";
 import { and, arrayOverlaps, asc, desc, eq, getDb, inArray, schema } from "@kokrochina/db";
 
@@ -36,13 +37,18 @@ export async function getProduct(slug: string) {
   });
 }
 
+/** Categories with published products, in the order the owner set in the admin panel. */
 export async function listCategories() {
-  const rows = await getDb()
-    .selectDistinct({ category: products.category })
-    .from(products)
-    .where(eq(products.published, true))
-    .orderBy(products.category);
-  return rows.map((r) => r.category);
+  const db = getDb();
+  const [ordered, rows] = await Promise.all([
+    allCategories(db),
+    db
+      .selectDistinct({ category: products.category })
+      .from(products)
+      .where(eq(products.published, true)),
+  ]);
+  const live = new Set(rows.map((r) => r.category));
+  return ordered.map((c) => c.name).filter((c) => live.has(c));
 }
 
 export async function listDeviceModels() {

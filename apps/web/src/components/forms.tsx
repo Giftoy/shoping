@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@kokrochina/ui";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import type { FormState } from "@/server/result";
 
 export const field = "w-full rounded-xl border border-line bg-bg px-4 py-3";
@@ -12,15 +12,25 @@ export function ActionForm({
   submit,
   children,
   className = "grid gap-3",
+  prepare,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submit: string;
   children: React.ReactNode;
   className?: string;
+  /** Adds data that is not in the fields, such as resized photos. */
+  prepare?: (form: FormData) => void;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
+  // Submitting by hand keeps what was typed when the server says no (React resets action forms).
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    prepare?.(data);
+    startTransition(() => formAction(data));
+  }
   return (
-    <form action={formAction} className={className}>
+    <form action={formAction} onSubmit={onSubmit} className={className}>
       {children}
       {state?.error && (
         <p role="alert" className="rounded-xl bg-blush px-3.5 py-3 text-[15px] text-brand">

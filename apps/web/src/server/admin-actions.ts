@@ -1,13 +1,18 @@
 "use server";
 import {
+  addCategory,
   addProductImage,
   createDeviceModel,
   createProduct,
+  freeSlug,
   getSiteContent,
   inspectTradeIn,
+  moveCategory,
   moveProductImage,
   type ProductInput,
+  removeCategory,
   removeProductImage,
+  renameCategory,
   setProductPublished,
   setStock,
   setUserBanned,
@@ -19,7 +24,7 @@ import {
   updateSiteContent,
   uploadMedia,
 } from "@kokrochina/api";
-import { lari } from "@kokrochina/core";
+import { lari, slugify } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -43,9 +48,14 @@ export async function createProductAction(_: FormState, form: FormData): Promise
   const deltas = form.getAll("variantDelta").map((v) => Number(v || 0));
   const stocks = form.getAll("variantStock").map((v) => Number(v || 0));
   const was = num(form.get("compareAtPrice"));
+  const name = String(form.get("name") ?? "");
+  const db = getDb();
+  const typed = String(form.get("slug") ?? "")
+    .trim()
+    .toLowerCase();
   const input: ProductInput = {
-    slug: String(form.get("slug") ?? "").toLowerCase(),
-    name: String(form.get("name") ?? ""),
+    slug: typed || (await freeSlug(db, slugify(name))),
+    name,
     description: String(form.get("description") ?? "") || undefined,
     category: isPhone ? "ტელეფონი" : String(form.get("category") ?? ""),
     art: String(form.get("art") ?? "case") as ProductInput["art"],
@@ -76,12 +86,26 @@ export async function createProductAction(_: FormState, form: FormData): Promise
       }))
       .filter((v) => v.label),
   };
-  const res = await attempt(async () => createProduct(getDb(), await getActor(), input));
-  if (res?.ok) {
-    done();
-    redirect("/admin/products");
+  const actor = await getActor();
+  let productId: string | undefined;
+  const res = await attempt(async () => {
+    productId = (await createProduct(db, actor, input)).id;
+  });
+  if (!res?.ok || !productId) return res;
+  // Photos go in after the product exists; a bad photo should not lose the product.
+  let photoError: string | undefined;
+  for (const f of filesOf(form)) {
+    try {
+      await addProductImage(db, actor, productId, await toMedia(f));
+    } catch (err) {
+      const e = toAppError(err);
+      if (!e) throw err;
+      photoError = e.message;
+    }
   }
-  return res;
+  done();
+  revalidatePath("/", "layout");
+  redirect(photoError ? `/admin/products/${productId}?photo=failed` : "/admin/products?added=1");
 }
 
 export async function saveStockAction(form: FormData) {
@@ -300,4 +324,49 @@ export async function clearSiteImageAction(slot: "heroImageId" | "ogImageId") {
   const site = await getSiteContent(getDb());
   await updateSiteContent(getDb(), actor, { ...site, [slot]: null });
   revalidatePath("/", "layout");
+}
+
+/* ───── Categories ───── */
+
+function categoriesChanged() {
+  done();
+  revalidatePath("/", "layout");
+}
+
+export async function addCategoryAction(_: FormState, form: FormData): Promise<FormState> {
+  const res = await attempt(
+    async () => addCategory(getDb(), await getActor(), text(form, "name")),
+    "კატეგორია დაემატა",
+  );
+  categoriesChanged();
+  return res;
+}
+
+export async function renameCategoryAction(
+  from: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const res = await attempt(
+    async () => renameCategory(getDb(), await getActor(), from, text(form, "name")),
+    "სახელი შეიცვალა",
+  );
+  categoriesChanged();
+  return res;
+}
+
+export async function removeCategoryAction(name: string) {
+  const actor = await writer();
+  if (!actor) return;
+  await removeCategory(getDb(), actor, name).catch((err) => {
+    if (!toAppError(err)) throw err;
+  });
+  categoriesChanged();
+}
+
+export async function moveCategoryAction(name: string, dir: "up" | "down") {
+  const actor = await writer();
+  if (!actor) return;
+  await moveCategory(getDb(), actor, name, dir);
+  categoriesChanged();
 }
