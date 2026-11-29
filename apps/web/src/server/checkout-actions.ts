@@ -11,7 +11,7 @@ import {
 import { eq, getDb, schema } from "@kokrochina/db";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readCart, readTradeIn } from "@/lib/cart";
+import { readCart } from "@/lib/cart";
 import { getActor } from "./actor";
 import { guestOrderIds, rememberGuestOrder } from "./guest-orders";
 
@@ -36,7 +36,6 @@ export async function checkoutAction(_prev: CheckoutState, form: FormData): Prom
       fulfillment: fields.fulfillment as "courier" | "pickup",
       address: fields.fulfillment === "pickup" ? undefined : fields.address,
       items,
-      tradeIn: await readTradeIn(),
       idempotencyKey: String(form.get("idempotencyKey") ?? ""),
     });
     orderId = order.id;

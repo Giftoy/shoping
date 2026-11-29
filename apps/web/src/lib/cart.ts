@@ -115,7 +115,8 @@ export async function loadCart(pickup = false) {
   });
 
   let tradeIn: { modelName: string; value: number; choice: TradeInChoice } | null = null;
-  const choice = await readJson(TRADE_IN, TradeInSchema);
+  // Trade-in was retired: old cookies are ignored.
+  const choice = null as TradeInChoice | null;
   const hasPhone = variants.some((v) => v.product.deviceModelId);
   if (choice && hasPhone) {
     const model = await getDb().query.deviceModels.findFirst({

@@ -32,9 +32,43 @@ export function FavButton({
   );
 }
 
-export function QuickAddButton({ productId, disabled }: { productId: string; disabled?: boolean }) {
+export function QuickAddButton({
+  productId,
+  disabled,
+  icon = false,
+}: {
+  productId: string;
+  disabled?: boolean;
+  /** Round icon-only button for the product card. */
+  icon?: boolean;
+}) {
   const [pending, start] = useTransition();
   const [state, setState] = useState<"idle" | "added" | "out">("idle");
+  const label =
+    disabled || state === "out"
+      ? "ამოიწურა"
+      : state === "added"
+        ? "✓ კალათაშია"
+        : pending
+          ? "…"
+          : "კალათაში";
+  if (icon)
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        disabled={disabled || pending}
+        onClick={() =>
+          start(async () => {
+            setState((await quickAddAction(productId)) ? "added" : "out");
+          })
+        }
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted [&_svg]:size-5"
+      >
+        {state === "added" ? "✓" : <IconCart />}
+      </button>
+    );
   return (
     <button
       type="button"

@@ -1,7 +1,7 @@
 import { getShopSettings } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
-import { buttonClass, DeviceArt } from "@kokrochina/ui";
+import { DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
 import { AddBundleButton } from "@/components/add-buttons";
 import { CompareTable } from "@/components/compare-table";
@@ -9,7 +9,6 @@ import { DevicePicker } from "@/components/device-picker";
 import { IconCalendar, IconStore, IconTools, IconTruck } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { ProductVisual } from "@/components/product-visual";
-import { TradeInCalculator } from "@/components/trade-in-calculator";
 import { toComparePhones } from "@/lib/compare";
 import { getMyDevice } from "@/lib/device";
 import {
@@ -57,7 +56,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="wrap grid gap-4 pt-3 md:pt-6 lg:grid-cols-[minmax(0,1fr)_330px]">
-        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-blush via-lav to-blush md:rounded-[28px]">
+        <div className="relative overflow-hidden rounded-[24px] bg-card md:rounded-[28px]">
           <div className="grid min-h-[200px] grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-2 p-[clamp(18px,4vw,52px)] md:min-h-[340px]">
             <div className="relative z-10">
               <h1 className="text-[clamp(22px,4.2vw,52px)] leading-[1.08] font-extrabold">
@@ -71,14 +70,13 @@ export default async function HomePage() {
               {site.heroCta && (
                 <Link
                   href={site.heroCtaHref as "/"}
-                  className="relative z-10 mt-4 inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-[13px] font-bold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-brand)_35%,transparent)] md:mt-7 md:min-h-13 md:px-7 md:text-base"
+                  className="relative z-10 mt-4 inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-[13px] font-bold text-white md:mt-7 md:min-h-13 md:px-7 md:text-base"
                 >
                   {site.heroCta} →
                 </Link>
               )}
             </div>
             <div className="relative aspect-square w-full self-end justify-self-end md:max-w-[360px]">
-              <i aria-hidden className="absolute inset-[8%] rounded-full bg-brand/15 blur-2xl" />
               {site.heroImageId ? (
                 // biome-ignore lint/performance/noImgElement: served pre-sized from /media
                 <img
@@ -91,20 +89,12 @@ export default async function HomePage() {
                   <ProductVisual product={heroProduct} background="transparent" eager />
                 </span>
               ) : (
-                <DeviceArt kind="phone" color="#6a45f0" background="transparent" />
+                <DeviceArt kind="phone" color="#7047eb" background="transparent" />
               )}
             </div>
           </div>
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-3 hidden justify-center gap-1.5 md:flex"
-          >
-            <i className="h-2 w-5 rounded-full bg-brand" />
-            <i className="size-2 rounded-full bg-brand/25" />
-            <i className="size-2 rounded-full bg-brand/25" />
-          </div>
         </div>
-        <ul className="hidden content-center gap-1 rounded-[28px] bg-lav p-3 lg:grid">
+        <ul className="hidden content-center gap-1 rounded-[28px] bg-card p-3 lg:grid">
           {site.promises.slice(0, 4).map(({ title, text }, i) => (
             <li key={title} className="flex items-center gap-3.5 rounded-2xl p-3">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-bg text-brand shadow-sm">
@@ -126,7 +116,7 @@ export default async function HomePage() {
               <li key={name}>
                 <Link
                   href={`/catalog?category=${encodeURIComponent(name)}` as "/catalog"}
-                  className="flex h-full flex-col items-center gap-1.5 rounded-[20px] bg-lav p-2.5 text-center transition hover:bg-blush sm:p-3"
+                  className="flex h-full flex-col items-center gap-1.5 rounded-[20px] bg-card p-2.5 text-center transition hover:bg-blush sm:p-3"
                 >
                   <span className="block aspect-[4/3] w-full overflow-hidden rounded-xl">
                     {product && <ProductVisual product={product} background="transparent" />}
@@ -157,7 +147,7 @@ export default async function HomePage() {
               <Link
                 id="installment"
                 href={"/catalog?category=ტელეფონი" as "/catalog"}
-                className="relative col-span-2 flex scroll-mt-40 flex-col justify-between gap-4 overflow-hidden rounded-[22px] bg-gradient-to-br from-blush to-lav p-5 md:col-span-3 lg:col-span-1"
+                className="relative col-span-2 flex scroll-mt-40 flex-col justify-between gap-4 overflow-hidden rounded-[22px] bg-card p-5 md:col-span-3 lg:col-span-1"
               >
                 <span className="relative z-10">
                   <b className="block text-[22px] leading-tight font-extrabold">
@@ -211,18 +201,15 @@ export default async function HomePage() {
       )}
 
       <div className="h-[clamp(28px,4vw,52px)]" />
-      <div className="bg-blush">
+      <div className="bg-card">
         <div className="wrap flex flex-wrap items-center gap-4 py-3.5">
-          <span className="inline-flex min-h-10 items-center rounded-full bg-sun px-3.5 text-sm font-bold text-[#1d0f15]">
+          <span className="inline-flex min-h-10 items-center rounded-full bg-lav px-3.5 text-sm font-bold text-brand">
             ✓ ჩემი ტელეფონი
           </span>
           {device ? (
             <>
               <strong className="text-[17px]">{device.name}</strong>
-              <span className="text-[15px] text-muted">
-                აქსესუარებზე ვაჩვენებთ, ერგება თუ არა. ჩაბარების ღირებულება:{" "}
-                <b className="font-display text-ink">~{formatGel(device.estimate)}</b>
-              </span>
+              <span className="text-[15px] text-muted">აქსესუარებზე ვაჩვენებთ, ერგება თუ არა.</span>
             </>
           ) : (
             <span className="text-[15px] text-muted">
@@ -273,23 +260,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        id="tradein"
-        className={`${band} scroll-mt-40 grid items-center gap-7 md:grid-cols-2`}
-      >
-        <div>
-          <h2 className={h2}>ჩააბარე ძველი ტელეფონი და ფასი მაშინვე დააკლდება</h2>
-          <p className="mt-3.5 text-lg text-muted">
-            აირჩიე მოდელი და მდგომარეობა. თანხა ახალი ტელეფონის ფასს მაშინვე აკლდება, ძველს კი
-            კურიერი იმავე ვიზიტზე წაიღებს.
-          </p>
-          <p className="mt-3.5 text-[15px] text-muted">
-            საბოლოო ფასს მაღაზია ადასტურებს, როცა კურიერი ტელეფონს შეამოწმებს.
-          </p>
-        </div>
-        <TradeInCalculator models={models} initial={device?.slug} />
-      </section>
-
       {phones.length > 1 && (
         <section className={band}>
           <div className="mb-[18px] flex items-end justify-between">
@@ -301,10 +271,7 @@ export default async function HomePage() {
               სრულად →
             </Link>
           </div>
-          <CompareTable
-            phones={phones}
-            tradeIn={device ? { name: device.name, value: device.estimate } : undefined}
-          />
+          <CompareTable phones={phones} />
         </section>
       )}
 

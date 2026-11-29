@@ -6,16 +6,10 @@ import { readFavorites } from "@/lib/cart";
 import type { MyDevice } from "@/lib/device";
 import { displayPrice, type ProductFull } from "@/lib/queries";
 
-const NEW_DAYS = 21;
-
 function Fit({ product, device }: { product: ProductFull; device: MyDevice | null }) {
   const base =
     "absolute inset-x-2 bottom-2 truncate rounded-full px-2.5 py-1 text-center text-xs font-bold";
-  if (product.deviceModelId) {
-    return device && device.estimate > 0 ? (
-      <span className={`${base} bg-ink text-bg`}>ჩაბარებით −{formatGel(device.estimate)}</span>
-    ) : null;
-  }
+  if (product.deviceModelId) return null;
   const c = compatibility(product.fits, device?.slug);
   if (c === "fits")
     return <span className={`${base} bg-sun text-[#1d0f15]`}>✓ ერგება {device?.name}-ს</span>;
@@ -29,12 +23,12 @@ export async function ProductCard({
   product,
   device,
   compact = false,
-  top = false,
+  top: _top = false,
 }: {
   product: ProductFull;
   device: MyDevice | null;
   compact?: boolean;
-  /** Best seller badge. */
+  /** Kept for callers; the clean card shows no extra badges. */
   top?: boolean;
 }) {
   const favs = await readFavorites();
@@ -43,16 +37,15 @@ export async function ProductCard({
   const pct = product.compareAtPrice
     ? Math.round(100 - (product.price / product.compareAtPrice) * 100)
     : 0;
-  const fresh = Date.now() - new Date(product.createdAt).getTime() < NEW_DAYS * 86_400_000;
   const inStock = product.variants.some((v) => v.stock > 0);
   const sub = product.deviceModelId
-    ? product.variants.map((v) => v.label).join(" / ")
+    ? [product.variants[0]?.label, product.brand].filter(Boolean).join(" · ")
     : product.brand
       ? `${product.brand} · ${product.category}`
       : product.category;
 
   return (
-    <div className="group flex h-full flex-col rounded-[22px] border border-line bg-bg p-2.5 shadow-[0_4px_18px_rgba(30,20,70,.05)] transition-shadow hover:shadow-[0_12px_34px_rgba(30,20,70,.12)] sm:p-3">
+    <div className="group flex h-full flex-col rounded-[20px] bg-bg p-1.5 transition-shadow hover:shadow-[0_10px_30px_rgba(24,24,27,.08)] sm:p-2">
       <div className="relative">
         <Link
           href={href}
@@ -61,56 +54,37 @@ export async function ProductCard({
           <ProductVisual product={product} />
           <Fit product={product} device={device} />
         </Link>
-        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-          {pct > 0 && (
-            <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-bold text-white">
-              {compact ? `−${pct}%` : `ფასდაკლება −${pct}%`}
-            </span>
-          )}
-          {top && !pct && (
-            <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">
-              ტოპ
-            </span>
-          )}
-          {product.condition === "used" ? (
-            <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-bg">
-              მეორადი
-            </span>
-          ) : (
-            fresh &&
-            !pct &&
-            !top && (
-              <span className="rounded-full bg-ok px-2 py-0.5 text-xs font-bold text-white">
-                ახალი
-              </span>
-            )
-          )}
-        </div>
+        {product.condition === "used" && (
+          <span className="absolute top-2 left-2 rounded-full bg-bg px-2 py-0.5 text-xs font-bold text-ink shadow-sm">
+            მეორადი
+          </span>
+        )}
         <FavButton
           productId={product.id}
           on={favs.includes(product.id)}
           className="absolute top-2 right-2"
         />
       </div>
-      <Link href={href} className="block flex-1 px-0.5 pt-2.5">
+      <Link href={href} className="block flex-1 px-1 pt-2.5">
         <span className="line-clamp-2 leading-tight font-bold">{product.name}</span>
         {!compact && <small className="mt-0.5 block truncate text-[13px] text-muted">{sub}</small>}
-        <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+      </Link>
+      <div className="mt-2 flex items-end justify-between gap-2 px-1">
+        <Link href={href} className="min-w-0">
+          {product.compareAtPrice && (
+            <span className="flex items-baseline gap-1.5 text-[13px] leading-none">
+              <s className="text-muted">{formatGel(product.compareAtPrice)}</s>
+              {pct > 0 && <b className="text-sale">−{pct}%</b>}
+            </span>
+          )}
           <b
-            className={`font-display text-[clamp(16px,1.8vw,20px)] whitespace-nowrap ${pct ? "text-brand" : ""}`}
+            className={`block font-sans text-[clamp(17px,1.9vw,21px)] font-extrabold whitespace-nowrap ${pct ? "text-sale" : ""}`}
           >
             {formatGel(price)}
           </b>
-          {product.compareAtPrice && (
-            <s className="text-[13px] text-muted">{formatGel(product.compareAtPrice)}</s>
-          )}
-        </span>
-      </Link>
-      {!compact && (
-        <div className="mt-2.5">
-          <QuickAddButton productId={product.id} disabled={!inStock} />
-        </div>
-      )}
+        </Link>
+        {!compact && <QuickAddButton productId={product.id} disabled={!inStock} icon />}
+      </div>
     </div>
   );
 }

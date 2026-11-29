@@ -38,12 +38,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#6a45f0",
+  themeColor: "#7047eb",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const site = await getSite().catch(() => DEFAULT_SITE);
-  const brand = /^#[0-9a-f]{6}$/i.test(site.brandColor ?? "") ? site.brandColor : "#6a45f0";
+  // "#6a45f0" was the earlier violet; it is now "#7047eb".
+  const saved = site.brandColor === "#6a45f0" ? "#7047eb" : site.brandColor;
+  const brand = /^#[0-9a-f]{6}$/i.test(saved ?? "") ? saved : "#7047eb";
   return (
     <html
       lang="ka"

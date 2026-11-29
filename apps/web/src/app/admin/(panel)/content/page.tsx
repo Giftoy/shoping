@@ -86,7 +86,7 @@ export default async function SiteContentPage() {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {[
-              ["#6a45f0", "იისფერი"],
+              ["#7047eb", "იისფერი"],
               ["#c4122f", "ბროწეულისფერი"],
               ["#2563eb", "ლურჯი"],
               ["#0f9f6e", "მწვანე"],
@@ -114,7 +114,7 @@ export default async function SiteContentPage() {
                 value="custom"
                 className="size-4"
                 defaultChecked={
-                  !["#6a45f0", "#c4122f", "#2563eb", "#0f9f6e", "#e8590c", "#1f2937"].includes(
+                  !["#7047eb", "#c4122f", "#2563eb", "#0f9f6e", "#e8590c", "#1f2937"].includes(
                     site.brandColor,
                   )
                 }

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Pill } from "@/components/panel/shell";
 import { getDashboard } from "@/lib/dashboard";
-import { ORDER_STATUS, TRADE_IN_STATUS } from "@/lib/labels";
+import { ORDER_STATUS } from "@/lib/labels";
 import { needAdmin } from "@/server/guards";
 
 export const metadata: Metadata = { title: "ანგარიშები" };
@@ -29,7 +29,6 @@ export default async function AdminReports() {
         {[
           ["შემოსავალი", formatGel(d.revenue)],
           ["შეკვეთები", String(d.orders)],
-          ["ჩაბარებული ტელეფონები", String(d.tradeIns)],
           ["დაბრუნებები", `${(d.returnRate * 100).toFixed(1)}%`],
           ["მომხმარებლები", String(s.users)],
           ["მცირე მარაგის ვარიანტები", String(s.lowStock)],
@@ -116,33 +115,6 @@ export default async function AdminReports() {
           ))}
         </section>
       </div>
-
-      <section className="mt-4 min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
-        <h3 className="font-bold">ჩაბარებები</h3>
-        <p className="text-sm text-muted">
-          ბოლო 14 დღეში: {d.tradeIns} ტელეფონი, {formatGel(d.tradeInValue)} კრედიტი
-        </p>
-        <table className="mt-2 w-full border-collapse text-sm">
-          <tbody>
-            {d.recentTradeIns.map((t) => {
-              const [label, tone] = TRADE_IN_STATUS[t.status] ?? [t.status, "neutral" as const];
-              return (
-                <tr key={t.id}>
-                  <td className="border-b border-line py-2.5">
-                    {t.model} · {t.storage} GB
-                  </td>
-                  <td className="border-b border-line py-2.5">
-                    <Pill tone={tone}>{label}</Pill>
-                  </td>
-                  <td className="border-b border-line py-2.5 text-right tabular-nums">
-                    {formatGel(t.value)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </section>
 
       {worst && worst.returned > 0 && (
         <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4 rounded-[18px] bg-ink p-[18px] text-bg">

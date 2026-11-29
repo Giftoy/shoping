@@ -190,3 +190,26 @@ export const IconStaff = () => (
     )}
   </svg>
 );
+export const IconFilter = () => (
+  <svg {...base}>
+    <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+    <circle cx="16" cy="6" r="2" />
+    <circle cx="10" cy="12" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </svg>
+);
+export const IconSort = () => (
+  <svg {...base}>
+    <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
+  </svg>
+);
+export const IconChevronDown = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+export const IconHomeSolid = () => (
+  <svg {...base} width={18} height={18} fill="currentColor" stroke="none">
+    <path d="M12 3 2.5 11H5v9h5v-6h4v6h5v-9h2.5z" />
+  </svg>
+);

@@ -9,7 +9,6 @@ import {
   IconGear,
   IconHome,
   IconStaff,
-  IconSwap,
   IconTag,
   IconTruck,
   IconUsers,
@@ -30,11 +29,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     alerts.push({
       href: "/admin/orders?status=paid",
       text: `📦 ${stats.toPack} შეკვეთა ელოდება შეფუთვას`,
-    });
-  if (stats.openTradeIns && can(actor, "orders"))
-    alerts.push({
-      href: "/admin/trade-ins",
-      text: `🔄 ${stats.openTradeIns} ძველი ტელეფონი ჩასაბარებელია`,
     });
   if (stats.lowStock && can(actor, "products"))
     alerts.push({
@@ -65,13 +59,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       badge: stats.toPack || undefined,
     },
     { href: "/admin/delivery", label: "მიწოდება / გატანა", icon: <IconTruck />, area: "delivery" },
-    {
-      href: "/admin/trade-ins",
-      area: "orders",
-      label: "ძველის ჩაბარება",
-      icon: <IconSwap />,
-      badge: stats.openTradeIns || undefined,
-    },
     { href: "/admin/users", label: "მომხმარებლები", icon: <IconUsers /> },
     { href: "/admin/staff", label: "თანამშრომლები", icon: <IconStaff /> },
     { href: "/admin/discounts", label: "ფასდაკლებები", icon: <IconTag />, area: "products" },

@@ -1,7 +1,6 @@
 import { adminListOrders, adminStats, can } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
-import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductHelp } from "@/components/admin/help";
@@ -14,7 +13,6 @@ import {
   IconChevron,
   IconGear,
   IconLayers,
-  IconSwap,
   IconTag,
   IconTruck,
   IconUsers,
@@ -41,7 +39,6 @@ export default async function AdminHome() {
     "/admin/products": "products",
     "/admin/discounts": "products",
     "/admin/orders": "orders",
-    "/admin/trade-ins": "orders",
     "/admin/delivery": "delivery",
     "/admin/reports": "reports",
   };
@@ -49,12 +46,6 @@ export default async function AdminHome() {
     { href: "/admin/products", label: "პროდუქტების მართვა", icon: <IconBox /> },
     { href: "/admin/orders", label: "შეკვეთები", icon: <IconCart />, badge: s.toPack },
     { href: "/admin/delivery", label: "მიწოდება / გატანა", icon: <IconTruck /> },
-    {
-      href: "/admin/trade-ins",
-      label: "ძველის ჩაბარება",
-      icon: <IconSwap />,
-      badge: s.openTradeIns,
-    },
     { href: "/admin/users", label: "მომხმარებლები", icon: <IconUsers /> },
     { href: "/admin/discounts", label: "ფასდაკლებები", icon: <IconTag /> },
     { href: "/admin/reports", label: "ანგარიშები", icon: <IconChart /> },
@@ -63,35 +54,31 @@ export default async function AdminHome() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-extrabold lg:hidden">ადმინის პანელი</h1>
-      <section className="relative hidden overflow-hidden rounded-[24px] bg-gradient-to-r from-lav via-blush to-brand/45 p-[clamp(18px,3vw,30px)] sm:block">
-        <div className="relative z-10 max-w-[70%]">
-          <h2 className="text-[clamp(20px,2.6vw,28px)] font-extrabold">
-            კეთილი იყოს თქვენი მობრძანება{name ? `, ${name}` : ""}!
-          </h2>
-          <p className="mt-1 text-muted">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {can(actor, "products") && (
-              <Link
-                href="/admin/products/new"
-                className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-white"
-              >
-                + პროდუქტის დამატება
-              </Link>
-            )}
-            {can(actor, "orders") && (
-              <Link
-                href="/admin/orders?status=paid"
-                className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-brand bg-bg/70 px-5 font-bold text-brand"
-              >
-                შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
-              </Link>
-            )}
-          </div>
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[clamp(22px,2.6vw,28px)] font-extrabold">
+            გამარჯობა{name ? `, ${name}` : ""}
+          </h1>
+          <p className="mt-0.5 text-muted">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
         </div>
-        <span aria-hidden className="absolute -right-4 -bottom-10 h-[150%] w-[34%] rotate-[-14deg]">
-          <DeviceArt kind="phone" color="#3b3355" background="transparent" />
-        </span>
+        <div className="flex flex-wrap gap-2">
+          {can(actor, "products") && (
+            <Link
+              href="/admin/products/new"
+              className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-white"
+            >
+              + პროდუქტის დამატება
+            </Link>
+          )}
+          {can(actor, "orders") && (
+            <Link
+              href="/admin/orders?status=paid"
+              className="inline-flex min-h-11 items-center rounded-full border border-line bg-bg px-5 font-bold text-ink"
+            >
+              შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
+            </Link>
+          )}
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

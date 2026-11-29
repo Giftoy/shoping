@@ -1,4 +1,3 @@
-import { formatGel } from "@kokrochina/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DevicePicker } from "@/components/device-picker";
@@ -15,15 +14,9 @@ export default async function MyPhonePage() {
       <PageHead title="ჩემი ტელეფონი" />
       <div className={`${card} grid gap-3`}>
         <p className="text-[15px] text-muted">
-          მოდელის მიხედვით ყველა აქსესუარზე ვაჩვენებთ, ერგება თუ არა, და ვითვლით ჩაბარების ფასს.
+          მოდელის მიხედვით ყველა აქსესუარზე ვაჩვენებთ, ერგება თუ არა.
         </p>
         <DevicePicker models={models} current={device?.slug} />
-        {device && (
-          <p className="text-[15px]">
-            {device.name}-ის ჩაბარება (128 GB, კარგი მდგომარეობა):{" "}
-            <b className="font-display">~{formatGel(device.estimate)}</b>
-          </p>
-        )}
         {device && (
           <Link href="/catalog?mine=1" className="font-bold text-brand">
             ნახე {device.name}-ის აქსესუარები →

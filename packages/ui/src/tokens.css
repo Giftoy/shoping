@@ -1,20 +1,20 @@
 /* კოკროჭინა design tokens (Tailwind v4 theme). Import from the app's globals.css.
- * Every tint is mixed from --brand, which the owner can change in the admin settings. */
+ * White base, light grey surfaces, graphite text, one violet accent (--brand, set in the admin). */
 @theme {
-  --color-bg: light-dark(#ffffff, #0f0c1c);
-  --color-ink: light-dark(#17132b, #f1effa);
-  --color-muted: light-dark(#6b6782, #aaa6c0);
-  --color-brand: var(--brand, #6a45f0);
-  --color-brand-deep: color-mix(in srgb, var(--brand, #6a45f0) 68%, #0b0620);
-  --color-hero: var(--brand, #6a45f0);
-  --color-line: color-mix(in srgb, var(--brand, #6a45f0) 10%, light-dark(#ebeaf1, #2a2638));
-  --color-card: color-mix(in srgb, var(--brand, #6a45f0) 5%, light-dark(#ffffff, #151126));
-  --color-blush: color-mix(in srgb, var(--brand, #6a45f0) 12%, light-dark(#ffffff, #151126));
-  --color-lav: color-mix(in srgb, var(--brand, #6a45f0) 8%, light-dark(#ffffff, #151126));
-  --color-sidebar: color-mix(in srgb, var(--brand, #6a45f0) 30%, #0c0820);
+  --color-bg: light-dark(#ffffff, #0f0f12);
+  --color-ink: light-dark(#18181b, #f4f4f5);
+  --color-muted: light-dark(#6b6b76, #a1a1aa);
+  --color-brand: var(--brand, #7047eb);
+  --color-brand-deep: color-mix(in srgb, var(--brand, #7047eb) 82%, #000);
+  --color-hero: var(--brand, #7047eb);
+  --color-line: light-dark(#e7e7ec, #2a2a30);
+  --color-card: light-dark(#f5f5f7, #18181b);
+  --color-lav: color-mix(in srgb, var(--brand, #7047eb) 10%, light-dark(#ffffff, #18181b));
+  --color-blush: color-mix(in srgb, var(--brand, #7047eb) 10%, light-dark(#ffffff, #18181b));
+  --color-sidebar: #18181b;
   --color-sun: #ffc93c;
-  --color-ok: #16a34a;
-  --color-sale: #ef3b5d;
+  --color-ok: #15803d;
+  --color-sale: #dc2626;
   --font-display: var(--font-unbounded), var(--font-georgian), sans-serif;
   --font-sans: var(--font-georgian), system-ui, sans-serif;
 }

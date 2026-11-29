@@ -294,7 +294,7 @@ export async function updateSiteAction(_: FormState, form: FormData): Promise<Fo
         brandColor:
           form.get("brandColor") === "custom"
             ? text(form, "brandColorCustom")
-            : text(form, "brandColor") || "#6a45f0",
+            : text(form, "brandColor") || "#7047eb",
         phone: text(form, "phone"),
         address: text(form, "address"),
         heroTitle: text(form, "heroTitle"),

@@ -14,7 +14,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "თანამშრომლები" };
 
 export const PERMS = [
-  ["orders", "შეკვეთები და ჩაბარებები"],
+  ["orders", "შეკვეთები"],
   ["products", "პროდუქტები, კატეგორიები, ფასდაკლებები"],
   ["delivery", "მიწოდება / გატანა"],
   ["reports", "ანგარიშები"],

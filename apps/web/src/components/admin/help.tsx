@@ -9,7 +9,7 @@ export function ProductHelp() {
     "ცვლილების შემდეგ დააჭირე „შენახვა“. საიტზე მაშინვე გამოჩნდება.",
   ];
   return (
-    <section className="rounded-[20px] border border-line bg-gradient-to-br from-blush/60 to-transparent p-5">
+    <section className="rounded-[20px] border border-line bg-card p-5">
       <h2 className="flex items-center gap-2 text-lg font-bold text-brand">
         <IconInfo /> როგორ დავამატოთ ან შევცვალოთ პროდუქტი?
       </h2>

@@ -43,7 +43,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   return (
     <div className="wrap max-w-3xl py-[clamp(24px,4vw,52px)]">
       {placed && (fresh || order.status === "paid") ? (
-        <div className="grid justify-items-center rounded-[28px] bg-gradient-to-b from-blush to-transparent px-4 py-8 text-center">
+        <div className="grid justify-items-center rounded-[28px] bg-card px-4 py-8 text-center">
           <span className="grid size-20 place-items-center rounded-[24px] bg-brand text-white shadow-lg [&_svg]:size-10">
             <IconBag />
           </span>

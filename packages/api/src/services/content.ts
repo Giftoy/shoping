@@ -10,7 +10,7 @@ const { media, productImages, products, settings } = schema;
 /** What the site shows before the owner edits anything. */
 export const DEFAULT_SITE: SiteContent = {
   storeName: "კოკროჭინა",
-  brandColor: "#6a45f0",
+  brandColor: "#7047eb",
   phone: "",
   address: "თბილისი",
   heroTitle: "ახალი თაობის სმარტფონები",
@@ -22,17 +22,19 @@ export const DEFAULT_SITE: SiteContent = {
     { title: "უფასო მიტანა", text: "100 ₾-ზე ზევით" },
     { title: "ადგილიდან გატანა", text: "მაღაზიიდან" },
     { title: "განვადება", text: "სმარტფონები და გაჯეტები" },
-    { title: "ძველის ჩაბარება", text: "ძველი ტელეფონი ახლის ფასიდან აკლდება" },
+    { title: "ოფიციალური გარანტია", text: "ყველა ტელეფონზე" },
   ],
   seoTitle: "კოკროჭინა · ტელეფონები და აქსესუარები",
   seoDescription:
-    "ტელეფონები, ქეისები, დამტენები და საათები მიტანით იმავე დღეს. ძველი ტელეფონის ჩაბარება და თავსებადობის გარანტია.",
+    "ტელეფონები, ქეისები, დამტენები და საათები მიტანით იმავე დღეს. თავსებადობის გარანტია.",
   ogImageId: null,
 };
 
 export async function getSiteContent(db: Db): Promise<SiteContent> {
   const row = await db.query.settings.findFirst({ where: eq(settings.key, "site") });
-  return { ...DEFAULT_SITE, ...((row?.value as Partial<SiteContent> | undefined) ?? {}) };
+  const site = { ...DEFAULT_SITE, ...((row?.value as Partial<SiteContent> | undefined) ?? {}) };
+  // The trade-in service was retired; drop any saved promise that still mentions it.
+  return { ...site, promises: site.promises.filter((p) => !p.title.includes("ჩაბარ")) };
 }
 
 export async function updateSiteContent(db: Db, actor: Actor | null, raw: unknown) {

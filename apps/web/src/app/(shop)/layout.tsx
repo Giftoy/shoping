@@ -42,9 +42,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
                 <Link href="/#installment">განვადება</Link>
               </li>
               <li>
-                <Link href="/#tradein">ძველის ჩაბარება</Link>
-              </li>
-              <li>
                 <Link href="/account">ჩემი შეკვეთები</Link>
               </li>
             </ul>

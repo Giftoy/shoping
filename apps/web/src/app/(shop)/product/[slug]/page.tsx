@@ -134,11 +134,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             compareAtPrice={product.compareAtPrice}
             basePrice={product.price}
             variants={product.variants}
-            tradeIn={
-              isPhone && device && device.estimate > 0
-                ? { model: device.slug, name: device.name, value: device.estimate }
-                : undefined
-            }
           />
 
           {product.specs && (

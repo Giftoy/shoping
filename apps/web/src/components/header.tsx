@@ -3,15 +3,14 @@ import Link from "next/link";
 import {
   IconBag,
   IconCalendar,
+  IconCart,
   IconGear,
   IconHeart,
   IconMenu,
   IconPercent,
   IconSearch,
-  IconSwap,
   IconUser,
 } from "@/components/icons";
-import { ShopMenu } from "@/components/shop-menu";
 import { TabBar } from "@/components/tab-bar";
 import { cartCount, readFavorites } from "@/lib/cart";
 import { listCategories } from "@/lib/queries";
@@ -21,7 +20,7 @@ function Search({ className = "" }: { className?: string }) {
   return (
     <search className={className}>
       <form action="/catalog">
-        <label className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-card px-4 py-2.5 focus-within:border-brand/50">
+        <label className="flex min-w-0 items-center gap-2 rounded-full border border-transparent bg-card px-4 py-3 focus-within:border-brand/50">
           <IconSearch />
           <input
             name="q"
@@ -64,24 +63,24 @@ export async function Header() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="wrap flex h-[60px] items-center gap-2 md:h-[84px] md:gap-8">
+        <div className="wrap flex h-[68px] items-center gap-2 md:h-[84px] md:gap-8">
           <Link
             href="/"
             aria-label="კოკროჭინა, მთავარი"
             className="shrink-0 leading-none text-ink no-underline"
           >
-            <Logo />
-            <small className="hidden text-xs text-muted md:block">ტელეფონები & აქსესუარები</small>
+            <Logo tagline="ტელეფონები & აქსესუარები" className="text-[22px] md:text-[24px]" />
           </Link>
           <Search className="hidden max-w-[560px] min-w-0 flex-1 md:block" />
           <nav className="ml-auto flex items-center gap-1" aria-label="ჩემი">
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sidebar px-3.5 text-sm font-bold text-white"
+                aria-label="ადმინ პანელი"
+                className="inline-flex size-11 items-center justify-center gap-1.5 rounded-full bg-card text-ink md:size-auto md:min-h-10 md:bg-sidebar md:px-3.5 md:text-sm md:font-bold md:text-white"
               >
                 <IconGear />
-                <span className="max-sm:sr-only">ადმინ პანელი</span>
+                <span className="max-md:sr-only">ადმინ პანელი</span>
               </Link>
             )}
             <Link href="/favorites" className={iconLink}>
@@ -98,8 +97,13 @@ export async function Header() {
               aria-label={`კალათა, ${count} ნივთი`}
               className="relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
             >
-              <span className="grid size-10 place-items-center rounded-full text-ink md:size-auto">
-                <IconBag />
+              <span className="grid size-11 place-items-center rounded-full bg-card text-ink md:size-auto md:bg-transparent">
+                <span className="md:hidden">
+                  <IconCart />
+                </span>
+                <span className="max-md:hidden">
+                  <IconBag />
+                </span>
               </span>
               <span className="hidden md:inline">კალათა</span>
               {badge(count)}
@@ -150,12 +154,6 @@ export async function Header() {
                 className="flex items-center gap-1.5 rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-card"
               >
                 <IconCalendar /> განვადება
-              </Link>
-              <Link
-                href="/#tradein"
-                className="flex items-center gap-1.5 rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-card"
-              >
-                <IconSwap /> ძველის ჩაბარება
               </Link>
               <Link
                 href="/compare"
