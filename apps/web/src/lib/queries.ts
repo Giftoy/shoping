@@ -1,4 +1,5 @@
 import { listCategories as allCategories } from "@kokrochina/api";
+import { cache } from "react";
 import "server-only";
 import {
   and,
@@ -63,7 +64,7 @@ export async function getProduct(slug: string) {
 }
 
 /** Categories with published products, in the order the owner set in the admin panel. */
-export async function listCategories() {
+export const listCategories = cache(async () => {
   const db = getDb();
   const [ordered, rows] = await Promise.all([
     allCategories(db),
@@ -74,7 +75,7 @@ export async function listCategories() {
   ]);
   const live = new Set(rows.map((r) => r.category));
   return ordered.map((c) => c.name).filter((c) => live.has(c));
-}
+});
 
 export async function listDeviceModels() {
   return getDb().query.deviceModels.findMany({

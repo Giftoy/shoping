@@ -163,7 +163,7 @@ export function DeviceArt({
             x="50"
             y="64"
             textAnchor="middle"
-            style={{ font: "700 10px var(--font-unbounded),sans-serif", fill: "#fff" }}
+            style={{ font: "700 10px var(--font-georgian),sans-serif", fill: "#fff" }}
           >
             10:09
           </text>

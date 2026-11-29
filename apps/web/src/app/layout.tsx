@@ -1,6 +1,6 @@
 import { DEFAULT_SITE } from "@kokrochina/api";
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Georgian, Unbounded } from "next/font/google";
+import { Noto_Sans_Georgian } from "next/font/google";
 import { getSite, mediaUrl, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -9,13 +9,9 @@ export const dynamic = "force-dynamic";
 
 const georgian = Noto_Sans_Georgian({
   subsets: ["georgian", "latin"],
-  weight: ["400", "500", "700", "800"],
+  // One variable font file covers every weight (fewer downloads on phones).
   variable: "--font-georgian",
-});
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  weight: ["600", "800"],
-  variable: "--font-unbounded",
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="ka"
-      className={`${georgian.variable} ${unbounded.variable}`}
+      className={georgian.variable}
       style={{ "--brand": brand } as React.CSSProperties}
     >
       <body>{children}</body>

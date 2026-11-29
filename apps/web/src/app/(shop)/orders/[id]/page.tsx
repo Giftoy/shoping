@@ -1,4 +1,4 @@
-import { getOrder, getShopSettings, toAppError } from "@kokrochina/api";
+import { getOrder, toAppError } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import { Button, buttonClass } from "@kokrochina/ui";
@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconBag } from "@/components/icons";
+import { getShop } from "@/lib/site";
 import { getActor } from "@/server/actor";
 import { payAgainAction } from "@/server/checkout-actions";
 import { guestOrderIds } from "@/server/guest-orders";
@@ -26,7 +27,7 @@ const STATUS: Record<string, string> = {
 export default async function OrderPage({ params, searchParams }: PageProps<"/orders/[id]">) {
   const { id } = await params;
   const fresh = (await searchParams).new === "1";
-  const shop = await getShopSettings(getDb());
+  const shop = await getShop();
   let order: Awaited<ReturnType<typeof getOrder>>;
   try {
     order = await getOrder(getDb(), await getActor(), id, { guestOrderIds: await guestOrderIds() });

@@ -1,12 +1,10 @@
-import { getShopSettings } from "@kokrochina/api";
-import { getDb } from "@kokrochina/db";
 import { Logo } from "@kokrochina/ui";
 import Link from "next/link";
 import { Header } from "@/components/header";
-import { getSite } from "@/lib/site";
+import { getShop, getSite } from "@/lib/site";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const [site, shop] = await Promise.all([getSite(), getShopSettings(getDb())]);
+  const [site, shop] = await Promise.all([getSite(), getShop()]);
   return (
     <>
       <Header />

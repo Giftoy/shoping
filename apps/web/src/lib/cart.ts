@@ -1,5 +1,4 @@
 import "server-only";
-import { getShopSettings } from "@kokrochina/api";
 import {
   addItems,
   type CartItem,
@@ -7,11 +6,11 @@ import {
   removeItem,
   summarizeCart,
 } from "@kokrochina/core";
-import { getDb } from "@kokrochina/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { z } from "zod";
 import { getVariants } from "./queries";
+import { getShop } from "./site";
 
 const CART = "kk_cart";
 const opts = {
@@ -94,7 +93,7 @@ export async function loadCart(pickup = false) {
     ];
   });
 
-  const shop = await getShopSettings(getDb());
+  const shop = await getShop();
   const summary = summarizeCart(lines, 0, {
     fee: shop.deliveryFee,
     freeFrom: shop.freeDeliveryFrom,

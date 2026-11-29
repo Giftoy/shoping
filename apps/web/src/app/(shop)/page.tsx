@@ -1,6 +1,4 @@
-import { getShopSettings } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
-import { getDb } from "@kokrochina/db";
 import { buttonClass, DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
 import { AddBundleButton } from "@/components/add-buttons";
@@ -18,7 +16,7 @@ import {
   listPopular,
   listProducts,
 } from "@/lib/queries";
-import { getSite, mediaUrl } from "@/lib/site";
+import { getShop, getSite, mediaUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +31,7 @@ export default async function HomePage() {
     listDeviceModels(),
     getMyDevice(),
     listCategories(),
-    getShopSettings(getDb()),
+    getShop(),
   ]);
   const popular = await listPopular(products, 4);
   const sale = products.filter((p) => p.compareAtPrice && !popular.includes(p)).slice(0, 8);

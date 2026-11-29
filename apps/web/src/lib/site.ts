@@ -1,10 +1,13 @@
 import "server-only";
-import { getSiteContent } from "@kokrochina/api";
+import { getShopSettings, getSiteContent } from "@kokrochina/api";
 import { getDb } from "@kokrochina/db";
 import { cache } from "react";
 
 /** Editable site content (hero, promises, contacts, SEO defaults), read once per request. */
 export const getSite = cache(() => getSiteContent(getDb()));
+
+/** Delivery, pickup and payment settings, read once per request. */
+export const getShop = cache(() => getShopSettings(getDb()));
 
 /** Public base URL: set explicitly, or provided by the host (Laravel Cloud / Railway). */
 export function siteUrl() {

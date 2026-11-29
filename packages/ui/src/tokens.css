@@ -15,6 +15,6 @@
   --color-sun: #ffc93c;
   --color-ok: #15803d;
   --color-sale: #dc2626;
-  --font-display: var(--font-unbounded), var(--font-georgian), sans-serif;
+  --font-display: var(--font-georgian), sans-serif;
   --font-sans: var(--font-georgian), system-ui, sans-serif;
 }

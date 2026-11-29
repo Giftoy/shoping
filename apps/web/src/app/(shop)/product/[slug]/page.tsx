@@ -1,6 +1,4 @@
-import { getShopSettings } from "@kokrochina/api";
 import { compatibility, formatGel } from "@kokrochina/core";
-import { getDb } from "@kokrochina/db";
 import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,7 +12,7 @@ import { FavButton } from "@/components/shop-buttons";
 import { readFavorites } from "@/lib/cart";
 import { getMyDevice } from "@/lib/device";
 import { getProduct, listDeviceModels, listProducts } from "@/lib/queries";
-import { mediaUrl, siteUrl } from "@/lib/site";
+import { getShop, mediaUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     getProduct(slug),
     getMyDevice(),
     listDeviceModels(),
-    getShopSettings(getDb()),
+    getShop(),
     readFavorites(),
   ]);
   if (!product) notFound();
