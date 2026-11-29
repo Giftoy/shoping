@@ -12,9 +12,9 @@ function Fit({ product, device }: { product: ProductFull; device: MyDevice | nul
   if (product.deviceModelId) return null;
   const c = compatibility(product.fits, device?.slug);
   if (c === "fits")
-    return <span className={`${base} bg-sun text-[#1d0f15]`}>✓ ერგება {device?.name}-ს</span>;
+    return <span className={`${base} bg-ok text-white`}>✓ ერგება {device?.name}-ს</span>;
   if (c === "no")
-    return <span className={`${base} bg-white text-[#6e5a62]`}>არ ერგება {device?.name}-ს</span>;
+    return <span className={`${base} bg-bg text-muted`}>არ ერგება {device?.name}-ს</span>;
   return null;
 }
 

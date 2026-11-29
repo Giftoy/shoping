@@ -73,14 +73,12 @@ export function CheckoutForm({
   defaults,
   shop,
   subtotal,
-  tradeInCredit,
   initialPay,
 }: {
   idempotencyKey: string;
   defaults?: { name?: string };
   shop: Shop;
   subtotal: number;
-  tradeInCredit: number;
   initialPay?: Pay;
 }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(
@@ -102,7 +100,7 @@ export function CheckoutForm({
 
   const freeCourier = shop.freeDeliveryFrom > 0 && subtotal >= shop.freeDeliveryFrom;
   const delivery = how === "pickup" || freeCourier ? 0 : shop.deliveryFee;
-  const total = Math.max(0, subtotal + delivery - tradeInCredit);
+  const total = subtotal + delivery;
   const input = "w-full rounded-xl border border-line bg-bg px-4 py-3";
 
   function next() {
@@ -320,7 +318,7 @@ export function CheckoutForm({
           <b className="font-display text-2xl">{formatGel(total)}</b>
         </div>
         {state?.error && (
-          <p role="alert" className="rounded-xl bg-blush px-3.5 py-3 text-[15px] text-brand">
+          <p role="alert" className="rounded-xl bg-sale/10 px-3.5 py-3 text-[15px] text-sale">
             {state.error}
           </p>
         )}

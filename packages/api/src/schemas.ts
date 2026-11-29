@@ -77,6 +77,8 @@ export const ProductInput = z
     specs: PhoneSpecs.nullish(),
     fits: z.array(z.string().min(1).max(64)).max(100).default([]),
     published: z.boolean().default(true),
+    seoTitle: z.string().trim().max(70).nullish(),
+    seoDescription: z.string().trim().max(170).nullish(),
     variants: z.array(VariantInput).min(1).max(20),
   })
   .superRefine((p, ctx) => {

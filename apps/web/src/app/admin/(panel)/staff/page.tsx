@@ -93,7 +93,7 @@ export default async function AdminStaff() {
                     </b>
                     <small className="block truncate text-muted">{m.email}</small>
                   </div>
-                  <Pill tone={m.role === "admin" ? "red" : "blue"}>
+                  <Pill tone={m.role === "admin" ? "brand" : "neutral"}>
                     {m.role === "admin" ? "ადმინისტრატორი" : "თანამშრომელი"}
                   </Pill>
                 </div>

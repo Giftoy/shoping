@@ -146,7 +146,7 @@ export function PhotoPicker({
           : `${photos.length}/${max} ფოტო. პირველი ფოტო მთავარია, ის ჩანს კატალოგში.`}
       </small>
       {error && (
-        <p role="alert" className="text-sm text-brand">
+        <p role="alert" className="text-sm text-sale">
           {error}
         </p>
       )}

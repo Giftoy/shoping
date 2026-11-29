@@ -58,7 +58,7 @@ export function SignInForm({ admin = false }: { admin?: boolean }) {
         autoComplete="current-password"
       />
       {error && (
-        <p className="text-sm text-brand" role="alert">
+        <p className="text-sm text-sale" role="alert">
           {error}
         </p>
       )}
@@ -159,7 +159,7 @@ export function SignUpForm() {
         <span>ვეთანხმები მომსახურების პირობებს და კონფიდენციალურობის პოლიტიკას</span>
       </label>
       {error && (
-        <p className="text-sm text-brand" role="alert">
+        <p className="text-sm text-sale" role="alert">
           {error}
         </p>
       )}

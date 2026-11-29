@@ -36,7 +36,7 @@ export function ListFilter({
       )}
       <button
         type="submit"
-        className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-bold text-bg"
+        className="min-h-11 cursor-pointer rounded-full bg-brand px-5 font-bold text-white"
       >
         ძებნა
       </button>

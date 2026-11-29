@@ -4,14 +4,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconTrash } from "@/components/icons";
 import { ProductVisual } from "@/components/product-visual";
-import { clearTradeInAction, removeVariantAction, setQuantityAction } from "@/lib/actions";
+import { removeVariantAction, setQuantityAction } from "@/lib/actions";
 import { loadCart } from "@/lib/cart";
 
 export const metadata: Metadata = { title: "კალათა" };
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
-  const { summary, variants, tradeIn, shop } = await loadCart();
+  const { summary, variants, shop } = await loadCart();
 
   if (summary.itemCount === 0) {
     return (
@@ -85,27 +85,6 @@ export default async function CartPage() {
               </li>
             );
           })}
-          {tradeIn && (
-            <li className="grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 rounded-[20px] border border-dashed border-brand/40 bg-lav p-3">
-              <span className="grid aspect-square place-items-center rounded-2xl bg-bg text-2xl text-brand">
-                ↺
-              </span>
-              <span className="min-w-0">
-                <b className="block">{tradeIn.modelName}-ის ჩაბარება</b>
-                <small className="text-muted">
-                  კურიერი წაიღებს, საბოლოო ფასს შემოწმებისას დაადასტურებენ
-                </small>
-              </span>
-              <span className="text-right">
-                <b className="block text-brand">−{formatGel(summary.tradeInCredit)}</b>
-                <form action={clearTradeInAction}>
-                  <button type="submit" className="cursor-pointer text-[13px] text-muted underline">
-                    გაუქმება
-                  </button>
-                </form>
-              </span>
-            </li>
-          )}
         </ul>
       </div>
       <aside className="h-fit rounded-[24px] border border-line bg-bg p-5 shadow-[0_8px_30px_rgba(20,10,60,.06)] md:sticky md:top-40">
@@ -119,12 +98,6 @@ export default async function CartPage() {
             {summary.delivery ? formatGel(summary.delivery) : "უფასო"}
           </b>
         </div>
-        {summary.tradeInCredit > 0 && (
-          <div className="mt-2 flex justify-between text-brand">
-            <span>ჩაბარება</span>
-            <b>−{formatGel(summary.tradeInCredit)}</b>
-          </div>
-        )}
         {summary.delivery > 0 && shop.freeDeliveryFrom > summary.subtotal && (
           <p className="mt-2 rounded-xl bg-lav px-3 py-2 text-[13px]">
             კიდევ {formatGel(shop.freeDeliveryFrom - summary.subtotal)} და მიტანა უფასოა

@@ -48,15 +48,16 @@ export function Pill({
   tone = "neutral",
   children,
 }: {
-  tone?: "neutral" | "red" | "yellow" | "green" | "blue";
+  tone?: "neutral" | "red" | "yellow" | "green" | "blue" | "brand";
   children: React.ReactNode;
 }) {
   const tones = {
     neutral: "bg-card",
-    red: "bg-blush text-brand",
+    red: "bg-sale/10 text-sale",
     yellow: "bg-[#fff1c9] text-[#7a5600]",
-    green: "bg-[#dcf3e6] text-[#145f37]",
+    green: "bg-ok/10 text-ok",
     blue: "bg-[#e4e7ff] text-[#2b3a9e]",
+    brand: "bg-lav text-brand",
   };
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${tones[tone]}`}>

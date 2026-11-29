@@ -1,32 +1,21 @@
 "use server";
-import { type Condition, isCondition, isStorage, type Storage } from "@kokrochina/core";
 import { eq, getDb, schema } from "@kokrochina/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addToCart, removeFromCart, setCartQuantity, setTradeIn, toggleFavorite } from "./cart";
+import { addToCart, removeFromCart, setCartQuantity, toggleFavorite } from "./cart";
 import { setMyDevice } from "./device";
 
 const refresh = () => revalidatePath("/", "layout");
 
-export async function addVariantAction(
-  variantId: string,
-  tradeIn?: { model: string; storage: Storage; condition: Condition },
-) {
+export async function addVariantAction(variantId: string) {
   z.uuid().parse(variantId);
   await addToCart([{ variantId, quantity: 1 }]);
-  if (tradeIn && isStorage(tradeIn.storage) && isCondition(tradeIn.condition))
-    await setTradeIn(tradeIn);
   refresh();
 }
 
 export async function removeVariantAction(variantId: string) {
   z.uuid().parse(variantId);
   await removeFromCart(variantId);
-  refresh();
-}
-
-export async function clearTradeInAction() {
-  await setTradeIn(null);
   refresh();
 }
 

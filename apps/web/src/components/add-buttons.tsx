@@ -28,29 +28,26 @@ export function AddBundleButton({ bundleId }: { bundleId: string }) {
 
 type Variant = { id: string; label: string; priceDelta: number; stock: number };
 
-/** Storage picker + optional trade-in of the shopper's own phone. */
+/** Storage picker, price and the buy buttons. */
 export function BuyBox({
   basePrice,
   compareAtPrice,
   variants,
-  tradeIn,
   installmentMonths,
 }: {
   basePrice: number;
   compareAtPrice?: number | null;
   installmentMonths: number;
   variants: Variant[];
-  tradeIn?: { model: string; name: string; value: number };
 }) {
   const first =
     variants.find((v) => v.priceDelta === 0 && v.stock > 0) ?? variants.find((v) => v.stock > 0);
   const [selected, setSelected] = useState(first?.id);
-  const [useTradeIn, setUseTradeIn] = useState(Boolean(tradeIn));
   const [pending, start] = useTransition();
   const [added, setAdded] = useState(false);
   const v = variants.find((x) => x.id === selected);
   const price = basePrice + (v?.priceDelta ?? 0);
-  const final = useTradeIn && tradeIn ? Math.max(0, price - tradeIn.value) : price;
+  const final = price;
   const many = variants.length > 1;
   const router = useRouter();
   const was = compareAtPrice ? compareAtPrice + (v?.priceDelta ?? 0) : null;
@@ -58,12 +55,7 @@ export function BuyBox({
   function add(then?: () => void) {
     if (!selected) return;
     start(async () => {
-      await addVariantAction(
-        selected,
-        useTradeIn && tradeIn
-          ? { model: tradeIn.model, storage: 128, condition: "good" }
-          : undefined,
-      );
+      await addVariantAction(selected);
       setAdded(true);
       then?.();
     });
@@ -71,12 +63,15 @@ export function BuyBox({
 
   return (
     <div>
-      <p
-        className={`mt-3.5 mb-1 font-display text-[28px] font-extrabold ${final < price ? "text-brand" : ""}`}
-      >
-        {formatGel(final)}
-        {(final < price || was) && (
-          <s className="ml-2 text-base font-normal text-muted">{formatGel(was ?? price)}</s>
+      <p className="mt-3.5 mb-1 flex flex-wrap items-baseline gap-x-2.5">
+        <b className={`font-sans text-[30px] font-extrabold ${was ? "text-sale" : ""}`}>
+          {formatGel(final)}
+        </b>
+        {was && (
+          <>
+            <s className="text-base text-muted">{formatGel(was)}</s>
+            <b className="text-sm text-sale">−{Math.round(100 - (final / was) * 100)}%</b>
+          </>
         )}
       </p>
       {installmentMonths > 0 && (
@@ -98,7 +93,7 @@ export function BuyBox({
                 aria-pressed={selected === x.id}
                 onClick={() => setSelected(x.id)}
                 className={`min-h-14 cursor-pointer rounded-xl border leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 ${
-                  selected === x.id ? "border-ink bg-ink text-bg" : "border-line bg-bg"
+                  selected === x.id ? "border-brand bg-lav text-brand" : "border-line bg-bg"
                 }`}
               >
                 {x.label}
@@ -109,25 +104,6 @@ export function BuyBox({
             ))}
           </div>
         </>
-      )}
-
-      {tradeIn && (
-        <label className="mt-2.5 flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3.5 text-[15px]">
-          <input
-            type="checkbox"
-            checked={useTradeIn}
-            onChange={(e) => setUseTradeIn(e.target.checked)}
-            className="mt-1 size-5"
-          />
-          <span>
-            <b className="block">
-              ჩააბარე შენი {tradeIn.name} · −{formatGel(tradeIn.value)}
-            </b>
-            <small className="text-[13px] text-muted">
-              კარგი მდგომარეობა · კურიერი ძველ ტელეფონს ახლის მოტანისას წაიღებს
-            </small>
-          </span>
-        </label>
       )}
 
       <Button

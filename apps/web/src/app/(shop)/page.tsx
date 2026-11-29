@@ -220,9 +220,7 @@ export default async function HomePage() {
       <section id="bundles" className="wrap py-[clamp(24px,4vw,52px)]">
         <div className="mb-[18px]">
           <h2 className={h2}>მზა ნაკრებები</h2>
-          <p className="text-muted">
-            ტელეფონი და მისი აქსესუარები სხვადასხვა მაღაზიიდან, ერთი დაჭერით კალათაში
-          </p>
+          <p className="text-muted">ტელეფონი და მისი აქსესუარები ერთად, ერთი დაჭერით კალათაში</p>
         </div>
         <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
           {bundles.map((b) => {

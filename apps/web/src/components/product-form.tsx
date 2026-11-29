@@ -68,7 +68,7 @@ export function ProductForm({
                 setKind(k);
                 setVariants(k === "phone" ? [{ key: 0 }, { key: 1 }, { key: 2 }] : [{ key: 0 }]);
               }}
-              className={`min-h-12 cursor-pointer rounded-xl border font-bold ${kind === k ? "border-ink bg-ink text-bg" : "border-line"}`}
+              className={`min-h-12 cursor-pointer rounded-xl border font-bold ${kind === k ? "border-brand bg-lav text-brand" : "border-line"}`}
             >
               {k === "phone" ? "ტელეფონი" : "აქსესუარი"}
             </button>
@@ -387,6 +387,25 @@ export function ProductForm({
                 type="color"
                 defaultValue="#1d2b4a"
                 className="h-12 w-full rounded-xl border border-line bg-bg px-1"
+              />
+            </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Google-ის სათაური (SEO, არასავალდებულო)
+              <input
+                name="seoTitle"
+                maxLength={70}
+                placeholder="თავისით აიღებს პროდუქტის სახელს"
+                className={field}
+              />
+            </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Google-ის აღწერა (SEO, არასავალდებულო)
+              <textarea
+                name="seoDescription"
+                maxLength={170}
+                rows={2}
+                placeholder="1-2 წინადადება, რასაც ძიებაში დაინახავენ"
+                className={field}
               />
             </label>
           </div>

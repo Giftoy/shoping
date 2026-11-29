@@ -118,7 +118,7 @@ export default async function AdminReports() {
 
       {worst && worst.returned > 0 && (
         <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4 rounded-[18px] bg-ink p-[18px] text-bg">
-          <div className="font-display text-[34px] font-extrabold text-sun">
+          <div className="font-display text-[34px] font-extrabold text-white">
             {Math.round((worst.returned / worst.units) * 100)}%
           </div>
           <div>

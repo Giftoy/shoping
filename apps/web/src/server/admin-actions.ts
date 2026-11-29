@@ -88,6 +88,8 @@ export async function createProductAction(_: FormState, form: FormData): Promise
         }
       : null,
     fits: isPhone ? [] : form.getAll("fits").map(String),
+    seoTitle: String(form.get("seoTitle") ?? "").trim() || null,
+    seoDescription: String(form.get("seoDescription") ?? "").trim() || null,
     published: form.get("published") === "on",
     variants: labels
       .map((label, i) => ({

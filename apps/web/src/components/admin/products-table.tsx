@@ -56,7 +56,7 @@ function Status({ r }: { r: ProductRow }) {
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dcf3e6] px-2.5 py-1 text-xs font-bold text-[#145f37]">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/10 px-2.5 py-1 text-xs font-bold text-ok">
       <i className="size-2 rounded-full bg-ok" /> აქტიური
     </span>
   );
@@ -212,10 +212,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
   return (
     <>
       {note && (
-        <p
-          role="status"
-          className="mb-3 rounded-xl bg-[#dcf3e6] px-3.5 py-3 text-[15px] text-[#145f37]"
-        >
+        <p role="status" className="mb-3 rounded-xl bg-ok/10 px-3.5 py-3 text-[15px] text-ok">
           ✓ {note}
         </p>
       )}
@@ -313,7 +310,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
                   )}
                 </td>
                 <td
-                  className={`p-3 text-right font-bold ${r.stock === 0 ? "text-brand" : r.low ? "text-[#a86b00]" : "text-ok"}`}
+                  className={`p-3 text-right font-bold ${r.stock === 0 ? "text-sale" : r.low ? "text-[#a86b00]" : "text-ok"}`}
                 >
                   {r.stock}
                 </td>
@@ -354,7 +351,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <b className="whitespace-nowrap">{formatGel(r.price)}</b>
-              <span className={`text-sm ${r.stock === 0 ? "text-brand" : "text-muted"}`}>
+              <span className={`text-sm ${r.stock === 0 ? "text-sale" : "text-muted"}`}>
                 {r.stock} ცალი
               </span>
               <Status r={r} />

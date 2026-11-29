@@ -73,10 +73,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
         }
       />
       {sp.added && (
-        <p
-          role="status"
-          className="mb-4 rounded-xl bg-[#dcf3e6] px-3.5 py-3 text-[15px] text-[#145f37]"
-        >
+        <p role="status" className="mb-4 rounded-xl bg-ok/10 px-3.5 py-3 text-[15px] text-ok">
           ✓ ნივთი დაემატა
         </p>
       )}

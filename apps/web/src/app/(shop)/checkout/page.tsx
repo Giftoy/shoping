@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
   const pay = (await searchParams).pay;
-  const [{ summary, tradeIn, shop }, session] = await Promise.all([
+  const [{ summary, shop }, session] = await Promise.all([
     loadCart(),
     getSession().catch(() => null),
   ]);
@@ -25,7 +25,6 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           defaults={{ name: session?.user.name }}
           shop={shop}
           subtotal={summary.subtotal}
-          tradeInCredit={summary.tradeInCredit}
           initialPay={pay === "installment" && shop.installmentEnabled ? "installment" : undefined}
         />
       </div>
@@ -47,12 +46,6 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           მიწოდება: კურიერი {summary.delivery ? formatGel(summary.delivery) : "უფასო"}
           {shop.pickupEnabled && ", გატანა უფასოა"}
         </p>
-        {tradeIn && (
-          <div className="mt-1 flex justify-between text-brand">
-            <span>{tradeIn.modelName}-ის ჩაბარება</span>
-            <span>−{formatGel(summary.tradeInCredit)}</span>
-          </div>
-        )}
         <p className="mt-2 text-[13px] text-muted">
           ფასები და მარაგი დადასტურებისას კიდევ ერთხელ მოწმდება.
         </p>

@@ -156,7 +156,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           {!isPhone && compat !== "unknown" && (
             <div
-              className={`mt-4 rounded-2xl px-3.5 py-3 text-[15px] ${compat === "no" ? "bg-blush" : "bg-[color-mix(in_srgb,var(--color-sun)_35%,var(--color-bg))]"}`}
+              className={`mt-4 rounded-2xl px-3.5 py-3 text-[15px] ${compat === "no" ? "bg-sale/10" : "bg-ok/10"}`}
             >
               {compat === "universal" && (
                 <>

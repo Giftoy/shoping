@@ -77,7 +77,7 @@ export function ImageUpload({
         {pending ? "იტვირთება…" : label}
       </button>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-brand">
+        <p role="alert" className="mt-1 text-sm text-sale">
           {error}
         </p>
       )}

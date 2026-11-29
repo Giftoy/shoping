@@ -33,12 +33,12 @@ export function ActionForm({
     <form action={formAction} onSubmit={onSubmit} className={className}>
       {children}
       {state?.error && (
-        <p role="alert" className="rounded-xl bg-blush px-3.5 py-3 text-[15px] text-brand">
+        <p role="alert" className="rounded-xl bg-sale/10 px-3.5 py-3 text-[15px] text-sale">
           {state.error}
         </p>
       )}
       {state?.ok && state.message && (
-        <p role="status" className="rounded-xl bg-[#dcf3e6] px-3.5 py-3 text-[15px] text-[#145f37]">
+        <p role="status" className="rounded-xl bg-ok/10 px-3.5 py-3 text-[15px] text-ok">
           ✓ {state.message}
         </p>
       )}
