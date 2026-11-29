@@ -1,6 +1,7 @@
 export type { OrderStatus } from "@kokrochina/core";
 export {
   type Actor,
+  can,
   DEMO_VIEWER_ID,
   loadActor,
   requireAdmin,
@@ -21,3 +22,4 @@ export * from "./services/content";
 export * from "./services/inventory";
 export * from "./services/orders";
 export * from "./services/payments";
+export * from "./services/staff";

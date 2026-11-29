@@ -17,7 +17,7 @@ export default async function EditProductPage({
   params,
   searchParams,
 }: PageProps<"/admin/products/[id]">) {
-  await needAdmin();
+  await needAdmin("products");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const product = await getDb().query.products.findFirst({

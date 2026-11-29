@@ -22,7 +22,7 @@ const { user, products, variants, orders, tradeIns, deviceModels } = schema;
 const like = (q?: string) => (q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : undefined);
 
 export async function adminStats(db: Db, actor: Actor | null) {
-  requireAdmin(actor);
+  requireAdmin(actor, "panel");
   const since = sql`now() - interval '30 days'`;
   const [[u], [s], [p], [o], [t], [units], [pack], [today]] = await Promise.all([
     db.select({ n: count() }).from(user),
@@ -102,7 +102,7 @@ export async function setUserRole(db: Db, actor: Actor | null, userId: string, r
     throw new AppError("VALIDATION", "საკუთარ თავს ადმინის როლს ვერ ჩამოართმევ");
   const [u] = await db
     .update(user)
-    .set({ role })
+    .set({ role, permissions: [] })
     .where(eq(user.id, userId))
     .returning({ id: user.id, role: user.role });
   if (!u) throw new AppError("NOT_FOUND", "მომხმარებელი ვერ მოიძებნა");
@@ -129,7 +129,7 @@ export async function setUserBanned(db: Db, actor: Actor | null, userId: string,
 }
 
 export async function adminListProducts(db: Db, actor: Actor | null, raw: unknown = {}) {
-  requireAdmin(actor);
+  requireAdmin(actor, "products");
   const q = AdminListQuery.parse(raw);
   const term = like(q.q);
   const kind =
@@ -161,7 +161,7 @@ export async function adminListProducts(db: Db, actor: Actor | null, raw: unknow
 
 /** How many products are phones and how many accessories, for the filter tabs. */
 export async function adminProductCounts(db: Db, actor: Actor | null) {
-  requireAdmin(actor);
+  requireAdmin(actor, "products");
   const [row] = await db
     .select({
       all: count(),
@@ -179,7 +179,7 @@ export async function setProductPublished(
   productId: string,
   published: boolean,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const [p] = await db
     .update(products)
     .set({ published })
@@ -197,7 +197,7 @@ export async function setProductPublished(
 }
 
 export async function adminListOrders(db: Db, actor: Actor | null, raw: unknown = {}) {
-  requireAdmin(actor);
+  requireAdmin(actor, "orders");
   const q = AdminListQuery.parse(raw);
   const term = like(q.q);
   const statuses = [
@@ -232,7 +232,7 @@ export async function adminListOrders(db: Db, actor: Actor | null, raw: unknown 
 }
 
 export async function adminListTradeIns(db: Db, actor: Actor | null) {
-  requireAdmin(actor);
+  requireAdmin(actor, "orders");
   return db.query.tradeIns.findMany({
     with: { deviceModel: { columns: { name: true } }, order: { columns: { number: true } } },
     orderBy: desc(tradeIns.createdAt),
@@ -241,7 +241,7 @@ export async function adminListTradeIns(db: Db, actor: Actor | null) {
 }
 
 export async function createDeviceModel(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const input = DeviceModelInput.parse(raw);
   if (await db.query.deviceModels.findFirst({ where: eq(deviceModels.slug, input.slug) })) {
     throw new AppError("CONFLICT", "ეს მოდელი უკვე არსებობს");
@@ -257,7 +257,7 @@ export async function updateDeviceModel(
   id: string,
   tradeInBase: number,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const { tradeInBase: value } = DeviceModelInput.pick({ tradeInBase: true }).parse({
     tradeInBase,
   });

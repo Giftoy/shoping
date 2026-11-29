@@ -1,5 +1,6 @@
 import "server-only";
-import type { Actor } from "@kokrochina/api";
+import { type Actor, can } from "@kokrochina/api";
+import type { StaffPermission } from "@kokrochina/db/schema";
 import { redirect } from "next/navigation";
 import { getActor } from "./actor";
 
@@ -10,9 +11,13 @@ export async function needUser(next: string): Promise<Actor> {
   return actor;
 }
 
-/** Only accounts with the admin role get in; everyone else lands on the shop. */
-export async function needAdmin(): Promise<Actor> {
+/**
+ * The admin panel. The owner sees everything; staff only the areas they were given
+ * (`area`), and pages without an area are the owner's alone. Shoppers land on the shop.
+ */
+export async function needAdmin(area?: StaffPermission | "panel"): Promise<Actor> {
   const actor = await needUser("/admin");
-  if (actor.role !== "admin") redirect("/");
+  if (!can(actor, "panel")) redirect("/");
+  if (!can(actor, area)) redirect("/admin?denied=1" as "/");
   return actor;
 }

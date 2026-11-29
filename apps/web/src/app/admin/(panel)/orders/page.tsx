@@ -13,7 +13,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "შეკვეთები" };
 
 export default async function AdminOrders({ searchParams }: PageProps<"/admin/orders">) {
-  const actor = await needAdmin();
+  const actor = await needAdmin("orders");
   const sp = await searchParams;
   const orders = await adminListOrders(getDb(), actor, {
     q: str(sp.q),

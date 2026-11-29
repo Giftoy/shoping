@@ -15,7 +15,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "კატეგორიები" };
 
 export default async function AdminCategories() {
-  await needAdmin();
+  await needAdmin("products");
   const categories = await listCategories(getDb());
   return (
     <>

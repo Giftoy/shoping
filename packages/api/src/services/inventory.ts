@@ -28,7 +28,7 @@ async function assertKnownModels(db: Db, slugs: string[]) {
 
 /** Every product, published or not, for the admin panel. */
 export async function listInventory(db: Db, actor: Actor | null) {
-  requireAdmin(actor);
+  requireAdmin(actor, "products");
   return db.query.products.findMany({
     with: { variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
     orderBy: desc(products.createdAt),
@@ -37,7 +37,7 @@ export async function listInventory(db: Db, actor: Actor | null) {
 
 export async function createProduct(db: Db, actor: Actor | null, raw: ProductInput) {
   const input = ProductInput.parse(raw);
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   await assertKnownModels(db, input.fits);
 
   let deviceModelId: string | null = null;
@@ -70,7 +70,7 @@ export async function createProduct(db: Db, actor: Actor | null, raw: ProductInp
 
 export async function updateProduct(db: Db, actor: Actor | null, productId: string, raw: unknown) {
   const patch = ProductPatch.parse(raw);
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const product = await db.query.products.findFirst({ where: eq(products.id, productId) });
   if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
   if (patch.fits) await assertKnownModels(db, patch.fits);
@@ -93,7 +93,7 @@ export async function updateProduct(db: Db, actor: Actor | null, productId: stri
 
 /** Bulk stock update. */
 export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const updates = StockUpdate.parse(raw);
   const rows = await db
     .select({ id: variants.id })
@@ -122,7 +122,7 @@ export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
 
 /** The courier brought the old phone back; the shop confirms or rejects the final value. */
 export async function inspectTradeIn(db: Db, actor: Actor | null, tradeInId: string, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "orders");
   const input = TradeInInspection.parse(raw);
   const t = await db.query.tradeIns.findFirst({ where: eq(tradeIns.id, tradeInId) });
   if (!t) throw new AppError("NOT_FOUND", "ჩაბარება ვერ მოიძებნა");
@@ -152,7 +152,7 @@ export async function quickEditProduct(
   productId: string,
   raw: unknown,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const input = QuickEditInput.parse(raw);
   const product = await db.query.products.findFirst({
     where: eq(products.id, productId),
@@ -182,7 +182,7 @@ export async function quickEditProduct(
 
 /** Copies a product (variants with zero stock, same photos) as a hidden draft. */
 export async function duplicateProduct(db: Db, actor: Actor | null, productId: string) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const src = await db.query.products.findFirst({
     where: eq(products.id, productId),
     with: { variants: true, images: true },
@@ -221,7 +221,7 @@ export async function duplicateProduct(db: Db, actor: Actor | null, productId: s
 
 /** Deletes products that were never ordered; ordered ones must stay for order history (hide them). */
 export async function deleteProducts(db: Db, actor: Actor | null, ids: string[]) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   if (!ids.length) return { deleted: 0, kept: 0 };
   const ordered = await db
     .selectDistinct({ productId: variants.productId })
@@ -250,7 +250,7 @@ export async function setProductsPublished(
   ids: string[],
   published: boolean,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   if (!ids.length) return;
   await db.update(products).set({ published }).where(inArray(products.id, ids));
   await audit(
@@ -264,7 +264,7 @@ export async function setProductsPublished(
 
 /** Sets a discount in percent off the regular price; 0 removes it. */
 export async function setDiscount(db: Db, actor: Actor | null, productId: string, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const { percent } = DiscountInput.parse(raw);
   const p = await db.query.products.findFirst({ where: eq(products.id, productId) });
   if (!p) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");

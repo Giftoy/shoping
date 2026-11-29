@@ -1,4 +1,4 @@
-import { adminListOrders, adminStats } from "@kokrochina/api";
+import { adminListOrders, adminStats, can } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
@@ -27,15 +27,23 @@ export const metadata: Metadata = { title: "ადმინ პანელი" 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
-  const actor = await needAdmin();
+  const actor = await needAdmin("panel");
   const db = getDb();
   const [s, recent, session] = await Promise.all([
     adminStats(db, actor),
-    adminListOrders(db, actor, { limit: 6 }),
+    can(actor, "orders") ? adminListOrders(db, actor, { limit: 6 }) : Promise.resolve([]),
     getSession().catch(() => null),
   ]);
   const name = actor.readOnly ? "" : (session?.user.name?.split(" ")[0] ?? "");
 
+  const AREA: Record<string, Parameters<typeof can>[1]> = {
+    "/admin/products": "products",
+    "/admin/discounts": "products",
+    "/admin/orders": "orders",
+    "/admin/trade-ins": "orders",
+    "/admin/delivery": "delivery",
+    "/admin/reports": "reports",
+  };
   const menu = [
     { href: "/admin/products", label: "პროდუქტების მართვა", icon: <IconBox /> },
     { href: "/admin/orders", label: "შეკვეთები", icon: <IconCart />, badge: s.toPack },
@@ -50,7 +58,7 @@ export default async function AdminHome() {
     { href: "/admin/discounts", label: "ფასდაკლებები", icon: <IconTag /> },
     { href: "/admin/reports", label: "ანგარიშები", icon: <IconChart /> },
     { href: "/admin/content", label: "პარამეტრები", icon: <IconGear /> },
-  ];
+  ].filter((m) => can(actor, AREA[m.href]));
 
   return (
     <div className="grid gap-6">

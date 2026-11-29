@@ -50,7 +50,7 @@ export async function Header() {
     readFavorites(),
     listCategories(),
   ]);
-  const isAdmin = actor?.role === "admin";
+  const isAdmin = actor?.role === "admin" || actor?.role === "staff";
   const iconLink =
     "relative hidden flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-xs font-medium text-muted hover:text-ink md:flex";
   const badge = (n: number) =>

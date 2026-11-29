@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "ანგარიშები" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminReports() {
-  const actor = await needAdmin();
+  const actor = await needAdmin("reports");
   const [d, s] = await Promise.all([getDashboard(), adminStats(getDb(), actor)]);
   const max = Math.max(1, ...d.daily.map((x) => x.revenue));
   const topMax = Math.max(1, ...d.top.map((x) => x.units));

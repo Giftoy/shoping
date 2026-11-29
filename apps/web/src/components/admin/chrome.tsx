@@ -100,12 +100,14 @@ export function AdminChrome({
   items,
   alerts,
   userName,
+  role,
   banner,
   children,
 }: {
   items: AdminNavItem[];
   alerts: AdminAlert[];
   userName: string;
+  role: string;
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -201,7 +203,10 @@ export function AdminChrome({
                 <span className="grid size-10 place-items-center rounded-full bg-blush font-bold text-brand">
                   {userName.slice(0, 1).toUpperCase()}
                 </span>
-                <span className="max-w-[140px] truncate font-medium">{userName}</span>
+                <span className="max-w-[160px] leading-tight">
+                  <b className="block truncate">{userName}</b>
+                  <small className="text-muted">{role}</small>
+                </span>
               </span>
             </div>
           </div>

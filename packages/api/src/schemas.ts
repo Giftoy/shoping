@@ -221,3 +221,14 @@ export const ShopSettingsInput = z.object({
   installmentEnabled: z.boolean(),
   installmentMonths: z.number().int().min(3).max(48),
 });
+
+export const StaffInput = z.object({
+  role: z.enum(["staff", "admin"]),
+  permissions: z
+    .array(z.enum(["orders", "products", "delivery", "reports"]))
+    .max(4)
+    .default([]),
+});
+export const StaffInvite = StaffInput.extend({
+  email: z.email("ელფოსტა არასწორია").transform((e) => e.trim().toLowerCase()),
+});

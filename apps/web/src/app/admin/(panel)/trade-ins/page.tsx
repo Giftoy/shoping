@@ -11,7 +11,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "ჩაბარებები" };
 
 export default async function AdminTradeIns() {
-  const actor = await needAdmin();
+  const actor = await needAdmin("orders");
   const list = await adminListTradeIns(getDb(), actor);
   return (
     <>

@@ -182,3 +182,11 @@ export const IconPin = () => (
 export const IconLayers = () => (
   <svg {...base}>{p("m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5")}</svg>
 );
+export const IconStaff = () => (
+  <svg {...base}>
+    <circle cx="12" cy="7.5" r="3.5" />
+    {p(
+      "M5 20.5c.8-4 3.5-6 7-6s6.2 2 7 6M16.5 3.5l1 1.8 2 .3-1.5 1.4.4 2-1.9-1-1.8 1 .3-2-1.4-1.4 2-.3z",
+    )}
+  </svg>
+);

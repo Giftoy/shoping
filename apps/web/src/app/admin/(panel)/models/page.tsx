@@ -10,7 +10,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "ტელეფონის მოდელები" };
 
 export default async function AdminModels() {
-  await needAdmin();
+  await needAdmin("products");
   const db = getDb();
   const [models, rows] = await Promise.all([
     listModels(db),

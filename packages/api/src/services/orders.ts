@@ -1,6 +1,6 @@
 import { canTransition, restocks } from "@kokrochina/core";
 import { and, type Db, desc, eq, inArray, schema, sql } from "@kokrochina/db";
-import { type Actor, requireAdminWrite, requireUser } from "../actor";
+import { type Actor, can, requireAdminWrite, requireUser } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { OrderStatusInput } from "../schemas";
@@ -35,7 +35,7 @@ export async function getOrder(
   if (!order) throw new AppError("NOT_FOUND", "შეკვეთა ვერ მოიძებნა");
   const isOwner = actor && order.userId === actor.userId;
   const isGuest = !order.userId && opts.guestOrderIds?.includes(order.id);
-  if (isOwner || isGuest || actor?.role === "admin") return order;
+  if (isOwner || isGuest || can(actor, "orders")) return order;
   throw new AppError("NOT_FOUND", "შეკვეთა ვერ მოიძებნა");
 }
 
@@ -46,7 +46,7 @@ export async function updateOrderStatus(
   orderId: string,
   raw: unknown,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "orders");
   const { status } = OrderStatusInput.parse(raw);
   return db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");

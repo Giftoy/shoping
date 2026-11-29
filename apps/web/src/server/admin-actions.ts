@@ -2,6 +2,7 @@
 import {
   addCategory,
   addProductImage,
+  cancelInvite,
   createDeviceModel,
   createProduct,
   deleteProducts,
@@ -9,12 +10,14 @@ import {
   freeSlug,
   getSiteContent,
   inspectTradeIn,
+  inviteStaff,
   moveCategory,
   moveProductImage,
   type ProductInput,
   quickEditProduct,
   removeCategory,
   removeProductImage,
+  removeStaff,
   renameCategory,
   setDiscount,
   setProductPublished,
@@ -28,6 +31,7 @@ import {
   updateProduct,
   updateShopSettings,
   updateSiteContent,
+  updateStaff,
   uploadMedia,
 } from "@kokrochina/api";
 import { lari, slugify } from "@kokrochina/core";
@@ -464,4 +468,54 @@ export async function updateShopAction(_: FormState, form: FormData): Promise<Fo
   done();
   revalidatePath("/", "layout");
   return res;
+}
+
+/* ───── Team ───── */
+
+const staffInput = (form: FormData) => ({
+  role: form.get("role") === "admin" ? "admin" : "staff",
+  permissions: form.getAll("permissions").map(String),
+});
+
+export async function inviteStaffAction(_: FormState, form: FormData): Promise<FormState> {
+  let message = "";
+  const res = await attempt(async () => {
+    const r = await inviteStaff(getDb(), await getActor(), {
+      ...staffInput(form),
+      email: text(form, "email"),
+    });
+    message =
+      r.status === "added"
+        ? `${r.name} დაემატა გუნდში`
+        : "მოწვევა შენახულია. რეგისტრაციისთანავე მიიღებს წვდომას";
+  });
+  done();
+  return res?.ok ? { ok: true, message } : res;
+}
+
+export async function updateStaffAction(
+  userId: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const res = await attempt(
+    async () => updateStaff(getDb(), await getActor(), userId, staffInput(form)),
+    "შენახულია",
+  );
+  done();
+  return res;
+}
+
+export async function removeStaffAction(userId: string) {
+  const actor = await writer();
+  if (!actor) return;
+  await removeStaff(getDb(), actor, userId);
+  done();
+}
+
+export async function cancelInviteAction(email: string) {
+  const actor = await writer();
+  if (!actor) return;
+  await cancelInvite(getDb(), actor, email);
+  done();
 }

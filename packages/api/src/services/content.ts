@@ -67,7 +67,7 @@ export async function getShopSettings(db: Db): Promise<ShopSettings> {
 }
 
 export async function updateShopSettings(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "delivery");
   const value = ShopSettingsInput.parse(raw);
   await db
     .insert(settings)
@@ -80,7 +80,7 @@ export async function updateShopSettings(db: Db, actor: Actor | null, raw: unkno
 /* ───── Media ───── */
 
 export async function uploadMedia(db: Db, actor: Actor | null, raw: MediaInput) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const input = MediaInput.parse(raw);
   const [row] = await db
     .insert(media)
@@ -121,7 +121,7 @@ export async function addProductImage(
   productId: string,
   raw: MediaInput,
 ) {
-  requireAdminWrite(actor);
+  requireAdminWrite(actor, "products");
   await productExists(db, productId);
   const [count] = await db
     .select({ n: sql<number>`count(*)`.mapWith(Number) })
@@ -139,7 +139,7 @@ export async function removeProductImage(
   productId: string,
   mediaId: string,
 ) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   await db.transaction(async (tx) => {
     await tx
       .delete(productImages)
@@ -158,7 +158,7 @@ export async function moveProductImage(
   mediaId: string,
   direction: "up" | "down",
 ) {
-  requireAdminWrite(actor);
+  requireAdminWrite(actor, "products");
   await db.transaction(async (tx) => {
     const list = await tx
       .select()

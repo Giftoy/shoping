@@ -14,7 +14,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "პროდუქტები" };
 
 export default async function AdminProducts({ searchParams }: PageProps<"/admin/products">) {
-  const actor = await needAdmin();
+  const actor = await needAdmin("products");
   const sp = await searchParams;
   const q = str(sp.q);
   const kind = sp.kind === "phone" || sp.kind === "accessory" ? sp.kind : undefined;

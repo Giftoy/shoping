@@ -1,4 +1,4 @@
-import { adminListOrders, getShopSettings } from "@kokrochina/api";
+import { adminListOrders, can, getShopSettings } from "@kokrochina/api";
 import { formatGel, nextStatuses } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
@@ -14,13 +14,13 @@ const toggle =
   "flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl bg-card px-4 font-bold";
 
 export default async function AdminDelivery() {
-  const actor = await needAdmin();
+  const actor = await needAdmin("delivery");
   const db = getDb();
   const [shop, active] = await Promise.all([
     getShopSettings(db),
     Promise.all(
-      (["paid", "packing", "out_for_delivery"] as const).map((status) =>
-        adminListOrders(db, actor, { status, limit: 100 }),
+      (can(actor, "orders") ? (["paid", "packing", "out_for_delivery"] as const) : []).map(
+        (status) => adminListOrders(db, actor, { status, limit: 100 }),
       ),
     ).then((r) => r.flat()),
   ]);

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "ფასდაკლებები
 const PRESETS = [0, 5, 10, 15, 20, 25, 30, 40, 50];
 
 export default async function AdminDiscounts({ searchParams }: PageProps<"/admin/discounts">) {
-  const actor = await needAdmin();
+  const actor = await needAdmin("products");
   const q = str((await searchParams).q);
   const products = await adminListProducts(getDb(), actor, { q, limit: 200 });
   const sorted = [...products].sort(

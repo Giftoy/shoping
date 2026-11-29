@@ -1,3 +1,4 @@
+import { applyStaffInvite } from "@kokrochina/api";
 import "server-only";
 import { eq, getDb, schema } from "@kokrochina/db";
 import { betterAuth } from "better-auth";
@@ -57,6 +58,8 @@ export const auth = betterAuth({
             columns: { banned: true, email: true, role: true },
           });
           if (u?.banned) return false;
+          // A team invitation waiting for this email becomes the account's role.
+          if (u && u.role === "customer") await applyStaffInvite(getDb(), s.userId, u.email);
           if (u && u.role !== "admin" && adminEmails().includes(u.email.toLowerCase())) {
             await getDb()
               .update(schema.user)

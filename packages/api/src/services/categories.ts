@@ -39,7 +39,7 @@ export async function listCategories(db: Db) {
 }
 
 export async function addCategory(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const name = Name.parse(raw);
   const all = (await listCategories(db)).map((c) => c.name);
   if (all.some((c) => c.toLowerCase() === name.toLowerCase()))
@@ -51,7 +51,7 @@ export async function addCategory(db: Db, actor: Actor | null, raw: unknown) {
 
 /** Renames a category and moves every product in it. */
 export async function renameCategory(db: Db, actor: Actor | null, from: string, raw: unknown) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const to = Name.parse(raw);
   const all = (await listCategories(db)).map((c) => c.name);
   if (!all.includes(from)) throw new AppError("NOT_FOUND", "კატეგორია ვერ მოიძებნა");
@@ -73,7 +73,7 @@ export async function renameCategory(db: Db, actor: Actor | null, from: string, 
 
 /** Only empty categories can go, so no product is left without one. */
 export async function removeCategory(db: Db, actor: Actor | null, name: string) {
-  const a = requireAdminWrite(actor);
+  const a = requireAdminWrite(actor, "products");
   const all = await listCategories(db);
   const c = all.find((x) => x.name === name);
   if (!c) throw new AppError("NOT_FOUND", "კატეგორია ვერ მოიძებნა");
@@ -87,7 +87,7 @@ export async function removeCategory(db: Db, actor: Actor | null, name: string) 
 }
 
 export async function moveCategory(db: Db, actor: Actor | null, name: string, dir: "up" | "down") {
-  requireAdminWrite(actor);
+  requireAdminWrite(actor, "products");
   const all = (await listCategories(db)).map((c) => c.name);
   const i = all.indexOf(name);
   const j = dir === "up" ? i - 1 : i + 1;

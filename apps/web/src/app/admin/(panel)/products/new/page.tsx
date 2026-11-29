@@ -9,7 +9,7 @@ import { needAdmin } from "@/server/guards";
 export const metadata: Metadata = { title: "ახალი პროდუქტი" };
 
 export default async function NewProductPage() {
-  await needAdmin();
+  await needAdmin("products");
   const db = getDb();
   const [models, categories, brands] = await Promise.all([
     listDeviceModels(),

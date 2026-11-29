@@ -25,7 +25,11 @@ const timestamps = {
 
 /* ───────────── Auth (Better Auth core tables) ───────────── */
 
-export const userRole = pgEnum("user_role", ["customer", "admin"]);
+export const userRole = pgEnum("user_role", ["customer", "staff", "admin"]);
+
+/** What a staff member may manage. The owner (admin) can do everything. */
+export const STAFF_PERMISSIONS = ["orders", "products", "delivery", "reports"] as const;
+export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 export const user = pgTable("user", {
   id: text().primaryKey(),
@@ -34,6 +38,8 @@ export const user = pgTable("user", {
   emailVerified: boolean().notNull().default(false),
   image: text(),
   role: userRole().notNull().default("customer"),
+  /** Staff only: which admin areas this person may use. */
+  permissions: text().array().$type<StaffPermission[]>().notNull().default([]),
   phone: text(),
   banned: boolean().notNull().default(false),
   ...timestamps,
