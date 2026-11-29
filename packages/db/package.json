@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./seed": "./src/seed-demo.ts",
+    "./migrate": "./src/migrate.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -17,11 +19,11 @@
   "dependencies": {
     "@kokrochina/core": "workspace:*",
     "drizzle-orm": "^0.45.0",
-    "postgres": "^3.4.7"
+    "postgres": "^3.4.7",
+    "better-auth": "^1.7.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",
-    "better-auth": "^1.7.0",
     "drizzle-kit": "^0.31.0",
     "tsx": "^4.20.0",
     "typescript": "5.9.3"

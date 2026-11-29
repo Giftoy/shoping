@@ -32,6 +32,7 @@ Multi-vendor marketplace for phones and accessories: many shops, one cart, one c
 apps/
   web/              Next.js: მაღაზია, შედარება, კალათა, გამყიდველის პანელი, API
 packages/
+  api/              სერვისების ფენა: ვალიდაცია (Zod), როლები, შეკვეთები, გადახდები + ინტეგრაციული ტესტები
   core/             სუფთა ბიზნეს-ლოგიკა (თავსებადობა, ჩაბარება, შედარება, კალათა, ფული) + ტესტები
   db/               Drizzle სქემა, მიგრაციები (drizzle/), seed
   ui/               დიზაინის ტოკენები და საერთო კომპონენტები (Logo, Button, DeviceArt)
@@ -59,6 +60,8 @@ Seed ქმნის სადემო გამყიდველს: `seller@
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
    - `BETTER_AUTH_SECRET` = გრძელი შემთხვევითი სტრიქონი (`openssl rand -base64 32`)
    - `BETTER_AUTH_URL` = `https://${{RAILWAY_PUBLIC_DOMAIN}}`
+   - `PAYMENT_WEBHOOK_SECRET` = გრძელი შემთხვევითი სტრიქონი
+   - `ALLOW_TEST_PAYMENTS` = `1` (სანამ ბანკი არ არის მიერთებული; ამის შემდეგ წაშალე)
 4. **Settings → Networking → Generate Domain**.
 
 `railway.json` თავად აკეთებს build-ს, ყოველ deploy-ზე უშვებს მიგრაციებს (`preDeployCommand`) და ამოწმებს `/api/health`-ს.
@@ -78,7 +81,7 @@ Seed ქმნის სადემო გამყიდველს: `seller@
 
 ## შემდეგი ნაბიჯები
 
-- გადახდა და განვადება (BOG / TBC) და შეკვეთის გაფორმება
+- BOG / TBC adapter-ები (`PaymentProvider`), როცა merchant გასაღებები გვექნება
 - გამყიდველის რეგისტრაცია და პროდუქტის ატვირთვა თავსებად მოდელებთან ერთად (ფოტოები: Cloudflare R2 / S3)
 - ჩაბარების ფლოუ კურიერისთვის (შემოწმება, საბოლოო ფასის დადასტურება)
 - ფასის დაკლების შეტყობინებები სასურველებზე

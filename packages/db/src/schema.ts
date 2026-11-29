@@ -1,3 +1,4 @@
+import { ORDER_STATUSES } from "@kokrochina/core";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -232,21 +233,19 @@ export const likes = pgTable(
 
 /* ───────────── Orders: one order, one courier, split per shop ───────────── */
 
-export const orderStatus = pgEnum("order_status", [
-  "pending",
-  "paid",
-  "packing",
-  "out_for_delivery",
-  "delivered",
-  "returned",
-  "cancelled",
-]);
+export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
+export const paymentMethod = pgEnum("payment_method", ["card", "installment", "cash"]);
 
 export const orders = pgTable("orders", {
   id: uuid().primaryKey().defaultRandom(),
   number: integer().generatedAlwaysAsIdentity({ startWith: 1000 }),
   userId: text().references(() => user.id, { onDelete: "set null" }),
+  /** Client-generated key so a double-submitted checkout creates one order. */
+  idempotencyKey: text().unique(),
   status: orderStatus().notNull().default("pending"),
+  paymentMethod: paymentMethod().notNull().default("card"),
+  customerName: text(),
+  phone: text(),
   subtotal: integer().notNull(),
   delivery: integer().notNull(),
   tradeInCredit: integer().notNull().default(0),
@@ -315,6 +314,41 @@ export const tradeIns = pgTable(
   (t) => [index().on(t.shopId)],
 );
 
+export const paymentStatus = pgEnum("payment_status", ["pending", "paid", "failed", "refunded"]);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    provider: text().notNull(),
+    /** The provider's own id for this payment (unique per provider). */
+    providerRef: text(),
+    amount: integer().notNull(),
+    status: paymentStatus().notNull().default("pending"),
+    raw: jsonb(),
+    ...timestamps,
+  },
+  (t) => [index().on(t.orderId), uniqueIndex().on(t.provider, t.providerRef)],
+);
+
+/** Append-only record of who changed what. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    actorId: text(),
+    action: text().notNull(),
+    entity: text().notNull(),
+    entityId: text().notNull(),
+    data: jsonb(),
+    createdAt: timestamp().notNull().defaultNow(),
+  },
+  (t) => [index().on(t.entity, t.entityId)],
+);
+
 /* ───────────── Relations ───────────── */
 
 export const shopsRelations = relations(shops, ({ many }) => ({
@@ -357,7 +391,14 @@ export const tradeInsRelations = relations(tradeIns, ({ one }) => ({
   }),
   order: one(orders, { fields: [tradeIns.orderId], references: [orders.id] }),
 }));
-export const ordersRelations = relations(orders, ({ many }) => ({ shopOrders: many(shopOrders) }));
+export const ordersRelations = relations(orders, ({ many }) => ({
+  shopOrders: many(shopOrders),
+  payments: many(payments),
+  tradeIns: many(tradeIns),
+}));
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
+}));
 export const shopOrdersRelations = relations(shopOrders, ({ one, many }) => ({
   order: one(orders, { fields: [shopOrders.orderId], references: [orders.id] }),
   shop: one(shops, { fields: [shopOrders.shopId], references: [shops.id] }),

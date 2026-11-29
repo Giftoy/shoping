@@ -1,5 +1,5 @@
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, formatGel } from "@kokrochina/core";
-import { Button, buttonClass, DeviceArt } from "@kokrochina/ui";
+import { buttonClass, DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { clearTradeInAction, removeVariantAction } from "@/lib/actions";
@@ -114,14 +114,9 @@ export default async function CartPage() {
         <p className="mt-1.5 text-sm text-muted">
           დღესვე 19:00-მდე · ან 12 × {formatGel(Math.ceil(summary.total / 1200) * 100)} განვადებით
         </p>
-        <Button
-          variant="brand"
-          className="mt-5 w-full"
-          disabled
-          title="გადახდა შემდეგ ეტაპზე (BOG / TBC)"
-        >
-          გაფორმება · მალე
-        </Button>
+        <Link href="/checkout" className={buttonClass("brand", "mt-5 w-full")}>
+          გაფორმება
+        </Link>
       </aside>
     </div>
   );

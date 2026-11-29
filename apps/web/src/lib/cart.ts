@@ -29,8 +29,8 @@ const CartSchema = z
   .max(50);
 const TradeInSchema = z.object({
   model: z.string().min(1),
-  storage: z.number().refine(isStorage),
-  condition: z.string().refine(isCondition),
+  storage: z.union([z.literal(128), z.literal(256), z.literal(512)]),
+  condition: z.enum(["perfect", "good", "scratched"]),
 });
 export type TradeInChoice = z.infer<typeof TradeInSchema>;
 
@@ -60,6 +60,10 @@ export async function setTradeIn(choice: TradeInChoice | null) {
   const jar = await cookies();
   if (choice) jar.set(TRADE_IN, JSON.stringify(TradeInSchema.parse(choice)), opts);
   else jar.delete(TRADE_IN);
+}
+
+export async function readTradeIn(): Promise<TradeInChoice | null> {
+  return readJson(TRADE_IN, TradeInSchema);
 }
 
 export async function cartCount() {

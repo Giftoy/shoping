@@ -20,6 +20,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@kokrochina/api':
+        specifier: workspace:*
+        version: link:../../packages/api
       '@kokrochina/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -67,6 +70,34 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/api:
+    dependencies:
+      '@kokrochina/core':
+        specifier: workspace:*
+        version: link:../core
+      '@kokrochina/db':
+        specifier: workspace:*
+        version: link:../db
+      zod:
+        specifier: ^4.1.0
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.0
+        version: 22.20.7
+      drizzle-orm:
+        specifier: ^0.45.0
+        version: 0.45.4(kysely@0.29.9)(postgres@3.4.9)
+      postgres:
+        specifier: ^3.4.7
+        version: 3.4.9
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
   packages/core:
     devDependencies:
       typescript:
@@ -81,6 +112,9 @@ importers:
       '@kokrochina/core':
         specifier: workspace:*
         version: link:../core
+      better-auth:
+        specifier: ^1.7.0
+        version: 1.7.29(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@3.4.9))(next@16.4.6(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
       drizzle-orm:
         specifier: ^0.45.0
         version: 0.45.4(kysely@0.29.9)(postgres@3.4.9)
@@ -91,9 +125,6 @@ importers:
       '@types/node':
         specifier: ^22.20.0
         version: 22.20.7
-      better-auth:
-        specifier: ^1.7.0
-        version: 1.7.29(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@3.4.9))(next@16.4.6(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
       drizzle-kit:
         specifier: ^0.31.0
         version: 0.31.11

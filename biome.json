@@ -5,7 +5,7 @@
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "linter": {
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "complexity": { "noImportantStyles": "off" },
       "a11y": { "noSvgWithoutTitle": "off" },
       "suspicious": { "noArrayIndexKey": "off" }

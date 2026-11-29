@@ -16,12 +16,14 @@ jobs:
       DATABASE_URL: postgres://kk:kk@localhost:5432/kk
       BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
       BETTER_AUTH_URL: http://localhost:3000
+      TEST_DATABASE_URL: postgres://kk:kk@localhost:5432/kk_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: PGPASSWORD=kk psql -h localhost -U kk -d kk -c "create database kk_test"
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
