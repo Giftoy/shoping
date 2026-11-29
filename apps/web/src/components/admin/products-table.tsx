@@ -352,13 +352,13 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
                 </span>
               </Link>
             </div>
-            <div className="mt-2 flex items-center gap-3 pl-8">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <b className="whitespace-nowrap">{formatGel(r.price)}</b>
               <span className={`text-sm ${r.stock === 0 ? "text-brand" : "text-muted"}`}>
                 {r.stock} ცალი
               </span>
               <Status r={r} />
-              <span className="ml-auto">{actions(r)}</span>
+              <span className="-mr-2 ml-auto">{actions(r)}</span>
             </div>
           </li>
         ))}

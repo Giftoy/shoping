@@ -1,4 +1,5 @@
 import "server-only";
+import { getShopSettings } from "@kokrochina/api";
 import {
   addItems,
   type CartItem,
@@ -11,6 +12,7 @@ import {
 } from "@kokrochina/core";
 import { eq, getDb, schema } from "@kokrochina/db";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { z } from "zod";
 import { getVariants } from "./queries";
 
@@ -66,12 +68,28 @@ export async function readTradeIn(): Promise<TradeInChoice | null> {
   return readJson(TRADE_IN, TradeInSchema);
 }
 
+/* ───── Favorites: product ids in a cookie, like the cart ───── */
+const FAV = "kk_fav";
+const FavSchema = z.array(z.uuid()).max(100);
+
+export const readFavorites = cache(
+  async (): Promise<string[]> => (await readJson(FAV, FavSchema)) ?? [],
+);
+
+export async function toggleFavorite(productId: string) {
+  const list = await readFavorites();
+  const on = !list.includes(productId);
+  const next = on ? [productId, ...list].slice(0, 100) : list.filter((id) => id !== productId);
+  (await cookies()).set(FAV, JSON.stringify(next), opts);
+  return on;
+}
+
 export async function cartCount() {
   return (await readCart()).reduce((a, i) => a + i.quantity, 0);
 }
 
 /** Resolve the cookie cart against the database (prices and trade-in values come from the DB). */
-export async function loadCart() {
+export async function loadCart(pickup = false) {
   const items = await readCart();
   const variants = await getVariants(items.map((i) => i.variantId));
   const lines: CartLine[] = items.flatMap((i) => {
@@ -103,5 +121,11 @@ export async function loadCart() {
       };
     }
   }
-  return { summary: summarizeCart(lines, tradeIn?.value ?? 0), variants, tradeIn };
+  const shop = await getShopSettings(getDb());
+  const summary = summarizeCart(lines, tradeIn?.value ?? 0, {
+    fee: shop.deliveryFee,
+    freeFrom: shop.freeDeliveryFrom,
+    pickup,
+  });
+  return { summary, variants, tradeIn, shop };
 }

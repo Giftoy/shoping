@@ -288,6 +288,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
           batteryHealth: p.used?.battery ?? null,
           warrantyMonths: p.used ? 6 : p.model ? 24 : 12,
           deviceModelId: p.model ? modelId(p.model) : null,
+          brand: p.model ? (MODELS.find((m) => m.slug === p.model)?.brand ?? null) : "კოკროჭინა",
           specs: p.specs ?? null,
           fits: p.fits ?? [],
           description: p.used

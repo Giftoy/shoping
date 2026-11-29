@@ -10,10 +10,9 @@ export async function needUser(next: string): Promise<Actor> {
   return actor;
 }
 
-/** The admin panel has its own entrance at /admin/login; shoppers never see a link to it. */
+/** Only accounts with the admin role get in; everyone else lands on the shop. */
 export async function needAdmin(): Promise<Actor> {
-  const actor = await getActor();
-  if (!actor) redirect("/admin/login");
-  if (actor.role !== "admin") redirect("/admin/login?denied=1" as "/");
+  const actor = await needUser("/admin");
+  if (actor.role !== "admin") redirect("/");
   return actor;
 }

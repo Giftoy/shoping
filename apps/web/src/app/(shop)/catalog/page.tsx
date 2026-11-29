@@ -7,7 +7,7 @@ import { listCategories, listProducts } from "@/lib/queries";
 export const metadata: Metadata = { title: "კატალოგი" };
 export const dynamic = "force-dynamic";
 
-type Search = { category?: string; q?: string; mine?: string; condition?: string };
+type Search = { category?: string; q?: string; mine?: string; condition?: string; sale?: string };
 
 function chipHref(current: Search, patch: Partial<Search>) {
   const next = { ...current, ...patch };
@@ -35,18 +35,21 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       category: sp.category,
       condition,
       fits: mine ? device.slug : undefined,
+      sale: sp.sale === "1",
     }),
     listCategories(),
   ]);
   const q = sp.q?.trim().toLowerCase();
-  const products = q ? all.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(q)) : all;
+  const products = q
+    ? all.filter((p) => `${p.name} ${p.category} ${p.brand ?? ""}`.toLowerCase().includes(q))
+    : all;
 
   return (
     <div className="wrap py-[clamp(24px,4vw,52px)]">
       <div className="mb-2.5 text-sm text-muted">მთავარი / ყველა პროდუქტი</div>
       <div className="mb-[18px] flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
-          {q ? `„${sp.q}“` : "ტელეფონები და აქსესუარები"}
+          {q ? `„${sp.q}“` : sp.sale === "1" ? "შეთავაზებები" : (sp.category ?? "ყველა პროდუქტი")}
         </h1>
         <span className="text-muted">{products.length} ნივთი</span>
       </div>
@@ -86,6 +89,15 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                 {c}
               </Link>
             ))}
+          </div>
+          <h3 className="mt-[18px] mb-2.5 font-bold">ფასი</h3>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={chipHref(sp, { sale: sp.sale === "1" ? undefined : "1" })}
+              className={chip(sp.sale === "1")}
+            >
+              % მხოლოდ ფასდაკლებით
+            </Link>
           </div>
           <h3 className="mt-[18px] mb-2.5 font-bold">მდგომარეობა</h3>
           <div className="flex flex-wrap gap-2">

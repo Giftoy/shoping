@@ -44,7 +44,7 @@ export default async function AdminDiscounts({ searchParams }: PageProps<"/admin
           return (
             <li
               key={p.id}
-              className="flex items-center gap-3 rounded-[18px] border border-line p-3"
+              className="flex min-w-0 flex-wrap items-center gap-3 rounded-[18px] border border-line p-3"
             >
               <span className="block size-14 shrink-0 overflow-hidden rounded-xl bg-card">
                 <ProductVisual product={p} />
@@ -67,7 +67,7 @@ export default async function AdminDiscounts({ searchParams }: PageProps<"/admin
               </div>
               <form
                 action={setDiscountAction.bind(null, p.id)}
-                className="flex shrink-0 items-center gap-1.5"
+                className="ml-auto flex shrink-0 items-center gap-1.5"
               >
                 <select
                   name="percent"

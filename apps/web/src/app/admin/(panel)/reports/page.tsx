@@ -43,7 +43,7 @@ export default async function AdminReports() {
         ))}
       </div>
 
-      <section className="rounded-[18px] border border-line p-[18px]">
+      <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
         <h3 className="font-bold">დღიური გაყიდვები, ₾</h3>
         <div
           className="mt-4 flex h-[200px] items-end gap-1.5"
@@ -64,7 +64,7 @@ export default async function AdminReports() {
       </section>
 
       <div className="mt-4 grid gap-4 md:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-[18px] border border-line p-[18px]">
+        <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
           <h3 className="font-bold">ბოლო შეკვეთები</h3>
           <table className="mt-2 w-full border-collapse text-sm">
             <thead>
@@ -98,7 +98,7 @@ export default async function AdminReports() {
             </tbody>
           </table>
         </section>
-        <section className="rounded-[18px] border border-line p-[18px]">
+        <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
           <h3 className="font-bold">ტოპ პროდუქტები</h3>
           {d.top.map((t) => (
             <div key={t.name} className="mt-3">
@@ -117,7 +117,7 @@ export default async function AdminReports() {
         </section>
       </div>
 
-      <section className="mt-4 rounded-[18px] border border-line p-[18px]">
+      <section className="mt-4 min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
         <h3 className="font-bold">ჩაბარებები</h3>
         <p className="text-sm text-muted">
           ბოლო 14 დღეში: {d.tradeIns} ტელეფონი, {formatGel(d.tradeInValue)} კრედიტი

@@ -5,11 +5,12 @@ import { needUser } from "@/server/guards";
 export const dynamic = "force-dynamic";
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
-  await needUser("/account");
+  const actor = await needUser("/account");
   const items = [
     { href: "/account", label: "ჩემი შეკვეთები" },
     { href: "/account/phone", label: "ჩემი ტელეფონი" },
     { href: "/account/profile", label: "პროფილი" },
+    ...(actor.role === "admin" ? [{ href: "/admin", label: "⚙ ადმინ პანელი" }] : []),
   ];
   return (
     <PanelShell title="ჩემი კაბინეტი" items={items}>

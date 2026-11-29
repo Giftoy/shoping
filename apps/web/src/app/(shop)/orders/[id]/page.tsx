@@ -1,9 +1,11 @@
-import { getOrder, toAppError } from "@kokrochina/api";
+import { getOrder, getShopSettings, toAppError } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import { Button } from "@kokrochina/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconBag } from "@/components/icons";
 import { getActor } from "@/server/actor";
 import { payAgainAction } from "@/server/checkout-actions";
 import { guestOrderIds } from "@/server/guest-orders";
@@ -21,8 +23,10 @@ const STATUS: Record<string, string> = {
   cancelled: "გაუქმებულია",
 };
 
-export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
+export default async function OrderPage({ params, searchParams }: PageProps<"/orders/[id]">) {
   const { id } = await params;
+  const fresh = (await searchParams).new === "1";
+  const shop = await getShopSettings(getDb());
   let order: Awaited<ReturnType<typeof getOrder>>;
   try {
     order = await getOrder(getDb(), await getActor(), id, { guestOrderIds: await guestOrderIds() });
@@ -30,20 +34,61 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
     if (toAppError(err)?.code === "NOT_FOUND" || toAppError(err)?.code === "VALIDATION") notFound();
     throw err;
   }
-  const canPay = order.status === "pending" && order.paymentMethod !== "cash";
+  const canPay =
+    order.status === "pending" &&
+    (order.paymentMethod === "card" || order.paymentMethod === "installment");
+  const placed = order.status === "paid" || (order.status === "pending" && !canPay);
   const trade = order.tradeIns[0];
 
   return (
     <div className="wrap max-w-3xl py-[clamp(24px,4vw,52px)]">
-      <p className="text-muted">შეკვეთა #{order.number}</p>
-      <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
-        {STATUS[order.status] ?? order.status}
-      </h1>
-      {order.status === "paid" && (
-        <p className="mt-2 text-lg">მადლობა! კურიერი დღესვე 19:00-მდე მოვა.</p>
-      )}
-      {order.paymentMethod === "cash" && order.status === "pending" && (
-        <p className="mt-2 text-lg">გადაიხდი კურიერთან. დღესვე 19:00-მდე.</p>
+      {placed && (fresh || order.status === "paid") ? (
+        <div className="grid justify-items-center rounded-[28px] bg-gradient-to-b from-blush to-transparent px-4 py-8 text-center">
+          <span className="grid size-20 place-items-center rounded-[24px] bg-brand text-white shadow-lg [&_svg]:size-10">
+            <IconBag />
+          </span>
+          <h1 className="mt-4 text-[clamp(26px,4vw,40px)] font-extrabold">შეკვეთა მიღებულია!</h1>
+          <p className="mt-1 text-muted">
+            შეკვეთის ნომერი: <b className="text-ink">#{order.number}</b>
+          </p>
+          <p className="mt-3 max-w-md text-[15px]">
+            {order.fulfillment === "pickup"
+              ? `გაიტანე მაღაზიიდან: ${shop.pickupAddress}${shop.pickupHours ? ` (${shop.pickupHours})` : ""}. მზადყოფნისას დაგიკავშირდებით.`
+              : order.paymentMethod === "cash"
+                ? `გადაიხდი კურიერთან. ${shop.courierNote}.`
+                : `კურიერი მოგიტანს. ${shop.courierNote}.`}
+          </p>
+          {order.paymentMethod === "transfer" && shop.transferDetails && (
+            <div className="mt-4 w-full max-w-md rounded-2xl border border-line bg-bg p-4 text-left text-[15px]">
+              <b className="block">გადარიცხვის რეკვიზიტები</b>
+              <p className="mt-1 whitespace-pre-line">{shop.transferDetails}</p>
+              <p className="mt-2 text-sm text-muted">
+                დანიშნულებაში მიუთითე: შეკვეთა #{order.number}
+              </p>
+            </div>
+          )}
+          <div className="mt-5 grid w-full max-w-sm gap-2">
+            <a
+              href="#details"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand font-bold text-white"
+            >
+              შეკვეთის დეტალები
+            </a>
+            <Link
+              href="/"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-line font-bold"
+            >
+              მთავარ გვერდზე დაბრუნება
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="text-muted">შეკვეთა #{order.number}</p>
+          <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
+            {STATUS[order.status] ?? order.status}
+          </h1>
+        </>
       )}
 
       {canPay && (
@@ -52,7 +97,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         </form>
       )}
 
-      <section className="mt-8 rounded-[18px] border border-line p-4">
+      <section id="details" className="mt-8 scroll-mt-28 rounded-[18px] border border-line p-4">
         {order.items.map((i) => (
           <div key={i.id} className="mt-2 flex justify-between gap-3 text-[15px] first:mt-0">
             <span>

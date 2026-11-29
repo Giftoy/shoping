@@ -1,4 +1,6 @@
+import { getShopSettings } from "@kokrochina/api";
 import { compatibility, formatGel } from "@kokrochina/core";
+import { getDb } from "@kokrochina/db";
 import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,6 +8,8 @@ import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/add-buttons";
 import { Gallery } from "@/components/gallery";
 import { ProductCard, ProductGrid } from "@/components/product-card";
+import { FavButton } from "@/components/shop-buttons";
+import { readFavorites } from "@/lib/cart";
 import { getMyDevice } from "@/lib/device";
 import { getProduct, listDeviceModels, listProducts } from "@/lib/queries";
 import { mediaUrl, siteUrl } from "@/lib/site";
@@ -38,10 +42,12 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const [product, device, models] = await Promise.all([
+  const [product, device, models, shop, favs] = await Promise.all([
     getProduct(slug),
     getMyDevice(),
     listDeviceModels(),
+    getShopSettings(getDb()),
+    readFavorites(),
   ]);
   if (!product) notFound();
 
@@ -113,9 +119,19 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             {product.category} · {product.condition === "used" ? "მეორადი" : "ახალი"}
             {warranty && ` · ${warranty}`}
           </small>
-          <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{product.name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{product.name}</h1>
+            <FavButton
+              productId={product.id}
+              on={favs.includes(product.id)}
+              className="mt-1 shrink-0 border border-line"
+            />
+          </div>
+          {product.brand && <p className="text-muted">{product.brand}</p>}
 
           <BuyBox
+            installmentMonths={shop.installmentEnabled ? shop.installmentMonths : 0}
+            compareAtPrice={product.compareAtPrice}
             basePrice={product.price}
             variants={product.variants}
             tradeIn={
@@ -178,9 +194,11 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           {product.sameDay && (
             <div className="mt-2.5 rounded-2xl border border-line p-3.5 text-[15px]">
-              <b className="block">დღესვე, 19:00-მდე</b>
+              <b className="block">🚚 {shop.courierNote}</b>
               <small className="text-[13px] text-muted">
-                თბილისი · უფასო {formatGel(10000)}-დან
+                კურიერი {formatGel(shop.deliveryFee)}
+                {shop.freeDeliveryFrom > 0 && ` · უფასო ${formatGel(shop.freeDeliveryFrom)}-დან`}
+                {shop.pickupEnabled && " · ან უფასოდ გაიტანე მაღაზიიდან"}
               </small>
             </div>
           )}

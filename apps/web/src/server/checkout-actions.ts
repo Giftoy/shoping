@@ -26,12 +26,15 @@ export async function checkoutAction(_prev: CheckoutState, form: FormData): Prom
     phone: String(form.get("phone") ?? ""),
     address: String(form.get("address") ?? ""),
     paymentMethod: String(form.get("paymentMethod") ?? "card"),
+    fulfillment: form.get("fulfillment") === "pickup" ? "pickup" : "courier",
   };
   let orderId: string;
   try {
     const order = await placeOrder(db, actor, {
       ...fields,
-      paymentMethod: fields.paymentMethod as "card" | "installment" | "cash",
+      paymentMethod: fields.paymentMethod as "card" | "installment" | "cash" | "transfer",
+      fulfillment: fields.fulfillment as "courier" | "pickup",
+      address: fields.fulfillment === "pickup" ? undefined : fields.address,
       items,
       tradeIn: await readTradeIn(),
       idempotencyKey: String(form.get("idempotencyKey") ?? ""),
@@ -53,7 +56,7 @@ export async function checkoutAction(_prev: CheckoutState, form: FormData): Prom
   if (!actor) await rememberGuestOrder(orderId);
 
   let payUrl: string | null = null;
-  if (fields.paymentMethod !== "cash") {
+  if (fields.paymentMethod === "card" || fields.paymentMethod === "installment") {
     // If no payment provider is configured yet the order still exists: the order page offers "pay".
     payUrl = await startPayment(db, getProvider(), orderId)
       .then((r) => new URL(r.redirectUrl).pathname)
@@ -62,7 +65,7 @@ export async function checkoutAction(_prev: CheckoutState, form: FormData): Prom
         return null;
       });
   }
-  redirect((payUrl ?? `/orders/${orderId}`) as "/");
+  redirect((payUrl ?? `/orders/${orderId}?new=1`) as "/");
 }
 
 export async function payAgainAction(orderId: string) {

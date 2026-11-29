@@ -1,7 +1,9 @@
 "use client";
 import { formatGel } from "@kokrochina/core";
 import { Button } from "@kokrochina/ui";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { IconCalendar } from "@/components/icons";
 import { addBundleAction, addVariantAction } from "@/lib/actions";
 
 export function AddBundleButton({ bundleId }: { bundleId: string }) {
@@ -29,10 +31,14 @@ type Variant = { id: string; label: string; priceDelta: number; stock: number };
 /** Storage picker + optional trade-in of the shopper's own phone. */
 export function BuyBox({
   basePrice,
+  compareAtPrice,
   variants,
   tradeIn,
+  installmentMonths,
 }: {
   basePrice: number;
+  compareAtPrice?: number | null;
+  installmentMonths: number;
   variants: Variant[];
   tradeIn?: { model: string; name: string; value: number };
 }) {
@@ -46,6 +52,22 @@ export function BuyBox({
   const price = basePrice + (v?.priceDelta ?? 0);
   const final = useTradeIn && tradeIn ? Math.max(0, price - tradeIn.value) : price;
   const many = variants.length > 1;
+  const router = useRouter();
+  const was = compareAtPrice ? compareAtPrice + (v?.priceDelta ?? 0) : null;
+
+  function add(then?: () => void) {
+    if (!selected) return;
+    start(async () => {
+      await addVariantAction(
+        selected,
+        useTradeIn && tradeIn
+          ? { model: tradeIn.model, storage: 128, condition: "good" }
+          : undefined,
+      );
+      setAdded(true);
+      then?.();
+    });
+  }
 
   return (
     <div>
@@ -53,13 +75,16 @@ export function BuyBox({
         className={`mt-3.5 mb-1 font-display text-[28px] font-extrabold ${final < price ? "text-brand" : ""}`}
       >
         {formatGel(final)}
-        {final < price && (
-          <s className="ml-2 text-base font-normal text-muted">{formatGel(price)}</s>
+        {(final < price || was) && (
+          <s className="ml-2 text-base font-normal text-muted">{formatGel(was ?? price)}</s>
         )}
       </p>
-      <p className="text-sm text-muted">
-        ან 12 × {formatGel(Math.ceil(final / 1200) * 100)} განვადებით, 0%
-      </p>
+      {installmentMonths > 0 && (
+        <p className="text-sm text-muted">
+          ან {installmentMonths} × {formatGel(Math.ceil(final / installmentMonths / 100) * 100)}-დან
+          განვადებით
+        </p>
+      )}
 
       {many && (
         <>
@@ -109,21 +134,20 @@ export function BuyBox({
         variant="brand"
         className="mt-5 w-full"
         disabled={!selected || pending}
-        onClick={() =>
-          selected &&
-          start(async () => {
-            await addVariantAction(
-              selected,
-              useTradeIn && tradeIn
-                ? { model: tradeIn.model, storage: 128, condition: "good" }
-                : undefined,
-            );
-            setAdded(true);
-          })
-        }
+        onClick={() => add()}
       >
         {added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
       </Button>
+      {installmentMonths > 0 && (
+        <button
+          type="button"
+          disabled={!selected || pending}
+          onClick={() => add(() => router.push("/checkout?pay=installment"))}
+          className="mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink font-bold disabled:opacity-50"
+        >
+          <IconCalendar /> განვადებით ყიდვა
+        </button>
+      )}
     </div>
   );
 }
