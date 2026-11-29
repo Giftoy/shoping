@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconCart, IconHeart, IconHome, IconSearch, IconUser } from "@/components/icons";
+import Link from "@/components/link";
 
 /** Bottom navigation on phones: home, search, cart, wishlist, account. */
 export function TabBar({

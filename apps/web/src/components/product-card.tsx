@@ -1,5 +1,5 @@
 import { compatibility, formatGel } from "@kokrochina/core";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ProductVisual } from "@/components/product-visual";
 import { FavButton, QuickAddButton } from "@/components/shop-buttons";
 import { readFavorites } from "@/lib/cart";

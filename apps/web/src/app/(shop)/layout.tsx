@@ -1,6 +1,6 @@
 import { Logo } from "@kokrochina/ui";
-import Link from "next/link";
 import { Header } from "@/components/header";
+import Link from "@/components/link";
 import { getShop, getSite } from "@/lib/site";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {

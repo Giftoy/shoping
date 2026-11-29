@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AccountHead } from "@/components/account-head";
 import { DevicePicker } from "@/components/device-picker";
+import Link from "@/components/link";
 import { card } from "@/components/panel/shell";
 import { getMyDevice } from "@/lib/device";
 import { listDeviceModels } from "@/lib/queries";

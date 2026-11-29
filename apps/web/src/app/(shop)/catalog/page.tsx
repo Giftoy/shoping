@@ -1,10 +1,10 @@
 import { buttonClass, chipClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CategoryRow } from "@/components/category-row";
 import { EmptyState } from "@/components/empty-state";
 import { IconFilter, IconSearch, IconSort } from "@/components/icons";
+import Link from "@/components/link";
 import { LinkSelect } from "@/components/link-select";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getMyDevice } from "@/lib/device";

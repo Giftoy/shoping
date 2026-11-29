@@ -1,5 +1,4 @@
 import { buttonClass, Logo } from "@kokrochina/ui";
-import Link from "next/link";
 import {
   IconCalendar,
   IconCart,
@@ -9,6 +8,7 @@ import {
   IconPercent,
   IconUser,
 } from "@/components/icons";
+import Link from "@/components/link";
 import { SearchBox as Search } from "@/components/search-box";
 import { TabBar } from "@/components/tab-bar";
 import { cartCount, readFavorites } from "@/lib/cart";

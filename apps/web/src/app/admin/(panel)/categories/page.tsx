@@ -1,8 +1,8 @@
 import { listCategories } from "@kokrochina/api";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ActionForm, field, RowButton } from "@/components/forms";
+import Link from "@/components/link";
 import { card, PageHead } from "@/components/panel/shell";
 import {
   addCategoryAction,

@@ -1,9 +1,9 @@
 "use client";
 import { Logo } from "@kokrochina/ui";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconBell, IconMenu, IconSearch, IconStore } from "@/components/icons";
+import Link from "@/components/link";
 
 export type AdminNavItem = {
   href: string;

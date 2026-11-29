@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { IconChevronLeft } from "@/components/icons";
+import Link from "@/components/link";
 
 /** Title of an account section; on phones it also leads back to the account list. */
 export function AccountHead({ title }: { title: string }) {

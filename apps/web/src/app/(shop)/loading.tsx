@@ -1,7 +1,12 @@
 /** Shown at once when a link is tapped, while the next page is fetched. */
 export default function Loading() {
   return (
-    <div className="wrap grid animate-pulse gap-5 py-6" aria-busy="true" aria-label="იტვირთება">
+    <div
+      className="wrap grid animate-pulse gap-5 py-6"
+      role="status"
+      aria-busy="true"
+      aria-label="იტვირთება"
+    >
       <div className="h-8 w-1/2 rounded-xl bg-card" />
       <div className="flex gap-2.5 overflow-hidden">
         {[0, 1, 2, 3, 4].map((i) => (

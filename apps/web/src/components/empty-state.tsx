@@ -1,5 +1,5 @@
 import { buttonClass } from "@kokrochina/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 
 /** The one empty-state block used on every shop page. */
 export function EmptyState({

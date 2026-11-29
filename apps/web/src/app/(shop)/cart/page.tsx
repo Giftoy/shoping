@@ -1,9 +1,9 @@
 import { formatGel } from "@kokrochina/core";
 import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { IconCart, IconTrash } from "@/components/icons";
+import Link from "@/components/link";
 import { ProductVisual } from "@/components/product-visual";
 import { removeVariantAction, setQuantityAction } from "@/lib/actions";
 import { loadCart } from "@/lib/cart";

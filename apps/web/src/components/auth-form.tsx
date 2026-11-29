@@ -1,8 +1,8 @@
 "use client";
 import { Button } from "@kokrochina/ui";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import Link from "@/components/link";
 import { authClient } from "@/lib/auth-client";
 
 const input = "w-full rounded-xl border border-line bg-bg px-4 py-3 text-base";

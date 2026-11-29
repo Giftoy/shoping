@@ -2,8 +2,8 @@ import { listRegisterItems, registerDay } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PosRegister } from "@/components/admin/pos-register";
+import Link from "@/components/link";
 import { PageHead } from "@/components/panel/shell";
 import { needAdmin } from "@/server/guards";
 

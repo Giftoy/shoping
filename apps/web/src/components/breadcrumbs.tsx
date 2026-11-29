@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { IconHomeSolid } from "@/components/icons";
+import Link from "@/components/link";
 
 /** Home icon / links / current page — the same on every shop page. */
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {

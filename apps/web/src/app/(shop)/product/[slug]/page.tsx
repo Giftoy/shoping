@@ -1,12 +1,12 @@
 import { compatibility, formatGel } from "@kokrochina/core";
 import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/add-buttons";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Gallery } from "@/components/gallery";
 import { IconTruck } from "@/components/icons";
+import Link from "@/components/link";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { FavButton } from "@/components/shop-buttons";
 import { readFavorites } from "@/lib/cart";

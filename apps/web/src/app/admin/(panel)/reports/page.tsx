@@ -2,7 +2,7 @@ import { adminStats } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Pill } from "@/components/panel/shell";
 import { getDashboard } from "@/lib/dashboard";
 import { ORDER_STATUS } from "@/lib/labels";

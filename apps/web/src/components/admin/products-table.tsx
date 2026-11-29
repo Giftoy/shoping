@@ -1,10 +1,10 @@
 "use client";
 import { formatGel } from "@kokrochina/core";
 import { buttonClass, DeviceArt } from "@kokrochina/ui";
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ActionForm, field, labelCls } from "@/components/forms";
 import { IconCopy, IconEdit, IconTrash } from "@/components/icons";
+import Link from "@/components/link";
 import {
   bulkProductsAction,
   duplicateProductAction,

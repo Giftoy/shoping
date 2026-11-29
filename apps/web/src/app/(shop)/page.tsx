@@ -1,10 +1,10 @@
 import { formatGel } from "@kokrochina/core";
 import { buttonClass, DeviceArt } from "@kokrochina/ui";
-import Link from "next/link";
 import { AddBundleButton } from "@/components/add-buttons";
 import { CategoryRow } from "@/components/category-row";
 import { DevicePicker } from "@/components/device-picker";
 import { IconCalendar, IconStore, IconTools, IconTruck } from "@/components/icons";
+import Link from "@/components/link";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { ProductVisual } from "@/components/product-visual";
 import { getMyDevice } from "@/lib/device";

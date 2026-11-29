@@ -1,9 +1,9 @@
 import { listCategories } from "@kokrochina/api";
 import { eq, getDb, schema } from "@kokrochina/db";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, field, labelCls } from "@/components/forms";
+import Link from "@/components/link";
 import { PhotoGrid } from "@/components/panel/photo-grid";
 import { card, PageHead } from "@/components/panel/shell";
 import { updateProductAction } from "@/server/admin-actions";

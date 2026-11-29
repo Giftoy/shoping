@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
+import Link from "@/components/link";
 
 /** The one category picker: small icon tiles that scroll sideways on phones. */
 export function CategoryRow({

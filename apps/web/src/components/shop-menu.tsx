@@ -1,9 +1,9 @@
 "use client";
 import { Logo } from "@kokrochina/ui";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconChevron, IconClose, IconMenu } from "@/components/icons";
+import Link from "@/components/link";
 
 /** Phone menu behind the ☰ button: categories and shop links. */
 export function ShopMenu({

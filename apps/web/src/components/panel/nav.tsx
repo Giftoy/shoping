@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import Link from "@/components/link";
 
 export type NavItem = { href: string; label: string; badge?: number };
 
