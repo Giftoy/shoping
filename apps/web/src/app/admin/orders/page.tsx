@@ -1,11 +1,13 @@
 import { adminListOrders } from "@kokrochina/api";
-import { formatGel } from "@kokrochina/core";
+import { formatGel, nextStatuses } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RowButton } from "@/components/forms";
 import { ListFilter, str } from "@/components/panel/search";
-import { Empty, PageHead, Pill, td, th } from "@/components/panel/shell";
-import { date, ORDER_STATUS, PAYMENT_METHOD } from "@/lib/labels";
+import { card, Empty, PageHead, Pill } from "@/components/panel/shell";
+import { date, ORDER_ACTION, ORDER_STATUS, PAYMENT_METHOD } from "@/lib/labels";
+import { setOrderStatusAction } from "@/server/admin-actions";
 import { needAdmin } from "@/server/guards";
 
 export const metadata: Metadata = { title: "შეკვეთები" };
@@ -20,7 +22,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
   });
   return (
     <>
-      <PageHead title="შეკვეთები" />
+      <PageHead title="შეკვეთები" sub="ძებნა: სახელი, ტელეფონი ან შეკვეთის ნომერი" />
       <ListFilter
         action="/admin/orders"
         q={str(sp.q)}
@@ -31,55 +33,51 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
         ]}
       />
       {orders.length === 0 ? (
-        <Empty>ვერაფერი მოიძებნა.</Empty>
+        <Empty>შეკვეთები არ არის.</Empty>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-sm">
-            <thead>
-              <tr>
-                <th className={th}>შეკვეთა</th>
-                <th className={th}>მყიდველი</th>
-                <th className={th}>მაღაზიები</th>
-                <th className={th}>გადახდა</th>
-                <th className={th}>სტატუსი</th>
-                <th className={`${th} text-right`}>თანხა</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => {
-                const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "neutral" as const];
-                return (
-                  <tr key={o.id}>
-                    <td className={td}>
-                      <Link href={`/orders/${o.id}`} className="font-bold">
-                        #{o.number}
-                      </Link>
-                      <br />
-                      <span className="text-muted">{date(o.createdAt)}</span>
-                    </td>
-                    <td className={td}>
-                      {o.customerName ?? "—"}
-                      <br />
-                      <span className="text-muted">{o.phone}</span>
-                    </td>
-                    <td className={td}>{o.shopOrders.map((s) => s.shop.name).join(", ")}</td>
-                    <td className={td}>
-                      {PAYMENT_METHOD[o.paymentMethod]}
-                      {o.payments[0] && (
-                        <span className="text-muted"> · {o.payments[0].status}</span>
-                      )}
-                    </td>
-                    <td className={td}>
-                      <Pill tone={tone}>{label}</Pill>
-                    </td>
-                    <td className={`${td} text-right whitespace-nowrap tabular-nums`}>
-                      {formatGel(o.total)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="grid gap-3">
+          {orders.map((o) => {
+            const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "neutral" as const];
+            const payment = o.payments[0];
+            return (
+              <section key={o.id} className={`${card} grid gap-2`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link href={`/orders/${o.id}`} className="font-bold">
+                    #{o.number} · {date(o.createdAt)}
+                  </Link>
+                  <div className="flex items-center gap-2">
+                    <b className="tabular-nums">{formatGel(o.total)}</b>
+                    <Pill tone={tone}>{label}</Pill>
+                  </div>
+                </div>
+                <ul className="text-[15px]">
+                  {o.items.map((i) => (
+                    <li key={`${i.productName}-${i.label}`}>
+                      {i.productName} · {i.label} × {i.quantity}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm text-muted">
+                  {[o.customerName, o.phone, o.address].filter(Boolean).join(" · ")}
+                  {" · "}
+                  {PAYMENT_METHOD[o.paymentMethod]}
+                  {payment && ` (${payment.status})`}
+                  {o.tradeInCredit > 0 && ` · ჩაბარება −${formatGel(o.tradeInCredit)}`}
+                </p>
+                {nextStatuses(o.status).length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {nextStatuses(o.status).map((s) => (
+                      <form key={s} action={setOrderStatusAction.bind(null, o.id, s)}>
+                        <RowButton tone={s === "cancelled" || s === "returned" ? "outline" : "ink"}>
+                          {ORDER_ACTION[s] ?? s}
+                        </RowButton>
+                      </form>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
     </>

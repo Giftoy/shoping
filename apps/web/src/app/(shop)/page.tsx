@@ -8,24 +8,24 @@ import { ProductCard, ProductGrid } from "@/components/product-card";
 import { TradeInCalculator } from "@/components/trade-in-calculator";
 import { toComparePhones } from "@/lib/compare";
 import { getMyDevice } from "@/lib/device";
-import {
-  displayPrice,
-  listBundles,
-  listDeviceModels,
-  listProducts,
-  listShops,
-} from "@/lib/queries";
+import { displayPrice, listBundles, listDeviceModels, listProducts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 const h2 = "text-[clamp(22px,2.6vw,28px)] font-extrabold";
 const band = "wrap pb-[clamp(24px,4vw,52px)]";
 
+const PROMISES: Array<[string, string]> = [
+  ["მიტანა იმავე დღეს", "თბილისში 19:00-მდე, 100 ₾-დან უფასოდ."],
+  ["ოფიციალური გარანტია", "ახალ ტელეფონებზე 24 თვე, მეორადებზე 6 თვე."],
+  ["ძველის ჩაბარება", "კურიერი ძველ ტელეფონს ახლის მოტანისას წაიღებს."],
+  ["ზუსტი თავსებადობა", "აქსესუარს მხოლოდ შენს მოდელზე გაჩვენებთ."],
+];
+
 export default async function HomePage() {
-  const [products, bundles, shops, models, device] = await Promise.all([
+  const [products, bundles, models, device] = await Promise.all([
     listProducts(),
     listBundles(),
-    listShops(),
     listDeviceModels(),
     getMyDevice(),
   ]);
@@ -41,11 +41,11 @@ export default async function HomePage() {
         <div className="wrap grid items-center gap-8 md:grid-cols-[1fr_1.15fr]">
           <div>
             <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
-              ახალი ტელეფონი და ყველა აქსესუარი {shops.length}+ ქართული მაღაზიიდან
+              ახალი ტელეფონი და ყველა აქსესუარი ერთ ადგილას
             </h1>
             <p className="mt-3.5 max-w-[34em] text-[17px] opacity-90">
-              ერთი კალათა, ბევრი მაღაზია, ერთი კურიერი. ძველ ტელეფონს ჩაგიბარებთ, ქეისს კი მხოლოდ
-              შენს მოდელზე გაჩვენებთ.
+              მიტანა იმავე დღეს, ოფიციალური გარანტია. ძველ ტელეფონს ჩაგიბარებთ, ქეისს კი მხოლოდ შენს
+              მოდელზე გაჩვენებთ.
             </p>
             <div className="mt-[22px] flex flex-wrap gap-2.5">
               <Link href="/catalog" className={buttonClass("white")}>
@@ -113,9 +113,7 @@ export default async function HomePage() {
                 className="flex-[0_0_min(340px,82%)] snap-start rounded-[20px] border border-line bg-card p-4"
               >
                 <h3 className="text-[17px] font-bold">{b.title}</h3>
-                <p className="text-sm text-muted">
-                  {[...new Set(items.map((p) => p.shop.name))].join(", ")}
-                </p>
+                <p className="text-sm text-muted">{items.length} ნივთი ერთად</p>
                 <div className="my-3 grid grid-cols-3 gap-2">
                   {items.map((p) => (
                     <Link
@@ -185,22 +183,13 @@ export default async function HomePage() {
       </section>
 
       <section className={band}>
-        <h2 className={`${h2} mb-[18px]`}>მაღაზიები კოკროჭინაზე</h2>
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
-          {shops.map((s) => (
-            <Link
-              key={s.id}
-              href={`/catalog?shop=${s.slug}`}
-              className="rounded-2xl border border-line px-3 py-4 text-center"
-            >
-              <span
-                className="mx-auto mb-2 grid size-14 place-items-center rounded-full text-xl font-extrabold text-white"
-                style={{ background: s.color }}
-              >
-                {s.initial}
-              </span>
-              <b>{s.name}</b>
-            </Link>
+        <h2 className={`${h2} mb-[18px]`}>რატომ კოკროჭინა</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PROMISES.map(([title, text]) => (
+            <div key={title} className="rounded-2xl border border-line p-4">
+              <b className="block">{title}</b>
+              <p className="mt-1 text-[15px] text-muted">{text}</p>
+            </div>
           ))}
         </div>
       </section>

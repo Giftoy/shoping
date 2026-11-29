@@ -26,7 +26,7 @@ export default async function MyOrdersPage() {
         <div className="grid gap-3">
           {orders.map((o) => {
             const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "neutral" as const];
-            const items = o.shopOrders.flatMap((s) => s.items);
+            const items = o.items;
             return (
               <Link
                 key={o.id}

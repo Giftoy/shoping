@@ -10,9 +10,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <footer className="mt-6 border-t border-line">
         <div className="wrap flex flex-wrap justify-between gap-4 py-6 text-sm text-muted">
           <Logo className="text-lg" />
-          <span>ქართული ტელეფონის მაღაზიები ერთ დახლზე · ერთი კალათა, ერთი კურიერი</span>
-          <Link href="/sign-up?seller=1" className="font-bold text-brand">
-            გაყიდე კოკროჭინაზე →
+          <span>ტელეფონები და აქსესუარები · თავსებადობის გარანტია · მიტანა იმავე დღეს</span>
+          <Link href="/catalog" className="font-bold text-brand">
+            კატალოგი →
           </Link>
         </div>
       </footer>

@@ -1,25 +1,17 @@
 import type { Tetri } from "./money";
 
-/**
- * One cart, many shops, one courier.
- * Lines are grouped per shop (each shop gets its own sub-order and payout),
- * but the shopper pays a single delivery fee.
- */
+/** A priced cart line. Prices always come from the database, never from the client. */
 export type CartLine = {
   variantId: string;
   productName: string;
   /** e.g. "256 GB" for phones, "სტანდარტი" for accessories. */
-  shopId: string;
-  shopName: string;
   label: string;
   unitPrice: Tetri;
   quantity: number;
 };
 
-export type ShopGroup = { shopId: string; shopName: string; lines: CartLine[]; subtotal: Tetri };
-
 export type CartSummary = {
-  groups: ShopGroup[];
+  lines: CartLine[];
   itemCount: number;
   subtotal: Tetri;
   delivery: Tetri;
@@ -32,25 +24,12 @@ export const FREE_DELIVERY_FROM: Tetri = 10000;
 
 /** Trade-in credit is subtracted after delivery and never makes the total negative. */
 export function summarizeCart(lines: CartLine[], tradeIn: Tetri = 0): CartSummary {
-  const byShop = new Map<string, ShopGroup>();
-  for (const line of lines) {
-    const g = byShop.get(line.shopId) ?? {
-      shopId: line.shopId,
-      shopName: line.shopName,
-      lines: [],
-      subtotal: 0,
-    };
-    g.lines.push(line);
-    g.subtotal += line.unitPrice * line.quantity;
-    byShop.set(line.shopId, g);
-  }
-  const groups = [...byShop.values()];
-  const subtotal = groups.reduce((a, g) => a + g.subtotal, 0);
+  const subtotal = lines.reduce((a, l) => a + l.unitPrice * l.quantity, 0);
   const itemCount = lines.reduce((a, l) => a + l.quantity, 0);
   const delivery = itemCount === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
   const tradeInCredit = itemCount === 0 ? 0 : Math.min(tradeIn, subtotal);
   return {
-    groups,
+    lines,
     itemCount,
     subtotal,
     delivery,

@@ -55,7 +55,6 @@ export const VariantInput = z.object({
 
 export const ProductInput = z
   .object({
-    shopId: z.uuid(),
     slug,
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().max(5000).optional(),
@@ -113,7 +112,7 @@ export const StockUpdate = z
   .min(1)
   .max(50);
 
-export const ShopOrderStatusInput = z.object({ status: z.enum(ORDER_STATUSES) });
+export const OrderStatusInput = z.object({ status: z.enum(ORDER_STATUSES) });
 
 export const TradeInInspection = z.object({
   accept: z.boolean(),
@@ -123,7 +122,6 @@ export const TradeInInspection = z.object({
 
 export const ProductQuery = z.object({
   category: z.string().max(40).optional(),
-  shop: z.string().max(80).optional(),
   condition: z.enum(["new", "used"]).optional(),
   fits: z.string().max(64).optional(),
   q: z.string().max(80).optional(),
@@ -131,27 +129,12 @@ export const ProductQuery = z.object({
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
-const georgianPhone = phone;
-
-export const ShopApplication = z.object({
-  name: z.string().trim().min(2).max(60),
-  slug,
-  phone: georgianPhone,
-  legalId: z
-    .string()
-    .trim()
-    .regex(/^\d{9}(\d{2})?$/, "საიდენტიფიკაციო კოდი 9 ან 11 ციფრია"),
-  description: z.string().trim().max(1000).optional(),
-});
-export type ShopApplication = z.input<typeof ShopApplication>;
-
 export const ProfileUpdate = z.object({
   name: z.string().trim().min(2).max(80).optional(),
-  phone: georgianPhone.optional(),
+  phone: phone.optional(),
 });
 
-export const ShopStatusInput = z.object({ status: z.enum(["pending", "active", "suspended"]) });
-export const RoleInput = z.object({ role: z.enum(["customer", "seller", "admin"]) });
+export const RoleInput = z.object({ role: z.enum(["customer", "admin"]) });
 export const BanInput = z.object({ banned: z.boolean() });
 
 export const DeviceModelInput = z.object({

@@ -1,6 +1,6 @@
 import { UNIVERSAL } from "@kokrochina/core";
-import { and, type Db, desc, eq, inArray, schema } from "@kokrochina/db";
-import { type Actor, requireShop, requireUser } from "../actor";
+import { type Db, desc, eq, inArray, schema } from "@kokrochina/db";
+import { type Actor, requireAdmin } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { ProductInput, ProductPatch, StockUpdate, TradeInInspection } from "../schemas";
@@ -19,10 +19,10 @@ async function assertKnownModels(db: Db, slugs: string[]) {
     throw new AppError("VALIDATION", `უცნობი მოდელები: ${missing.join(", ")}`, missing);
 }
 
-export async function listSellerProducts(db: Db, actor: Actor | null, shopId: string) {
-  requireShop(actor, shopId);
+/** Every product, published or not, for the admin panel. */
+export async function listInventory(db: Db, actor: Actor | null) {
+  requireAdmin(actor);
   return db.query.products.findMany({
-    where: eq(products.shopId, shopId),
     with: { variants: { orderBy: (v, { asc }) => asc(v.position) }, deviceModel: true },
     orderBy: desc(products.createdAt),
   });
@@ -30,7 +30,7 @@ export async function listSellerProducts(db: Db, actor: Actor | null, shopId: st
 
 export async function createProduct(db: Db, actor: Actor | null, raw: ProductInput) {
   const input = ProductInput.parse(raw);
-  const a = requireShop(actor, input.shopId);
+  const a = requireAdmin(actor);
   await assertKnownModels(db, input.fits);
 
   let deviceModelId: string | null = null;
@@ -61,15 +61,11 @@ export async function createProduct(db: Db, actor: Actor | null, raw: ProductInp
   });
 }
 
-async function ownedProduct(db: Db, actor: Actor | null, productId: string) {
-  const product = await db.query.products.findFirst({ where: eq(products.id, productId) });
-  if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
-  return { product, actor: requireShop(actor, product.shopId) };
-}
-
 export async function updateProduct(db: Db, actor: Actor | null, productId: string, raw: unknown) {
   const patch = ProductPatch.parse(raw);
-  const { product, actor: a } = await ownedProduct(db, actor, productId);
+  const a = requireAdmin(actor);
+  const product = await db.query.products.findFirst({ where: eq(products.id, productId) });
+  if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
   if (patch.fits) await assertKnownModels(db, patch.fits);
   const price = patch.price ?? product.price;
   const was = patch.compareAtPrice === undefined ? product.compareAtPrice : patch.compareAtPrice;
@@ -84,14 +80,13 @@ export async function updateProduct(db: Db, actor: Actor | null, productId: stri
   return updated;
 }
 
-/** Bulk stock update; every variant must belong to a shop the actor manages. */
+/** Bulk stock update. */
 export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
+  const a = requireAdmin(actor);
   const updates = StockUpdate.parse(raw);
-  const a = requireUser(actor);
   const rows = await db
-    .select({ id: variants.id, shopId: products.shopId })
+    .select({ id: variants.id })
     .from(variants)
-    .innerJoin(products, eq(products.id, variants.productId))
     .where(
       inArray(
         variants.id,
@@ -99,7 +94,6 @@ export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
       ),
     );
   if (rows.length !== updates.length) throw new AppError("NOT_FOUND", "ვარიანტი ვერ მოიძებნა");
-  for (const r of rows) requireShop(a, r.shopId);
   await db.transaction(async (tx) => {
     for (const u of updates)
       await tx.update(variants).set({ stock: u.stock }).where(eq(variants.id, u.variantId));
@@ -117,10 +111,10 @@ export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
 
 /** The courier brought the old phone back; the shop confirms or rejects the final value. */
 export async function inspectTradeIn(db: Db, actor: Actor | null, tradeInId: string, raw: unknown) {
+  const a = requireAdmin(actor);
   const input = TradeInInspection.parse(raw);
   const t = await db.query.tradeIns.findFirst({ where: eq(tradeIns.id, tradeInId) });
-  if (!t?.shopId) throw new AppError("NOT_FOUND", "ჩაბარება ვერ მოიძებნა");
-  const a = requireShop(actor, t.shopId);
+  if (!t) throw new AppError("NOT_FOUND", "ჩაბარება ვერ მოიძებნა");
   if (t.status === "accepted" || t.status === "rejected")
     throw new AppError("INVALID_TRANSITION", "ჩაბარება უკვე დასრულებულია");
   const finalValue = input.accept ? (input.finalValue ?? t.quotedValue) : 0;
@@ -129,7 +123,7 @@ export async function inspectTradeIn(db: Db, actor: Actor | null, tradeInId: str
   const [updated] = await db
     .update(tradeIns)
     .set({ status: input.accept ? "accepted" : "rejected", finalValue })
-    .where(and(eq(tradeIns.id, t.id)))
+    .where(eq(tradeIns.id, t.id))
     .returning();
   await audit(db, a.userId, "trade_in.inspected", "trade_in", t.id, {
     ...input,

@@ -26,17 +26,12 @@ export default async function CheckoutPage() {
       </div>
       <aside className="h-fit rounded-[18px] border border-line p-5">
         <h2 className="mb-3 font-bold">შეკვეთა</h2>
-        {summary.groups.map((g) => (
-          <div key={g.shopId} className="mb-3">
-            <p className="text-[13px] font-bold text-muted">{g.shopName}</p>
-            {g.lines.map((l) => (
-              <div key={l.variantId} className="flex justify-between gap-3 text-[15px]">
-                <span>
-                  {l.productName} · {l.label} × {l.quantity}
-                </span>
-                <span className="whitespace-nowrap">{formatGel(l.unitPrice * l.quantity)}</span>
-              </div>
-            ))}
+        {summary.lines.map((l) => (
+          <div key={l.variantId} className="flex justify-between gap-3 text-[15px]">
+            <span>
+              {l.productName} · {l.label} × {l.quantity}
+            </span>
+            <span className="whitespace-nowrap">{formatGel(l.unitPrice * l.quantity)}</span>
           </div>
         ))}
         <div className="mt-3 flex justify-between border-t border-line pt-3">

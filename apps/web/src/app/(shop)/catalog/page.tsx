@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getMyDevice } from "@/lib/device";
-import { listCategories, listProducts, listShops } from "@/lib/queries";
+import { listCategories, listProducts } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "კატალოგი" };
 export const dynamic = "force-dynamic";
 
-type Search = { category?: string; shop?: string; q?: string; mine?: string; condition?: string };
+type Search = { category?: string; q?: string; mine?: string; condition?: string };
 
 function chipHref(current: Search, patch: Partial<Search>) {
   const next = { ...current, ...patch };
@@ -30,20 +30,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const device = await getMyDevice();
   const mine = sp.mine === "1" && device !== null;
   const condition = sp.condition === "new" || sp.condition === "used" ? sp.condition : undefined;
-  const [all, categories, shops] = await Promise.all([
+  const [all, categories] = await Promise.all([
     listProducts({
       category: sp.category,
-      shop: sp.shop,
       condition,
       fits: mine ? device.slug : undefined,
     }),
     listCategories(),
-    listShops(),
   ]);
   const q = sp.q?.trim().toLowerCase();
-  const products = q
-    ? all.filter((p) => `${p.name} ${p.category} ${p.shop.name}`.toLowerCase().includes(q))
-    : all;
+  const products = q ? all.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(q)) : all;
 
   return (
     <div className="wrap py-[clamp(24px,4vw,52px)]">
@@ -88,21 +84,6 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                 className={chip(sp.category === c)}
               >
                 {c}
-              </Link>
-            ))}
-          </div>
-          <h3 className="mt-[18px] mb-2.5 font-bold">მაღაზია</h3>
-          <div className="flex flex-wrap gap-2">
-            <Link href={chipHref(sp, { shop: undefined })} className={chip(!sp.shop)}>
-              ყველა
-            </Link>
-            {shops.map((s) => (
-              <Link
-                key={s.id}
-                href={chipHref(sp, { shop: s.slug })}
-                className={chip(sp.shop === s.slug)}
-              >
-                {s.name}
               </Link>
             ))}
           </div>

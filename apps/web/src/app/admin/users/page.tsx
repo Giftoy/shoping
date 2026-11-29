@@ -24,7 +24,6 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
         statuses={[
           ["", "ყველა როლი"],
           ["customer", "მყიდველი"],
-          ["seller", "გამყიდველი"],
           ["admin", "ადმინი"],
         ]}
       />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateStatus, canTransition, restocks } from "./orders";
+import { canTransition, nextStatuses, restocks } from "./orders";
 
 describe("order status machine", () => {
   it("only allows forward moves", () => {
@@ -13,9 +13,8 @@ describe("order status machine", () => {
     expect(restocks("cancelled")).toBe(true);
     expect(restocks("delivered")).toBe(false);
   });
-  it("aggregates to the least advanced active shop order", () => {
-    expect(aggregateStatus(["delivered", "packing"])).toBe("packing");
-    expect(aggregateStatus(["cancelled", "delivered"])).toBe("delivered");
-    expect(aggregateStatus(["cancelled"])).toBe("cancelled");
+  it("lists next statuses", () => {
+    expect(nextStatuses("pending")).toEqual(["paid", "cancelled"]);
+    expect(nextStatuses("returned")).toEqual([]);
   });
 });

@@ -1,33 +1,29 @@
 import "server-only";
-import { and, count, desc, eq, getDb, gte, schema, sql, sum } from "@kokrochina/db";
+import { and, count, desc, eq, getDb, gte, notInArray, schema, sql, sum } from "@kokrochina/db";
 
-const { shopOrders, orderItems, shopMembers, orders, tradeIns, deviceModels } = schema;
+const { orders, orderItems, tradeIns, deviceModels } = schema;
 
-export async function getSellerShop(userId: string) {
-  const m = await getDb().query.shopMembers.findFirst({
-    where: eq(shopMembers.userId, userId),
-    with: { shop: true },
-  });
-  return m?.shop ?? null;
-}
-
-export async function getDashboard(shopId: string) {
+/** Store figures for the admin overview: the last 14 days of sales, top products, trade-ins. */
+export async function getDashboard() {
   const db = getDb();
   const since = new Date(Date.now() - 14 * 86_400_000);
-  const inShop = and(eq(shopOrders.shopId, shopId), gte(shopOrders.createdAt, since));
+  const recentSales = and(
+    gte(orders.createdAt, since),
+    notInArray(orders.status, ["pending", "cancelled"]),
+  );
 
   const [kpi] = await db
-    .select({ revenue: sum(shopOrders.subtotal).mapWith(Number), orders: count() })
-    .from(shopOrders)
-    .where(inShop);
+    .select({ revenue: sum(orders.total).mapWith(Number), orders: count() })
+    .from(orders)
+    .where(recentSales);
 
   const daily = await db
     .select({
-      day: sql<string>`to_char(date_trunc('day', ${shopOrders.createdAt}), 'MM-DD')`.as("day"),
-      revenue: sum(shopOrders.subtotal).mapWith(Number),
+      day: sql<string>`to_char(date_trunc('day', ${orders.createdAt}), 'MM-DD')`.as("day"),
+      revenue: sum(orders.total).mapWith(Number),
     })
-    .from(shopOrders)
-    .where(inShop)
+    .from(orders)
+    .where(recentSales)
     .groupBy(sql`day`)
     .orderBy(sql`day`);
 
@@ -40,31 +36,28 @@ export async function getDashboard(shopId: string) {
       ),
     })
     .from(orderItems)
-    .innerJoin(shopOrders, eq(orderItems.shopOrderId, shopOrders.id))
-    .where(inShop)
+    .innerJoin(orders, eq(orderItems.orderId, orders.id))
+    .where(recentSales)
     .groupBy(orderItems.productName)
     .orderBy(desc(sql`2`))
     .limit(5);
 
   const recent = await db
     .select({
+      id: orders.id,
       number: orders.number,
-      status: shopOrders.status,
-      subtotal: shopOrders.subtotal,
-      item: sql<string>`min(${orderItems.productName})`,
+      status: orders.status,
+      total: orders.total,
+      item: sql<string>`(select min(oi."product_name") from "order_items" oi where oi."order_id" = "orders"."id")`,
     })
-    .from(shopOrders)
-    .innerJoin(orders, eq(orders.id, shopOrders.orderId))
-    .innerJoin(orderItems, eq(orderItems.shopOrderId, shopOrders.id))
-    .where(eq(shopOrders.shopId, shopId))
-    .groupBy(orders.number, shopOrders.status, shopOrders.subtotal, shopOrders.createdAt)
-    .orderBy(desc(shopOrders.createdAt))
+    .from(orders)
+    .orderBy(desc(orders.createdAt))
     .limit(6);
 
   const [ti] = await db
     .select({ count: count(), value: sum(tradeIns.quotedValue).mapWith(Number) })
     .from(tradeIns)
-    .where(and(eq(tradeIns.shopId, shopId), gte(tradeIns.createdAt, since)));
+    .where(gte(tradeIns.createdAt, since));
 
   const recentTradeIns = await db
     .select({
@@ -76,7 +69,6 @@ export async function getDashboard(shopId: string) {
     })
     .from(tradeIns)
     .innerJoin(deviceModels, eq(deviceModels.id, tradeIns.deviceModelId))
-    .where(eq(tradeIns.shopId, shopId))
     .orderBy(desc(tradeIns.createdAt))
     .limit(5);
 
@@ -88,8 +80,8 @@ export async function getDashboard(shopId: string) {
       ),
     })
     .from(orderItems)
-    .innerJoin(shopOrders, eq(orderItems.shopOrderId, shopOrders.id))
-    .where(inShop);
+    .innerJoin(orders, eq(orderItems.orderId, orders.id))
+    .where(recentSales);
 
   return {
     revenue: kpi?.revenue ?? 0,

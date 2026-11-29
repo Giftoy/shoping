@@ -26,44 +26,39 @@ export default async function CartPage() {
     <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.4fr_1fr]">
       <div>
         <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">კალათა</h1>
-        <p className="mt-2 text-muted">
-          {summary.groups.length} მაღაზია, ერთი შეკვეთა, ერთი კურიერი.
-        </p>
-        {summary.groups.map((g) => (
-          <section key={g.shopId}>
-            <h2 className="mt-6 text-[13px] font-bold text-muted">{g.shopName}</h2>
-            {g.lines.map((l) => {
-              const v = variants.find((x) => x.id === l.variantId);
-              return (
-                <div
-                  key={l.variantId}
-                  className="grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]"
-                >
-                  <div className="aspect-[4/5] overflow-hidden rounded-[10px]">
-                    {v && <DeviceArt kind={v.product.art} color={v.product.color} />}
-                  </div>
-                  <div>
-                    <b className="block">{l.productName}</b>
-                    <small className="text-muted">
-                      {l.label} · {l.quantity} ც.
-                    </small>
-                  </div>
-                  <div className="text-right">
-                    <b className="block font-display">{formatGel(l.unitPrice * l.quantity)}</b>
-                    <form action={removeVariantAction.bind(null, l.variantId)}>
-                      <button
-                        type="submit"
-                        className="cursor-pointer text-[13px] text-muted underline"
-                      >
-                        წაშლა
-                      </button>
-                    </form>
-                  </div>
+        <p className="mt-2 text-muted">{summary.itemCount} ნივთი · მიტანა ერთი კურიერით.</p>
+        <section className="mt-4">
+          {summary.lines.map((l) => {
+            const v = variants.find((x) => x.id === l.variantId);
+            return (
+              <div
+                key={l.variantId}
+                className="grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]"
+              >
+                <div className="aspect-[4/5] overflow-hidden rounded-[10px]">
+                  {v && <DeviceArt kind={v.product.art} color={v.product.color} />}
                 </div>
-              );
-            })}
-          </section>
-        ))}
+                <div>
+                  <b className="block">{l.productName}</b>
+                  <small className="text-muted">
+                    {l.label} · {l.quantity} ც.
+                  </small>
+                </div>
+                <div className="text-right">
+                  <b className="block font-display">{formatGel(l.unitPrice * l.quantity)}</b>
+                  <form action={removeVariantAction.bind(null, l.variantId)}>
+                    <button
+                      type="submit"
+                      className="cursor-pointer text-[13px] text-muted underline"
+                    >
+                      წაშლა
+                    </button>
+                  </form>
+                </div>
+              </div>
+            );
+          })}
+        </section>
         {tradeIn && (
           <div className="mt-4 grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]">
             <div className="grid aspect-[4/5] place-items-center rounded-[10px] bg-blush text-2xl">

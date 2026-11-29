@@ -24,7 +24,7 @@ const timestamps = {
 
 /* ───────────── Auth (Better Auth core tables) ───────────── */
 
-export const userRole = pgEnum("user_role", ["customer", "seller", "admin"]);
+export const userRole = pgEnum("user_role", ["customer", "admin"]);
 
 export const user = pgTable("user", {
   id: text().primaryKey(),
@@ -75,39 +75,7 @@ export const verification = pgTable("verification", {
   ...timestamps,
 });
 
-/* ───────────── Marketplace ───────────── */
-
-export const shopStatus = pgEnum("shop_status", ["pending", "active", "suspended"]);
-
-export const shops = pgTable("shops", {
-  id: uuid().primaryKey().defaultRandom(),
-  slug: text().notNull().unique(),
-  name: text().notNull(),
-  initial: text().notNull(),
-  color: text().notNull(),
-  description: text(),
-  /** New shops wait for admin approval before their products appear. */
-  status: shopStatus().notNull().default("pending"),
-  phone: text(),
-  legalId: text(),
-  ...timestamps,
-});
-
-export const shopMembers = pgTable(
-  "shop_members",
-  {
-    shopId: uuid()
-      .notNull()
-      .references(() => shops.id, { onDelete: "cascade" }),
-    userId: text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    role: text({ enum: ["owner", "staff"] })
-      .notNull()
-      .default("owner"),
-  },
-  (t) => [primaryKey({ columns: [t.shopId, t.userId] })],
-);
+/* ───────────── Catalog ───────────── */
 
 export const productArt = pgEnum("product_art", [
   "phone",
@@ -146,9 +114,6 @@ export const products = pgTable(
   "products",
   {
     id: uuid().primaryKey().defaultRandom(),
-    shopId: uuid()
-      .notNull()
-      .references(() => shops.id, { onDelete: "cascade" }),
     slug: text().notNull().unique(),
     name: text().notNull(),
     description: text(),
@@ -171,7 +136,7 @@ export const products = pgTable(
     published: boolean().notNull().default(true),
     ...timestamps,
   },
-  (t) => [index().on(t.shopId), index().on(t.category), index().using("gin", t.fits)],
+  (t) => [index().on(t.category), index().using("gin", t.fits)],
 );
 
 export const variants = pgTable(
@@ -190,7 +155,7 @@ export const variants = pgTable(
   (t) => [uniqueIndex().on(t.productId, t.label)],
 );
 
-/** Ready bundles: a phone and its accessories from different shops. */
+/** Ready bundles: a phone together with matching accessories. */
 export const bundles = pgTable("bundles", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),
@@ -239,7 +204,7 @@ export const likes = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.productId] })],
 );
 
-/* ───────────── Orders: one order, one courier, split per shop ───────────── */
+/* ───────────── Orders ───────────── */
 
 export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
 export const paymentMethod = pgEnum("payment_method", ["card", "installment", "cash"]);
@@ -262,37 +227,24 @@ export const orders = pgTable("orders", {
   ...timestamps,
 });
 
-export const shopOrders = pgTable(
-  "shop_orders",
+export const orderItems = pgTable(
+  "order_items",
   {
     id: uuid().primaryKey().defaultRandom(),
     orderId: uuid()
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
-    shopId: uuid()
+    variantId: uuid()
       .notNull()
-      .references(() => shops.id),
-    status: orderStatus().notNull().default("pending"),
-    subtotal: integer().notNull(),
-    ...timestamps,
+      .references(() => variants.id),
+    productName: text().notNull(),
+    label: text().notNull(),
+    unitPrice: integer().notNull(),
+    quantity: integer().notNull(),
+    returned: boolean().notNull().default(false),
   },
-  (t) => [index().on(t.shopId)],
+  (t) => [index().on(t.orderId)],
 );
-
-export const orderItems = pgTable("order_items", {
-  id: uuid().primaryKey().defaultRandom(),
-  shopOrderId: uuid()
-    .notNull()
-    .references(() => shopOrders.id, { onDelete: "cascade" }),
-  variantId: uuid()
-    .notNull()
-    .references(() => variants.id),
-  productName: text().notNull(),
-  label: text().notNull(),
-  unitPrice: integer().notNull(),
-  quantity: integer().notNull(),
-  returned: boolean().notNull().default(false),
-});
 
 export const tradeInStatus = pgEnum("trade_in_status", [
   "quoted",
@@ -308,7 +260,6 @@ export const tradeIns = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     orderId: uuid().references(() => orders.id, { onDelete: "set null" }),
-    shopId: uuid().references(() => shops.id),
     deviceModelId: uuid()
       .notNull()
       .references(() => deviceModels.id),
@@ -319,7 +270,7 @@ export const tradeIns = pgTable(
     status: tradeInStatus().notNull().default("quoted"),
     ...timestamps,
   },
-  (t) => [index().on(t.shopId)],
+  (t) => [index().on(t.orderId)],
 );
 
 export const paymentStatus = pgEnum("payment_status", ["pending", "paid", "failed", "refunded"]);
@@ -359,19 +310,10 @@ export const auditLog = pgTable(
 
 /* ───────────── Relations ───────────── */
 
-export const shopsRelations = relations(shops, ({ many }) => ({
-  products: many(products),
-  members: many(shopMembers),
-}));
-export const shopMembersRelations = relations(shopMembers, ({ one }) => ({
-  shop: one(shops, { fields: [shopMembers.shopId], references: [shops.id] }),
-  user: one(user, { fields: [shopMembers.userId], references: [user.id] }),
-}));
 export const deviceModelsRelations = relations(deviceModels, ({ many }) => ({
   products: many(products),
 }));
 export const productsRelations = relations(products, ({ one, many }) => ({
-  shop: one(shops, { fields: [products.shopId], references: [shops.id] }),
   deviceModel: one(deviceModels, {
     fields: [products.deviceModelId],
     references: [deviceModels.id],
@@ -400,19 +342,14 @@ export const tradeInsRelations = relations(tradeIns, ({ one }) => ({
   order: one(orders, { fields: [tradeIns.orderId], references: [orders.id] }),
 }));
 export const ordersRelations = relations(orders, ({ many }) => ({
-  shopOrders: many(shopOrders),
+  items: many(orderItems),
   payments: many(payments),
   tradeIns: many(tradeIns),
 }));
 export const paymentsRelations = relations(payments, ({ one }) => ({
   order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
 }));
-export const shopOrdersRelations = relations(shopOrders, ({ one, many }) => ({
-  order: one(orders, { fields: [shopOrders.orderId], references: [orders.id] }),
-  shop: one(shops, { fields: [shopOrders.shopId], references: [shops.id] }),
-  items: many(orderItems),
-}));
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
-  shopOrder: one(shopOrders, { fields: [orderItems.shopOrderId], references: [shopOrders.id] }),
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
   variant: one(variants, { fields: [orderItems.variantId], references: [variants.id] }),
 }));

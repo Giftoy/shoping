@@ -1,22 +1,10 @@
-import {
-  and,
-  count,
-  type Db,
-  desc,
-  eq,
-  ilike,
-  inArray,
-  or,
-  schema,
-  sql,
-  sum,
-} from "@kokrochina/db";
+import { and, count, type Db, desc, eq, ilike, or, schema, sql, sum } from "@kokrochina/db";
 import { type Actor, requireAdmin } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
-import { AdminListQuery, BanInput, DeviceModelInput, RoleInput, ShopStatusInput } from "../schemas";
+import { AdminListQuery, BanInput, DeviceModelInput, RoleInput } from "../schemas";
 
-const { user, shops, shopMembers, products, orders, tradeIns, deviceModels } = schema;
+const { user, products, variants, orders, tradeIns, deviceModels } = schema;
 
 const like = (q?: string) => (q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : undefined);
 
@@ -25,12 +13,7 @@ export async function adminStats(db: Db, actor: Actor | null) {
   const since = sql`now() - interval '30 days'`;
   const [[u], [s], [p], [o], [t]] = await Promise.all([
     db.select({ n: count() }).from(user),
-    db
-      .select({
-        n: count(),
-        pending: sql<number>`count(*) filter (where ${shops.status} = 'pending')`.mapWith(Number),
-      })
-      .from(shops),
+    db.select({ n: count() }).from(variants).where(sql`${variants.stock} <= 2`),
     db.select({ n: count() }).from(products),
     db
       .select({ n: count(), revenue: sum(orders.total).mapWith(Number) })
@@ -45,8 +28,7 @@ export async function adminStats(db: Db, actor: Actor | null) {
   ]);
   return {
     users: u?.n ?? 0,
-    shops: s?.n ?? 0,
-    pendingShops: s?.pending ?? 0,
+    lowStock: s?.n ?? 0,
     products: p?.n ?? 0,
     orders30d: o?.n ?? 0,
     revenue30d: o?.revenue ?? 0,
@@ -54,67 +36,11 @@ export async function adminStats(db: Db, actor: Actor | null) {
   };
 }
 
-export async function adminListShops(db: Db, actor: Actor | null, raw: unknown = {}) {
-  requireAdmin(actor);
-  const q = AdminListQuery.parse(raw);
-  const term = like(q.q);
-  const status =
-    q.status === "pending" || q.status === "active" || q.status === "suspended"
-      ? q.status
-      : undefined;
-  return db.query.shops.findMany({
-    where: and(
-      status ? eq(shops.status, status) : undefined,
-      term ? or(ilike(shops.name, term), ilike(shops.slug, term)) : undefined,
-    ),
-    with: { members: { with: { user: { columns: { id: true, name: true, email: true } } } } },
-    orderBy: [
-      sql`case ${shops.status} when 'pending' then 0 when 'active' then 1 else 2 end`,
-      desc(shops.createdAt),
-    ],
-    limit: q.limit,
-    offset: q.offset,
-  });
-}
-
-/** Approving a shop makes its members sellers; suspending hides its products. */
-export async function setShopStatus(db: Db, actor: Actor | null, shopId: string, raw: unknown) {
-  const a = requireAdmin(actor);
-  const { status } = ShopStatusInput.parse(raw);
-  return db.transaction(async (tx) => {
-    const [shop] = await tx.update(shops).set({ status }).where(eq(shops.id, shopId)).returning();
-    if (!shop) throw new AppError("NOT_FOUND", "მაღაზია ვერ მოიძებნა");
-    if (status === "active") {
-      const members = await tx
-        .select({ userId: shopMembers.userId })
-        .from(shopMembers)
-        .where(eq(shopMembers.shopId, shopId));
-      if (members.length) {
-        await tx
-          .update(user)
-          .set({ role: "seller" })
-          .where(
-            and(
-              inArray(
-                user.id,
-                members.map((m) => m.userId),
-              ),
-              eq(user.role, "customer"),
-            ),
-          );
-      }
-    }
-    await audit(tx, a.userId, "shop.status", "shop", shopId, { status });
-    return shop;
-  });
-}
-
 export async function adminListUsers(db: Db, actor: Actor | null, raw: unknown = {}) {
   requireAdmin(actor);
   const q = AdminListQuery.parse(raw);
   const term = like(q.q);
-  const role =
-    q.status === "customer" || q.status === "seller" || q.status === "admin" ? q.status : undefined;
+  const role = q.status === "customer" || q.status === "admin" ? q.status : undefined;
   return db
     .select({
       id: user.id,
@@ -124,7 +50,10 @@ export async function adminListUsers(db: Db, actor: Actor | null, raw: unknown =
       role: user.role,
       banned: user.banned,
       createdAt: user.createdAt,
-      orders: sql<number>`(select count(*) from "orders" o where o."user_id" = "user"."id")`.mapWith(Number),
+      orders:
+        sql<number>`(select count(*) from "orders" o where o."user_id" = "user"."id")`.mapWith(
+          Number,
+        ),
     })
     .from(user)
     .where(
@@ -178,8 +107,11 @@ export async function adminListProducts(db: Db, actor: Actor | null, raw: unknow
   return db.query.products.findMany({
     where: term ? or(ilike(products.name, term), ilike(products.slug, term)) : undefined,
     with: {
-      shop: { columns: { name: true, status: true } },
-      variants: { columns: { stock: true } },
+      variants: {
+        columns: { id: true, label: true, stock: true },
+        orderBy: (v, { asc }) => asc(v.position),
+      },
+      deviceModel: { columns: { name: true } },
     },
     orderBy: desc(products.createdAt),
     limit: q.limit,
@@ -236,7 +168,7 @@ export async function adminListOrders(db: Db, actor: Actor | null, raw: unknown 
         : undefined,
     ),
     with: {
-      shopOrders: { with: { shop: { columns: { name: true } } } },
+      items: { columns: { productName: true, label: true, quantity: true } },
       payments: { columns: { status: true, provider: true } },
     },
     orderBy: desc(orders.createdAt),

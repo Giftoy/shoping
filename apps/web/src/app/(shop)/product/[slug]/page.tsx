@@ -58,10 +58,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </div>
         <div>
           <div className="mb-2.5 text-sm text-muted">
-            <Link href="/catalog">კატალოგი</Link> / {product.category} / {product.shop.name}
+            <Link href="/catalog">კატალოგი</Link> / {product.category}
           </div>
           <small className="text-muted">
-            {product.shop.name} · {product.condition === "used" ? "მეორადი" : "ახალი"}
+            {product.category} · {product.condition === "used" ? "მეორადი" : "ახალი"}
             {warranty && ` · ${warranty}`}
           </small>
           <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{product.name}</h1>

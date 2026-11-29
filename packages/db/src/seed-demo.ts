@@ -4,24 +4,10 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { PhoneSpecs } from "./schema";
 import * as s from "./schema";
 
-export const DEMO_SELLER = {
-  email: "seller@kokrochina.ge",
-  password: "kokrochina-demo-2026",
-} as const;
 export const DEMO_ADMIN = {
   email: "admin@kokrochina.ge",
   password: "kokrochina-admin-2026",
 } as const;
-
-const SHOPS = [
-  { slug: "mobi-center", name: "Mobi Center", color: "#1d2b4a", initial: "M" },
-  { slug: "tekno-sakhli", name: "ტექნო სახლი", color: "#c4122f", initial: "ტ" },
-  { slug: "zari-mobile", name: "Zari Mobile", color: "#2f7d5b", initial: "Z" },
-  { slug: "ekrani", name: "Ekrani", color: "#4a3b5c", initial: "E" },
-  { slug: "kabeli", name: "Kabeli", color: "#7b4a2a", initial: "K" },
-  { slug: "smart-corner", name: "Smart Corner", color: "#3b3b3b", initial: "S" },
-] as const;
-type ShopSlug = (typeof SHOPS)[number]["slug"];
 
 const MODELS = [
   { slug: "nova-12-pro", brand: "Nova", name: "Nova 12 Pro", tradeIn: 1500 },
@@ -55,7 +41,6 @@ const spec = (
 type Seed = {
   slug: string;
   name: string;
-  shop: ShopSlug;
   price: number;
   was?: number;
   art: (typeof s.productArt.enumValues)[number];
@@ -78,7 +63,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "nova-12-pro",
     name: "Nova 12 Pro",
-    shop: "mobi-center",
     price: 2899,
     art: "phone",
     color: "#2b2f3a",
@@ -90,7 +74,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "orbi-s5",
     name: "Orbi S5",
-    shop: "tekno-sakhli",
     price: 2349,
     was: 2599,
     art: "phone",
@@ -103,7 +86,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "lumo-a3",
     name: "Lumo A3",
-    shop: "zari-mobile",
     price: 899,
     art: "phone",
     color: "#9fc5a8",
@@ -118,7 +100,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "vega-fold-2",
     name: "Vega Fold 2",
-    shop: "ekrani",
     price: 3999,
     art: "fold",
     color: "#4a3b5c",
@@ -130,7 +111,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "orbi-s4-used-91",
     name: "Orbi S4, ბატარეა 91%",
-    shop: "smart-corner",
     price: 1199,
     art: "phone",
     color: "#e8e2d6",
@@ -143,7 +123,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "silicone-case-nova-11",
     name: "სილიკონის ქეისი Nova 11",
-    shop: "kabeli",
     price: 59,
     art: "case",
     color: "#c4122f",
@@ -153,7 +132,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "glass-nova-12-pro",
     name: "დამცავი მინა Nova 12 Pro",
-    shop: "kabeli",
     price: 35,
     art: "glass",
     color: "#99aabb",
@@ -163,7 +141,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "charger-45w",
     name: "სწრაფი დამტენი 45W USB-C",
-    shop: "mobi-center",
     price: 79,
     was: 99,
     art: "charger",
@@ -174,7 +151,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "pods-air",
     name: "უსადენო ყურსასმენი Pods Air",
-    shop: "tekno-sakhli",
     price: 249,
     art: "buds",
     color: "#f4f2ee",
@@ -184,7 +160,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "orbi-watch-3",
     name: "ჭკვიანი საათი Orbi Watch 3",
-    shop: "tekno-sakhli",
     price: 599,
     art: "watch",
     color: "#1d1a1c",
@@ -194,7 +169,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "powerbank-20k",
     name: "პაუერბანკი 20 000 mAh",
-    shop: "zari-mobile",
     price: 109,
     art: "power",
     color: "#2f5d8c",
@@ -204,7 +178,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "leather-case-nova-12-pro",
     name: "ტყავის ქეისი Nova 12 Pro",
-    shop: "ekrani",
     price: 89,
     art: "case",
     color: "#7b4a2a",
@@ -214,7 +187,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "magnetic-case-orbi-s5",
     name: "მაგნიტური ქეისი Orbi S5",
-    shop: "smart-corner",
     price: 69,
     art: "case",
     color: "#e8a33d",
@@ -224,7 +196,6 @@ const PRODUCTS: Seed[] = [
   {
     slug: "case-nova-12",
     name: "Nova 12 ქეისი",
-    shop: "mobi-center",
     price: 49,
     art: "case",
     color: "#2f5d8c",
@@ -247,20 +218,16 @@ const BUNDLES = [
   { slug: "student", title: "სტუდენტის ნაკრები", items: ["lumo-a3", "pods-air", "powerbank-20k"] },
 ];
 
-/** Inserts the demo marketplace. Destructive: wipes marketplace tables first. */
+/** Inserts the demo store. Destructive: wipes store tables first. */
 export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
   await db.transaction(async (tx) => {
     await tx.delete(s.tradeIns);
     await tx.delete(s.orders);
     await tx.delete(s.bundles);
-    await tx.delete(s.shops);
+    await tx.delete(s.products);
     await tx.delete(s.user);
     await tx.delete(s.deviceModels);
 
-    const shopRows = await tx
-      .insert(s.shops)
-      .values([...SHOPS])
-      .returning();
     const modelRows = await tx
       .insert(s.deviceModels)
       .values(
@@ -272,7 +239,6 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
         })),
       )
       .returning();
-    const shopId = (slug: string) => shopRows.find((r) => r.slug === slug)?.id ?? fail(slug);
     const modelId = (slug: string) => modelRows.find((r) => r.slug === slug)?.id ?? fail(slug);
 
     const productRows = await tx
@@ -281,7 +247,6 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
         PRODUCTS.map((p, i) => ({
           slug: p.slug,
           name: p.name,
-          shopId: shopId(p.shop),
           price: lari(p.price),
           compareAtPrice: p.was ? lari(p.was) : null,
           art: p.art,
@@ -295,7 +260,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
           fits: p.fits ?? [],
           description: p.used
             ? "შემოწმებული მეორადი: ბატარეა, ეკრანი და კამერები გატესტილია. კოკროჭინას გარანტია 6 თვე."
-            : "ოფიციალური პროდუქტი, ქართული მაღაზიიდან.",
+            : "ოფიციალური პროდუქტი, კოკროჭინას გარანტიით.",
           createdAt: new Date(Date.now() - i * 86_400_000),
         })),
       )
@@ -332,22 +297,6 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
       ),
     );
 
-    // Demo seller for Mobi Center.
-    const sellerId = "demo-seller";
-    await tx.insert(s.user).values({
-      id: sellerId,
-      name: "Mobi Center",
-      email: DEMO_SELLER.email,
-      emailVerified: true,
-      role: "seller",
-    });
-    await tx.insert(s.account).values({
-      id: "demo-seller-account",
-      accountId: sellerId,
-      providerId: "credential",
-      userId: sellerId,
-      password: await hashPassword(DEMO_SELLER.password),
-    });
     await tx.insert(s.user).values({
       id: "demo-admin",
       name: "ადმინისტრატორი",
@@ -362,17 +311,14 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
       userId: "demo-admin",
       password: await hashPassword(DEMO_ADMIN.password),
     });
-    const mobi = shopId("mobi-center");
-    await tx.insert(s.shopMembers).values({ shopId: mobi, userId: sellerId });
-
-    // 14 days of orders + trade-ins so the seller dashboard has something to show.
-    const mobiProducts = productRows.filter((p) => p.shopId === mobi);
+    // 14 days of orders + trade-ins so the admin dashboard has something to show.
+    const demoProducts = productRows;
     const statuses = ["delivered", "out_for_delivery", "packing", "paid"] as const;
     const tradeModels: ModelSlug[] = ["nova-11", "nova-10", "orbi-s4", "lumo-a2"];
     for (let day = 13; day >= 0; day--) {
       const perDay = 3 + ((day * 7) % 5);
       for (let k = 0; k < perDay; k++) {
-        const product = mobiProducts[(day + k) % mobiProducts.length];
+        const product = demoProducts[(day + k) % demoProducts.length];
         const variant = variantRows.find((v) => v.productId === product?.id && v.priceDelta === 0);
         if (!product || !variant) continue;
         const unit = product.price + variant.priceDelta;
@@ -396,13 +342,8 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
           })
           .returning();
         if (!order) continue;
-        const [so] = await tx
-          .insert(s.shopOrders)
-          .values({ orderId: order.id, shopId: mobi, status, subtotal: unit, createdAt })
-          .returning();
-        if (!so) continue;
         await tx.insert(s.orderItems).values({
-          shopOrderId: so.id,
+          orderId: order.id,
           variantId: variant.id,
           productName: product.name,
           label: variant.label,
@@ -413,7 +354,6 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
         if (withTradeIn) {
           await tx.insert(s.tradeIns).values({
             orderId: order.id,
-            shopId: mobi,
             deviceModelId: modelId(tModel),
             storage: 128,
             condition: "good",

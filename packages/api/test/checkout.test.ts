@@ -6,7 +6,7 @@ import { checkoutBase, db, hasDb, key, reseed, setStockRaw, stockOf, variant } f
 describe.skipIf(!hasDb)("checkout", () => {
   beforeEach(reseed);
 
-  it("creates one order split per shop, decrements stock and applies trade-in", async () => {
+  it("creates one order, decrements stock and applies trade-in", async () => {
     const phone = await variant("nova-12-pro", "256 GB");
     const glass = await variant("glass-nova-12-pro");
     const before = [await stockOf(phone.id), await stockOf(glass.id)];
@@ -24,9 +24,9 @@ describe.skipIf(!hasDb)("checkout", () => {
     expect(res.created).toBe(true);
     const order = await db.query.orders.findFirst({
       where: eq(schema.orders.id, res.id),
-      with: { shopOrders: { with: { items: true } }, tradeIns: true },
+      with: { items: true, tradeIns: true },
     });
-    expect(order?.shopOrders).toHaveLength(2); // Mobi Center + Kabeli
+    expect(order?.items).toHaveLength(2);
     expect(order?.subtotal).toBe(289900 + 2 * 3500);
     expect(order?.tradeInCredit).toBe(76500);
     expect(order?.total).toBe(289900 + 7000 - 76500);

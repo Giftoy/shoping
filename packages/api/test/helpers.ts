@@ -15,12 +15,6 @@ export async function reseed() {
   await seedDemo(db);
 }
 
-export async function shopId(slug: string) {
-  const s = await db.query.shops.findFirst({ where: eq(schema.shops.slug, slug) });
-  if (!s) throw new Error(`no shop ${slug}`);
-  return s.id;
-}
-
 export async function variant(productSlug: string, label?: string) {
   const p = await db.query.products.findFirst({
     where: eq(schema.products.slug, productSlug),
@@ -41,11 +35,8 @@ export async function setStockRaw(variantId: string, stock: number) {
   await db.update(schema.variants).set({ stock }).where(eq(schema.variants.id, variantId));
 }
 
-export async function sellerOf(slug: string): Promise<Actor> {
-  return { userId: "demo-seller", role: "seller", shopIds: [await shopId(slug)] };
-}
-
-export const customer: Actor = { userId: "demo-seller", role: "customer", shopIds: [] };
+export const admin: Actor = { userId: "demo-admin", role: "admin" };
+export const customer: Actor = { userId: "demo-customer", role: "customer" };
 
 let n = 0;
 export const key = () => `test-key-${Date.now()}-${++n}`;

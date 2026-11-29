@@ -1,21 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { addItems, type CartLine, DELIVERY_FEE, removeItem, summarizeCart } from "./cart";
 
-const line = (shopId: string, unitPrice: number, quantity = 1): CartLine => ({
-  variantId: `${shopId}-${unitPrice}`,
+const line = (id: string, unitPrice: number, quantity = 1): CartLine => ({
+  variantId: `${id}-${unitPrice}`,
   productName: "x",
-  shopId,
-  shopName: shopId,
   label: "256 GB",
   unitPrice,
   quantity,
 });
 
 describe("summarizeCart", () => {
-  it("groups by shop and charges a single delivery fee", () => {
+  it("sums lines and charges a single delivery fee", () => {
     const s = summarizeCart([line("a", 4500), line("b", 3000), line("a", 1000, 2)]);
-    expect(s.groups).toHaveLength(2);
-    expect(s.groups[0]?.subtotal).toBe(6500);
+    expect(s.subtotal).toBe(9500);
     expect(s.itemCount).toBe(4);
     expect(s.delivery).toBe(DELIVERY_FEE);
     expect(s.total).toBe(9500 + DELIVERY_FEE);

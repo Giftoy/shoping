@@ -36,7 +36,7 @@ describe.skipIf(!hasDb)("payments", () => {
     });
   });
 
-  it("marks the order and every shop order paid, once", async () => {
+  it("marks the order paid, once", async () => {
     const { order, body } = await paidFlow();
     await expect(handleWebhook(db, provider, body, headers(body))).resolves.toMatchObject({
       status: "paid",
@@ -47,10 +47,8 @@ describe.skipIf(!hasDb)("payments", () => {
     });
     const o = await db.query.orders.findFirst({
       where: eq(schema.orders.id, order.id),
-      with: { shopOrders: true },
     });
     expect(o?.status).toBe("paid");
-    expect(o?.shopOrders.every((s) => s.status === "paid")).toBe(true);
     await expect(startPayment(db, provider, order.id)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 

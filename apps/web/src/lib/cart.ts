@@ -81,8 +81,6 @@ export async function loadCart() {
       {
         variantId: v.id,
         productName: v.product.name,
-        shopId: v.product.shopId,
-        shopName: v.product.shop.name,
         label: v.label,
         unitPrice: v.product.price + v.priceDelta,
         quantity: i.quantity,

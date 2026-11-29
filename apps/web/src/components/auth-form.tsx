@@ -81,7 +81,6 @@ export function SignUpForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
-  const asSeller = params.get("seller") === "1";
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
 
@@ -105,7 +104,7 @@ export function SignUpForm() {
       return setError(
         MESSAGES[res.error.code ?? ""] ?? res.error.message ?? "რეგისტრაცია ვერ მოხერხდა",
       );
-    router.push((asSeller ? "/account/sell" : next) as "/");
+    router.push(next as "/");
     router.refresh();
   }
 
@@ -162,7 +161,7 @@ export function SignUpForm() {
         </p>
       )}
       <Button variant="brand" disabled={pending}>
-        {pending ? "…" : asSeller ? "გაგრძელება: მაღაზიის მონაცემები" : "ანგარიშის შექმნა"}
+        {pending ? "…" : "ანგარიშის შექმნა"}
       </Button>
       <p className="text-center text-sm text-muted">
         უკვე გაქვს ანგარიში?{" "}

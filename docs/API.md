@@ -7,16 +7,16 @@ Auth: Better Auth session cookie (`POST /api/auth/sign-in/email`).
 
 ## Public
 
-| Method | Path                                                                      | Notes                                                          |
-| ------ | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| GET    | `/products?category&shop&condition=new\|used&fits=<model>&q&limit&offset` | `fits` returns compatible + universal accessories              |
-| GET    | `/products/:slug`                                                         |                                                                |
-| GET    | `/device-models`                                                          | for "my phone" and trade-in                                    |
-| POST   | `/checkout`                                                               | body below; 10 req/min per IP                                  |
-| GET    | `/orders`                                                                 | signed-in customer's orders                                    |
-| GET    | `/orders/:id`                                                             | owner, guest who placed it, admin, or a seller (own part only) |
-| POST   | `/orders/:id/pay`                                                         | → `{ paymentId, redirectUrl }`                                 |
-| POST   | `/payments/webhook/:provider`                                             | called by the bank, signature-verified                         |
+| Method | Path                                                                 | Notes                                             |
+| ------ | -------------------------------------------------------------------- | ------------------------------------------------- |
+| GET    | `/products?category&condition=new\|used&fits=<model>&q&limit&offset` | `fits` returns compatible + universal accessories |
+| GET    | `/products/:slug`                                                    |                                                   |
+| GET    | `/device-models`                                                     | for "my phone" and trade-in                       |
+| POST   | `/checkout`                                                          | body below; 10 req/min per IP                     |
+| GET    | `/orders`                                                            | signed-in customer's orders                       |
+| GET    | `/orders/:id`                                                        | owner, guest who placed it, or admin              |
+| POST   | `/orders/:id/pay`                                                    | → `{ paymentId, redirectUrl }`                    |
+| POST   | `/payments/webhook/:provider`                                        | called by the bank, signature-verified            |
 
 ```jsonc
 // POST /checkout
@@ -31,22 +31,22 @@ Auth: Better Auth session cookie (`POST /api/auth/sign-in/email`).
 }
 ```
 
-## Seller (session must belong to a shop member)
+## Admin (session user must have role `admin`)
 
-| Method | Path                           | Notes                                                                         |
-| ------ | ------------------------------ | ----------------------------------------------------------------------------- |
-| GET    | `/seller/products?shopId`      | includes unpublished                                                          |
-| POST   | `/seller/products`             | product + variants; `fits` model slugs or `"*"`                               |
-| PATCH  | `/seller/products/:id`         | name, description, price, compareAtPrice, fits, published                     |
-| PUT    | `/seller/stock`                | `[{ variantId, stock }]`                                                      |
-| GET    | `/seller/orders?shopId&status` |                                                                               |
-| PATCH  | `/seller/orders/:shopOrderId`  | `{ status }`: packing → out_for_delivery → delivered, or cancelled (restocks) |
-| POST   | `/seller/trade-ins/:id`        | `{ accept, finalValue? }`, never above the quote                              |
+| Method | Path                     | Notes                                                                                           |
+| ------ | ------------------------ | ----------------------------------------------------------------------------------------------- |
+| GET    | `/admin/products`        | whole catalogue, includes unpublished                                                           |
+| POST   | `/admin/products`        | product + variants; `fits` model slugs or `"*"`                                                 |
+| PATCH  | `/admin/products/:id`    | name, description, price, compareAtPrice, fits, published                                       |
+| PUT    | `/admin/stock`           | `[{ variantId, stock }]`                                                                        |
+| GET    | `/admin/orders?q&status` | search by name, phone or order number                                                           |
+| PATCH  | `/admin/orders/:id`      | `{ status }`: paid → packing → out_for_delivery → delivered → returned, or cancelled (restocks) |
+| POST   | `/admin/trade-ins/:id`   | `{ accept, finalValue? }`, never above the quote                                                |
 
 ## Guarantees (covered by integration tests)
 
 - Stock rows are locked during checkout: the last unit is sold once, even under concurrent requests.
 - Same `idempotencyKey` → same order.
 - Prices, delivery and trade-in values are computed on the server.
-- Sellers can only read and change their own shop's data; every change is written to `audit_log`.
+- Only admins can change products, stock, orders and users; every change is written to `audit_log`.
 - Webhooks are signature-checked, idempotent, and rejected when the amount differs.

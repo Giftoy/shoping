@@ -40,7 +40,7 @@ export function ProductCard({
       </Link>
       <Link href={href} className="block px-0.5 pt-2.5">
         <small className="block text-[13px] text-muted">
-          {product.shop.name}
+          {product.category}
           {product.condition === "used" && " · მეორადი"}
         </small>
         <span className="mt-0.5 mb-1 block leading-tight font-medium">{product.name}</span>

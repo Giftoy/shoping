@@ -1,5 +1,5 @@
 export type { OrderStatus } from "@kokrochina/core";
-export { type Actor, loadActor, requireAdmin, requireShop, requireUser } from "./actor";
+export { type Actor, loadActor, requireAdmin, requireUser } from "./actor";
 export { AppError, type ErrorCode, toAppError } from "./errors";
 export type { PaymentProvider, WebhookEvent } from "./payments/provider";
 export { getProvider } from "./payments/registry";
@@ -9,6 +9,6 @@ export * from "./services/account";
 export * from "./services/admin";
 export * from "./services/catalog";
 export * from "./services/checkout";
+export * from "./services/inventory";
 export * from "./services/orders";
 export * from "./services/payments";
-export * from "./services/seller";

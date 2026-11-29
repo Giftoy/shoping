@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 export type NavItem = { href: string; label: string; badge?: number };
 
-/** Side navigation for account / seller / admin areas (horizontal scroll on phones). */
+/** Side navigation for account and admin areas (horizontal scroll on phones). */
 export function PanelNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const active = items

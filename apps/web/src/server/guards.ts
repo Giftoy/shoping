@@ -10,13 +10,6 @@ export async function needUser(next: string): Promise<Actor> {
   return actor;
 }
 
-export async function needSeller(): Promise<Actor & { shopId: string }> {
-  const actor = await needUser("/seller");
-  const shopId = actor.shopIds[0];
-  if (!shopId) redirect("/account/sell");
-  return { ...actor, shopId };
-}
-
 export async function needAdmin(): Promise<Actor> {
   const actor = await needUser("/admin");
   if (actor.role !== "admin") redirect("/");

@@ -52,26 +52,17 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         </form>
       )}
 
-      <div className="mt-8 grid gap-4">
-        {order.shopOrders.map((so) => (
-          <section key={so.id} className="rounded-[18px] border border-line p-4">
-            <div className="flex justify-between gap-3">
-              <b>{so.shop.name}</b>
-              <span className="rounded-full bg-card px-2.5 py-0.5 text-xs font-bold">
-                {STATUS[so.status] ?? so.status}
-              </span>
-            </div>
-            {so.items.map((i) => (
-              <div key={i.id} className="mt-2 flex justify-between gap-3 text-[15px]">
-                <span>
-                  {i.productName} · {i.label} × {i.quantity}
-                </span>
-                <span>{formatGel(i.unitPrice * i.quantity)}</span>
-              </div>
-            ))}
-          </section>
+      <section className="mt-8 rounded-[18px] border border-line p-4">
+        {order.items.map((i) => (
+          <div key={i.id} className="mt-2 flex justify-between gap-3 text-[15px] first:mt-0">
+            <span>
+              {i.productName} · {i.label} × {i.quantity}
+              {i.returned && <span className="text-muted"> · დაბრუნებული</span>}
+            </span>
+            <span>{formatGel(i.unitPrice * i.quantity)}</span>
+          </div>
         ))}
-      </div>
+      </section>
 
       <div className="mt-6 grid gap-1 rounded-[18px] bg-card p-4 text-[15px]">
         <div className="flex justify-between">

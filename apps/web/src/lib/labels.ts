@@ -23,19 +23,25 @@ export const TRADE_IN_STATUS: Record<
   rejected: ["უარყოფილი", "red"],
 };
 
-export const SHOP_STATUS: Record<
-  string,
-  [string, "neutral" | "red" | "yellow" | "green" | "blue"]
-> = {
-  pending: ["განხილვაში", "yellow"],
-  active: ["აქტიური", "green"],
-  suspended: ["შეჩერებული", "red"],
-};
-
 export const ROLE: Record<string, string> = {
   customer: "მყიდველი",
-  seller: "გამყიდველი",
   admin: "ადმინი",
+};
+
+/** Button text for moving an order to a status in the admin panel. */
+export const ORDER_ACTION: Record<string, string> = {
+  paid: "გადახდა მიღებულია",
+  packing: "შეფუთვა",
+  out_for_delivery: "კურიერს გადაეცა",
+  delivered: "მიტანილია",
+  returned: "დაბრუნდა",
+  cancelled: "გაუქმება",
+};
+
+export const TRADE_IN_CONDITION: Record<string, string> = {
+  perfect: "იდეალური",
+  good: "კარგი",
+  scratched: "ნაკაწრებით",
 };
 
 export const PAYMENT_METHOD: Record<string, string> = {

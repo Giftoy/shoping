@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { createProductAction } from "@/server/seller-actions";
+import { createProductAction } from "@/server/admin-actions";
 import { ActionForm, field, labelCls } from "./forms";
 
 type Model = { slug: string; name: string };
@@ -14,7 +14,7 @@ const ACCESSORY_ART = [
   ["power", "პაუერბანკი"],
 ] as const;
 
-export function ProductForm({ shopId, models }: { shopId: string; models: Model[] }) {
+export function ProductForm({ models }: { models: Model[] }) {
   const [kind, setKind] = useState<"phone" | "accessory">("accessory");
   const [condition, setCondition] = useState<"new" | "used">("new");
   const [universal, setUniversal] = useState(false);
@@ -27,7 +27,6 @@ export function ProductForm({ shopId, models }: { shopId: string; models: Model[
       submit="პროდუქტის დამატება"
       className="grid max-w-2xl gap-4"
     >
-      <input type="hidden" name="shopId" value={shopId} />
       <input type="hidden" name="kind" value={kind} />
 
       <div className="grid grid-cols-2 gap-2">
