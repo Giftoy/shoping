@@ -4,6 +4,7 @@ import {
   adminListProducts,
   adminListUsers,
   adminStats,
+  DEMO_VIEWER_ID,
   loadActor,
   searchProducts,
   setProductPublished,
@@ -87,5 +88,23 @@ describe.skipIf(!hasDb)("admin lists", () => {
     expect(users.every((u) => typeof u.orders === "number")).toBe(true);
     expect((await adminListOrders(db, admin, { status: "delivered" })).length).toBeGreaterThan(0);
     expect((await adminListProducts(db, admin, { q: "nova" })).length).toBeGreaterThan(0);
+  });
+});
+
+describe.skipIf(!hasDb)("demo admin", () => {
+  beforeEach(reseed);
+  it("can look at the admin panel but change nothing", async () => {
+    const demo = await loadActor(db, { id: DEMO_VIEWER_ID });
+    expect(demo).toMatchObject({ role: "admin", readOnly: true });
+    await expect(adminStats(db, demo)).resolves.toBeTruthy();
+    await expect(adminListOrders(db, demo)).resolves.toBeTruthy();
+    const [p] = await adminListProducts(db, demo);
+    if (!p) throw new Error("no product");
+    await expect(setProductPublished(db, demo, p.id, false)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(setUserBanned(db, demo, "demo-admin", { banned: true })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
   });
 });

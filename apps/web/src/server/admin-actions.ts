@@ -20,6 +20,11 @@ import { attempt, type FormState } from "./result";
 
 /** Every admin mutation refreshes the whole panel (badges in the side nav included). */
 const done = () => revalidatePath("/admin", "layout");
+/** Buttons in the panel do nothing for the read-only demo admin (forms show the service error). */
+async function writer() {
+  const actor = await getActor();
+  return actor?.readOnly ? null : actor;
+}
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? undefined : Number(v));
 
 /* ───── Products and stock ───── */
@@ -72,31 +77,39 @@ export async function createProductAction(_: FormState, form: FormData): Promise
 }
 
 export async function saveStockAction(form: FormData) {
+  const actor = await writer();
+  if (!actor) return;
   const ids = form.getAll("variantId").map(String);
   const stocks = form.getAll("stock").map(Number);
   await setStock(
     getDb(),
-    await getActor(),
+    actor,
     ids.map((variantId, i) => ({ variantId, stock: stocks[i] ?? 0 })),
   );
   done();
 }
 
 export async function setProductPublishedAction(productId: string, published: boolean) {
-  await setProductPublished(getDb(), await getActor(), productId, published);
+  const actor = await writer();
+  if (!actor) return;
+  await setProductPublished(getDb(), actor, productId, published);
   done();
 }
 
 /* ───── Orders and trade-ins ───── */
 
 export async function setOrderStatusAction(orderId: string, status: string) {
-  await updateOrderStatus(getDb(), await getActor(), orderId, { status });
+  const actor = await writer();
+  if (!actor) return;
+  await updateOrderStatus(getDb(), actor, orderId, { status });
   done();
 }
 
 export async function inspectTradeInAction(tradeInId: string, accept: boolean, form: FormData) {
+  const actor = await writer();
+  if (!actor) return;
   const value = num(form.get("finalValue"));
-  await inspectTradeIn(getDb(), await getActor(), tradeInId, {
+  await inspectTradeIn(getDb(), actor, tradeInId, {
     accept,
     ...(accept && value !== undefined ? { finalValue: lari(value) } : {}),
   });
@@ -106,12 +119,16 @@ export async function inspectTradeInAction(tradeInId: string, accept: boolean, f
 /* ───── Users ───── */
 
 export async function setUserRoleAction(userId: string, form: FormData) {
-  await setUserRole(getDb(), await getActor(), userId, { role: form.get("role") });
+  const actor = await writer();
+  if (!actor) return;
+  await setUserRole(getDb(), actor, userId, { role: form.get("role") });
   done();
 }
 
 export async function setUserBannedAction(userId: string, banned: boolean) {
-  await setUserBanned(getDb(), await getActor(), userId, { banned });
+  const actor = await writer();
+  if (!actor) return;
+  await setUserBanned(getDb(), actor, userId, { banned });
   done();
 }
 
@@ -133,11 +150,8 @@ export async function createModelAction(_: FormState, form: FormData): Promise<F
 }
 
 export async function updateModelAction(id: string, form: FormData) {
-  await updateDeviceModel(
-    getDb(),
-    await getActor(),
-    id,
-    lari(Number(form.get("tradeInBase") ?? 0)),
-  );
+  const actor = await writer();
+  if (!actor) return;
+  await updateDeviceModel(getDb(), actor, id, lari(Number(form.get("tradeInBase") ?? 0)));
   done();
 }

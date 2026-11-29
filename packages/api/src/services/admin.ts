@@ -1,5 +1,5 @@
 import { and, count, type Db, desc, eq, ilike, or, schema, sql, sum } from "@kokrochina/db";
-import { type Actor, requireAdmin } from "../actor";
+import { type Actor, requireAdmin, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { AdminListQuery, BanInput, DeviceModelInput, RoleInput } from "../schemas";
@@ -68,7 +68,7 @@ export async function adminListUsers(db: Db, actor: Actor | null, raw: unknown =
 }
 
 export async function setUserRole(db: Db, actor: Actor | null, userId: string, raw: unknown) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const { role } = RoleInput.parse(raw);
   if (userId === a.userId && role !== "admin")
     throw new AppError("VALIDATION", "საკუთარ თავს ადმინის როლს ვერ ჩამოართმევ");
@@ -84,7 +84,7 @@ export async function setUserRole(db: Db, actor: Actor | null, userId: string, r
 
 /** Banning also ends every active session of that user. */
 export async function setUserBanned(db: Db, actor: Actor | null, userId: string, raw: unknown) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const { banned } = BanInput.parse(raw);
   if (userId === a.userId) throw new AppError("VALIDATION", "საკუთარ თავს ვერ დაბლოკავ");
   return db.transaction(async (tx) => {
@@ -125,7 +125,7 @@ export async function setProductPublished(
   productId: string,
   published: boolean,
 ) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const [p] = await db
     .update(products)
     .set({ published })
@@ -187,7 +187,7 @@ export async function adminListTradeIns(db: Db, actor: Actor | null) {
 }
 
 export async function createDeviceModel(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const input = DeviceModelInput.parse(raw);
   if (await db.query.deviceModels.findFirst({ where: eq(deviceModels.slug, input.slug) })) {
     throw new AppError("CONFLICT", "ეს მოდელი უკვე არსებობს");
@@ -203,7 +203,7 @@ export async function updateDeviceModel(
   id: string,
   tradeInBase: number,
 ) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const { tradeInBase: value } = DeviceModelInput.pick({ tradeInBase: true }).parse({
     tradeInBase,
   });

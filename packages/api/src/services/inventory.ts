@@ -1,6 +1,6 @@
 import { UNIVERSAL } from "@kokrochina/core";
 import { type Db, desc, eq, inArray, schema } from "@kokrochina/db";
-import { type Actor, requireAdmin } from "../actor";
+import { type Actor, requireAdmin, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { ProductInput, ProductPatch, StockUpdate, TradeInInspection } from "../schemas";
@@ -30,7 +30,7 @@ export async function listInventory(db: Db, actor: Actor | null) {
 
 export async function createProduct(db: Db, actor: Actor | null, raw: ProductInput) {
   const input = ProductInput.parse(raw);
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   await assertKnownModels(db, input.fits);
 
   let deviceModelId: string | null = null;
@@ -63,7 +63,7 @@ export async function createProduct(db: Db, actor: Actor | null, raw: ProductInp
 
 export async function updateProduct(db: Db, actor: Actor | null, productId: string, raw: unknown) {
   const patch = ProductPatch.parse(raw);
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const product = await db.query.products.findFirst({ where: eq(products.id, productId) });
   if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
   if (patch.fits) await assertKnownModels(db, patch.fits);
@@ -82,7 +82,7 @@ export async function updateProduct(db: Db, actor: Actor | null, productId: stri
 
 /** Bulk stock update. */
 export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const updates = StockUpdate.parse(raw);
   const rows = await db
     .select({ id: variants.id })
@@ -111,7 +111,7 @@ export async function setStock(db: Db, actor: Actor | null, raw: unknown) {
 
 /** The courier brought the old phone back; the shop confirms or rejects the final value. */
 export async function inspectTradeIn(db: Db, actor: Actor | null, tradeInId: string, raw: unknown) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const input = TradeInInspection.parse(raw);
   const t = await db.query.tradeIns.findFirst({ where: eq(tradeIns.id, tradeInId) });
   if (!t) throw new AppError("NOT_FOUND", "ჩაბარება ვერ მოიძებნა");

@@ -4,6 +4,16 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { PhoneSpecs } from "./schema";
 import * as s from "./schema";
 
+/**
+ * Public read-only demo account for the admin panel ("დემო შესვლა" button).
+ * It can look at everything but every change is refused (see `requireAdminWrite`).
+ */
+export const DEMO_VIEWER = {
+  id: "demo-viewer",
+  email: "demo@kokrochina.ge",
+  password: "kokrochina-demo-view",
+} as const;
+
 export const DEMO_ADMIN = {
   email: "admin@kokrochina.ge",
   password: "kokrochina-admin-2026",
@@ -218,15 +228,36 @@ const BUNDLES = [
   { slug: "student", title: "სტუდენტის ნაკრები", items: ["lumo-a3", "pods-air", "powerbank-20k"] },
 ];
 
-/** Inserts the demo store. Destructive: wipes store tables first. */
-export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
+type SeedOptions = {
+  /**
+   * "reset" (CLI, tests): wipe store tables and users, create the full demo admin too.
+   * "fill" (live site start-up): only fill an empty store; never touches existing data
+   * and never creates an account with full admin rights.
+   */
+  mode?: "reset" | "fill";
+};
+
+/** Fills an empty store with demo data on start-up. Returns true when it seeded. */
+export async function seedDemoIfEmpty(db: PostgresJsDatabase<typeof s>) {
+  const [p] = await db.select({ id: s.products.id }).from(s.products).limit(1);
+  const [m] = await db.select({ id: s.deviceModels.id }).from(s.deviceModels).limit(1);
+  if (p || m) return false;
+  await seedDemo(db, { mode: "fill" });
+  return true;
+}
+
+/** Inserts the demo store. */
+export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptions = {}) {
+  const reset = (opts.mode ?? "reset") === "reset";
   await db.transaction(async (tx) => {
-    await tx.delete(s.tradeIns);
-    await tx.delete(s.orders);
-    await tx.delete(s.bundles);
-    await tx.delete(s.products);
-    await tx.delete(s.user);
-    await tx.delete(s.deviceModels);
+    if (reset) {
+      await tx.delete(s.tradeIns);
+      await tx.delete(s.orders);
+      await tx.delete(s.bundles);
+      await tx.delete(s.products);
+      await tx.delete(s.user);
+      await tx.delete(s.deviceModels);
+    }
 
     const modelRows = await tx
       .insert(s.deviceModels)
@@ -297,20 +328,42 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
       ),
     );
 
-    await tx.insert(s.user).values({
-      id: "demo-admin",
-      name: "ადმინისტრატორი",
-      email: DEMO_ADMIN.email,
-      emailVerified: true,
-      role: "admin",
-    });
-    await tx.insert(s.account).values({
-      id: "demo-admin-account",
-      accountId: "demo-admin",
-      providerId: "credential",
-      userId: "demo-admin",
-      password: await hashPassword(DEMO_ADMIN.password),
-    });
+    await tx
+      .insert(s.user)
+      .values({
+        id: DEMO_VIEWER.id,
+        name: "დემო ადმინი",
+        email: DEMO_VIEWER.email,
+        emailVerified: true,
+        role: "admin",
+      })
+      .onConflictDoNothing();
+    await tx
+      .insert(s.account)
+      .values({
+        id: `${DEMO_VIEWER.id}-account`,
+        accountId: DEMO_VIEWER.id,
+        providerId: "credential",
+        userId: DEMO_VIEWER.id,
+        password: await hashPassword(DEMO_VIEWER.password),
+      })
+      .onConflictDoNothing();
+    if (reset) {
+      await tx.insert(s.user).values({
+        id: "demo-admin",
+        name: "ადმინისტრატორი",
+        email: DEMO_ADMIN.email,
+        emailVerified: true,
+        role: "admin",
+      });
+      await tx.insert(s.account).values({
+        id: "demo-admin-account",
+        accountId: "demo-admin",
+        providerId: "credential",
+        userId: "demo-admin",
+        password: await hashPassword(DEMO_ADMIN.password),
+      });
+    }
     // 14 days of orders + trade-ins so the admin dashboard has something to show.
     const demoProducts = productRows;
     const statuses = ["delivered", "out_for_delivery", "packing", "paid"] as const;

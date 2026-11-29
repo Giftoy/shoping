@@ -16,6 +16,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <>
       <Header />
+      {actor.readOnly && (
+        <div className="bg-sun/40">
+          <p className="wrap py-2.5 text-[15px]">
+            <b>დემო რეჟიმი.</b> ყველაფრის ნახვა შეგიძლია, ცვლილებები არ ინახება.
+          </p>
+        </div>
+      )}
       <PanelShell
         title="ადმინ პანელი"
         items={[

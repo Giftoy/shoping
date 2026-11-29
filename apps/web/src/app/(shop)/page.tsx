@@ -15,6 +15,13 @@ export const dynamic = "force-dynamic";
 const h2 = "text-[clamp(22px,2.6vw,28px)] font-extrabold";
 const band = "wrap pb-[clamp(24px,4vw,52px)]";
 
+/** Shown in the hero before the first products are added. */
+const HERO_ART = [
+  ["phone", "#1d2b4a"],
+  ["case", "#c4122f"],
+  ["buds", "#f4efe9"],
+] as const;
+
 const PROMISES: Array<[string, string]> = [
   ["მიტანა იმავე დღეს", "თბილისში 19:00-მდე, 100 ₾-დან უფასოდ."],
   ["ოფიციალური გარანტია", "ახალ ტელეფონებზე 24 თვე, მეორადებზე 6 თვე."],
@@ -57,6 +64,15 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
+            {heroItems.length === 0 &&
+              HERO_ART.map(([kind, color], i) => (
+                <figure
+                  key={kind}
+                  className={`m-0 aspect-[3/4] overflow-hidden rounded-[18px] bg-white/10 ${i === 1 ? "md:-translate-y-[18px]" : ""}`}
+                >
+                  <DeviceArt kind={kind} color={color} background="transparent" />
+                </figure>
+              ))}
             {heroItems.map((p, i) => (
               <figure
                 key={p.id}

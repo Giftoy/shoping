@@ -1,5 +1,12 @@
 export type { OrderStatus } from "@kokrochina/core";
-export { type Actor, loadActor, requireAdmin, requireUser } from "./actor";
+export {
+  type Actor,
+  DEMO_VIEWER_ID,
+  loadActor,
+  requireAdmin,
+  requireAdminWrite,
+  requireUser,
+} from "./actor";
 export { AppError, type ErrorCode, toAppError } from "./errors";
 export type { PaymentProvider, WebhookEvent } from "./payments/provider";
 export { getProvider } from "./payments/registry";

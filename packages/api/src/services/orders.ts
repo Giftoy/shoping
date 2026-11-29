@@ -1,6 +1,6 @@
 import { canTransition, restocks } from "@kokrochina/core";
 import { and, type Db, desc, eq, inArray, schema, sql } from "@kokrochina/db";
-import { type Actor, requireAdmin, requireUser } from "../actor";
+import { type Actor, requireAdminWrite, requireUser } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { OrderStatusInput } from "../schemas";
@@ -46,7 +46,7 @@ export async function updateOrderStatus(
   orderId: string,
   raw: unknown,
 ) {
-  const a = requireAdmin(actor);
+  const a = requireAdminWrite(actor);
   const { status } = OrderStatusInput.parse(raw);
   return db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
