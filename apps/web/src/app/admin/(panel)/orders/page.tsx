@@ -46,6 +46,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
                     #{o.number} · {date(o.createdAt)}
                   </Link>
                   <div className="flex items-center gap-2">
+                    <Pill tone="blue">{o.fulfillment === "pickup" ? "გატანა" : "კურიერი"}</Pill>
                     <b className="tabular-nums">{formatGel(o.total)}</b>
                     <Pill tone={tone}>{label}</Pill>
                   </div>

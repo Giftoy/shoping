@@ -1,4 +1,17 @@
-import { and, count, type Db, desc, eq, ilike, or, schema, sql, sum } from "@kokrochina/db";
+import {
+  and,
+  count,
+  type Db,
+  desc,
+  eq,
+  ilike,
+  isNotNull,
+  isNull,
+  or,
+  schema,
+  sql,
+  sum,
+} from "@kokrochina/db";
 import { type Actor, requireAdmin, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
@@ -11,7 +24,7 @@ const like = (q?: string) => (q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` :
 export async function adminStats(db: Db, actor: Actor | null) {
   requireAdmin(actor);
   const since = sql`now() - interval '30 days'`;
-  const [[u], [s], [p], [o], [t]] = await Promise.all([
+  const [[u], [s], [p], [o], [t], [units], [pack], [today]] = await Promise.all([
     db.select({ n: count() }).from(user),
     db.select({ n: count() }).from(variants).where(sql`${variants.stock} <= 2`),
     db.select({ n: count() }).from(products),
@@ -25,6 +38,17 @@ export async function adminStats(db: Db, actor: Actor | null) {
         ),
       ),
     db.select({ n: count() }).from(tradeIns).where(eq(tradeIns.status, "scheduled")),
+    db.select({ n: sum(variants.stock).mapWith(Number) }).from(variants),
+    db.select({ n: count() }).from(orders).where(eq(orders.status, "paid")),
+    db
+      .select({ n: count(), revenue: sum(orders.total).mapWith(Number) })
+      .from(orders)
+      .where(
+        and(
+          sql`${orders.createdAt} >= date_trunc('day', now())`,
+          sql`${orders.status} not in ('pending','cancelled')`,
+        ),
+      ),
   ]);
   return {
     users: u?.n ?? 0,
@@ -33,6 +57,10 @@ export async function adminStats(db: Db, actor: Actor | null) {
     orders30d: o?.n ?? 0,
     revenue30d: o?.revenue ?? 0,
     openTradeIns: t?.n ?? 0,
+    unitsInStock: units?.n ?? 0,
+    toPack: pack?.n ?? 0,
+    ordersToday: today?.n ?? 0,
+    revenueToday: today?.revenue ?? 0,
   };
 }
 
@@ -104,8 +132,19 @@ export async function adminListProducts(db: Db, actor: Actor | null, raw: unknow
   requireAdmin(actor);
   const q = AdminListQuery.parse(raw);
   const term = like(q.q);
+  const kind =
+    q.kind === "phone"
+      ? isNotNull(products.deviceModelId)
+      : q.kind === "accessory"
+        ? isNull(products.deviceModelId)
+        : undefined;
   return db.query.products.findMany({
-    where: term ? or(ilike(products.name, term), ilike(products.slug, term)) : undefined,
+    where: and(
+      term
+        ? or(ilike(products.name, term), ilike(products.slug, term), ilike(products.brand, term))
+        : undefined,
+      kind,
+    ),
     with: {
       variants: {
         columns: { id: true, label: true, stock: true },
@@ -118,6 +157,20 @@ export async function adminListProducts(db: Db, actor: Actor | null, raw: unknow
     limit: q.limit,
     offset: q.offset,
   });
+}
+
+/** How many products are phones and how many accessories, for the filter tabs. */
+export async function adminProductCounts(db: Db, actor: Actor | null) {
+  requireAdmin(actor);
+  const [row] = await db
+    .select({
+      all: count(),
+      phones: count(products.deviceModelId),
+    })
+    .from(products);
+  const all = row?.all ?? 0;
+  const phones = row?.phones ?? 0;
+  return { all, phones, accessories: all - phones };
 }
 
 export async function setProductPublished(

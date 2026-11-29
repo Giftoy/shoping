@@ -4,16 +4,21 @@ import {
   addProductImage,
   createDeviceModel,
   createProduct,
+  deleteProducts,
+  duplicateProduct,
   freeSlug,
   getSiteContent,
   inspectTradeIn,
   moveCategory,
   moveProductImage,
   type ProductInput,
+  quickEditProduct,
   removeCategory,
   removeProductImage,
   renameCategory,
+  setDiscount,
   setProductPublished,
+  setProductsPublished,
   setStock,
   setUserBanned,
   setUserRole,
@@ -21,6 +26,7 @@ import {
   updateDeviceModel,
   updateOrderStatus,
   updateProduct,
+  updateShopSettings,
   updateSiteContent,
   uploadMedia,
 } from "@kokrochina/api";
@@ -58,6 +64,7 @@ export async function createProductAction(_: FormState, form: FormData): Promise
     name,
     description: String(form.get("description") ?? "") || undefined,
     category: isPhone ? "ტელეფონი" : String(form.get("category") ?? ""),
+    brand: String(form.get("brand") ?? "").trim() || null,
     art: String(form.get("art") ?? "case") as ProductInput["art"],
     color: String(form.get("color") ?? "#1d2b4a"),
     price: lari(Number(form.get("price") ?? 0)),
@@ -204,6 +211,7 @@ export async function updateProductAction(
         name: text(form, "name"),
         slug: text(form, "slug").toLowerCase(),
         category: text(form, "category"),
+        brand: text(form, "brand") || null,
         description: text(form, "description"),
         price: lari(Number(form.get("price") ?? 0)),
         compareAtPrice: was ? lari(was) : null,
@@ -369,4 +377,91 @@ export async function moveCategoryAction(name: string, dir: "up" | "down") {
   if (!actor) return;
   await moveCategory(getDb(), actor, name, dir);
   categoriesChanged();
+}
+
+/* ───── Products table: quick edit, copy, bulk ───── */
+
+export async function quickEditAction(
+  productId: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const stock = num(form.get("stock"));
+  const res = await attempt(
+    async () =>
+      quickEditProduct(getDb(), await getActor(), productId, {
+        price: lari(Number(form.get("price") ?? 0)),
+        stock,
+        published: form.get("published") === "on",
+      }),
+    "შენახულია",
+  );
+  done();
+  revalidatePath("/", "layout");
+  return res;
+}
+
+export async function duplicateProductAction(productId: string) {
+  const actor = await writer();
+  if (!actor) return;
+  const copy = await duplicateProduct(getDb(), actor, productId);
+  done();
+  redirect(`/admin/products/${copy.id}?copied=1` as "/");
+}
+
+export async function bulkProductsAction(
+  op: "publish" | "hide" | "delete",
+  ids: string[],
+): Promise<{ message: string }> {
+  const actor = await writer();
+  if (!actor) return { message: "დემო რეჟიმში ცვლილებები არ ინახება" };
+  const db = getDb();
+  let message = "შესრულდა";
+  if (op === "delete") {
+    const r = await deleteProducts(db, actor, ids);
+    message =
+      `წაიშალა ${r.deleted}` +
+      (r.kept ? `. ${r.kept} უკვე ნაყიდია, ამიტომ დაიმალა (შეკვეთების ისტორია რჩება)` : "");
+  } else {
+    await setProductsPublished(db, actor, ids, op === "publish");
+    message = op === "publish" ? "გამოქვეყნდა" : "დაიმალა";
+  }
+  done();
+  revalidatePath("/", "layout");
+  return { message };
+}
+
+export async function setDiscountAction(productId: string, form: FormData) {
+  const actor = await writer();
+  if (!actor) return;
+  await setDiscount(getDb(), actor, productId, { percent: Number(form.get("percent") ?? 0) }).catch(
+    (err) => {
+      if (!toAppError(err)) throw err;
+    },
+  );
+  done();
+  revalidatePath("/", "layout");
+}
+
+export async function updateShopAction(_: FormState, form: FormData): Promise<FormState> {
+  const money = (k: string) => lari(Number(form.get(k) ?? 0));
+  const res = await attempt(
+    async () =>
+      updateShopSettings(getDb(), await getActor(), {
+        deliveryFee: money("deliveryFee"),
+        freeDeliveryFrom: money("freeDeliveryFrom"),
+        courierNote: text(form, "courierNote"),
+        pickupEnabled: form.get("pickupEnabled") === "on",
+        pickupAddress: text(form, "pickupAddress"),
+        pickupHours: text(form, "pickupHours"),
+        transferEnabled: form.get("transferEnabled") === "on",
+        transferDetails: text(form, "transferDetails"),
+        installmentEnabled: form.get("installmentEnabled") === "on",
+        installmentMonths: Number(form.get("installmentMonths") ?? 12),
+      }),
+    "შენახულია",
+  );
+  done();
+  revalidatePath("/", "layout");
+  return res;
 }

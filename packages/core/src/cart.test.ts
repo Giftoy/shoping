@@ -36,4 +36,12 @@ describe("cart reducer", () => {
     expect(c).toEqual([{ variantId: "v", quantity: 10 }]);
     expect(removeItem(c, "v")).toEqual([]);
   });
+
+  it("uses the shop's delivery rules and makes pickup free", () => {
+    const line = { variantId: "v", productName: "x", label: "y", unitPrice: 5000, quantity: 1 };
+    expect(summarizeCart([line], 0, { fee: 800, freeFrom: 20000 }).delivery).toBe(800);
+    expect(summarizeCart([line], 0, { fee: 800, freeFrom: 0 }).delivery).toBe(800);
+    expect(summarizeCart([line], 0, { fee: 800, freeFrom: 4000 }).delivery).toBe(0);
+    expect(summarizeCart([line], 0, { fee: 800, freeFrom: 20000, pickup: true }).delivery).toBe(0);
+  });
 });

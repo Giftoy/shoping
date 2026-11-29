@@ -1,9 +1,9 @@
 import { and, asc, type Db, eq, schema, sql } from "@kokrochina/db";
-import type { SiteContent } from "@kokrochina/db/schema";
+import type { ShopSettings, SiteContent } from "@kokrochina/db/schema";
 import { type Actor, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
-import { MediaInput, SiteContentInput } from "../schemas";
+import { MediaInput, ShopSettingsInput, SiteContentInput } from "../schemas";
 
 const { media, productImages, products, settings } = schema;
 
@@ -43,6 +43,37 @@ export async function updateSiteContent(db: Db, actor: Actor | null, raw: unknow
     .values({ key: "site", value })
     .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
   await audit(db, a.userId, "site.updated", "settings", "site");
+  return value;
+}
+
+/* ───── Delivery and payment options ───── */
+
+export const DEFAULT_SHOP: ShopSettings = {
+  deliveryFee: 600,
+  freeDeliveryFrom: 10000,
+  courierNote: "თბილისში იმავე დღეს, 19:00-მდე",
+  pickupEnabled: true,
+  pickupAddress: "თბილისი, მაღაზია კოკროჭინა",
+  pickupHours: "ყოველდღე 10:00–20:00",
+  transferEnabled: false,
+  transferDetails: "",
+  installmentEnabled: true,
+  installmentMonths: 12,
+};
+
+export async function getShopSettings(db: Db): Promise<ShopSettings> {
+  const row = await db.query.settings.findFirst({ where: eq(settings.key, "shop") });
+  return { ...DEFAULT_SHOP, ...((row?.value as Partial<ShopSettings> | undefined) ?? {}) };
+}
+
+export async function updateShopSettings(db: Db, actor: Actor | null, raw: unknown) {
+  const a = requireAdminWrite(actor);
+  const value = ShopSettingsInput.parse(raw);
+  await db
+    .insert(settings)
+    .values({ key: "shop", value })
+    .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+  await audit(db, a.userId, "shop.updated", "settings", "shop");
   return value;
 }
 

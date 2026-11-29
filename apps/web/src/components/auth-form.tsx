@@ -13,13 +13,14 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_TOO_SHORT: "პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს",
 };
 
-function safeNext(next: string | null) {
-  return next?.startsWith("/") && !next.startsWith("//") ? next : "/account";
+function safeNext(next: string | null, fallback = "/account") {
+  return next?.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-export function SignInForm() {
+/** `admin`: the admin panel's own entrance, without the shopper sign-up link. */
+export function SignInForm({ admin = false }: { admin?: boolean }) {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const next = safeNext(useSearchParams().get("next"), admin ? "/admin" : "/account");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
 
@@ -64,15 +65,17 @@ export function SignInForm() {
       <Button variant="brand" disabled={pending}>
         {pending ? "…" : "შესვლა"}
       </Button>
-      <p className="text-center text-sm text-muted">
-        ახალი ხარ?{" "}
-        <Link
-          href={`/sign-up?next=${encodeURIComponent(next)}` as "/"}
-          className="font-bold text-brand"
-        >
-          შექმენი ანგარიში
-        </Link>
-      </p>
+      {!admin && (
+        <p className="text-center text-sm text-muted">
+          ახალი ხარ?{" "}
+          <Link
+            href={`/sign-up?next=${encodeURIComponent(next)}` as "/"}
+            className="font-bold text-brand"
+          >
+            შექმენი ანგარიში
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

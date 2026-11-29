@@ -22,11 +22,19 @@ export type CartSummary = {
 export const DELIVERY_FEE: Tetri = 600;
 export const FREE_DELIVERY_FROM: Tetri = 10000;
 
+export type DeliveryRules = { fee: Tetri; freeFrom: Tetri; pickup?: boolean };
+
 /** Trade-in credit is subtracted after delivery and never makes the total negative. */
-export function summarizeCart(lines: CartLine[], tradeIn: Tetri = 0): CartSummary {
+export function summarizeCart(
+  lines: CartLine[],
+  tradeIn: Tetri = 0,
+  rules: DeliveryRules = { fee: DELIVERY_FEE, freeFrom: FREE_DELIVERY_FROM },
+): CartSummary {
   const subtotal = lines.reduce((a, l) => a + l.unitPrice * l.quantity, 0);
   const itemCount = lines.reduce((a, l) => a + l.quantity, 0);
-  const delivery = itemCount === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+  const free =
+    itemCount === 0 || rules.pickup || (rules.freeFrom > 0 && subtotal >= rules.freeFrom);
+  const delivery = free ? 0 : rules.fee;
   const tradeInCredit = itemCount === 0 ? 0 : Math.min(tradeIn, subtotal);
   return {
     lines,

@@ -12,7 +12,7 @@ export async function demoSignInAction() {
       headers: await headers(),
     });
   } catch {
-    redirect("/sign-in?demo=unavailable" as "/");
+    redirect("/admin/login?demo=unavailable" as "/");
   }
   redirect("/admin");
 }

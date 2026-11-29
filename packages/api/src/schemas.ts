@@ -14,28 +14,34 @@ const phone = z
   .transform((v) => v.replace(/[\s()-]/g, ""))
   .pipe(z.string().regex(/^(\+995)?5\d{8}$/, "ტელეფონის ნომერი არასწორია"));
 
-export const CheckoutInput = z.object({
-  items: z
-    .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(10) }))
-    .min(1)
-    .max(50),
-  tradeIn: z
-    .object({
-      model: z.string().min(1).max(64),
-      storage: z.union([z.literal(128), z.literal(256), z.literal(512)]) satisfies z.ZodType<
-        keyof typeof STORAGE_BONUS
-      >,
-      condition: z.enum(
-        Object.keys(CONDITIONS) as [keyof typeof CONDITIONS, ...(keyof typeof CONDITIONS)[]],
-      ),
-    })
-    .nullish(),
-  customerName: z.string().trim().min(2).max(80),
-  phone,
-  address: z.string().trim().min(5).max(300),
-  paymentMethod: z.enum(["card", "installment", "cash"]),
-  idempotencyKey: z.string().min(8).max(100),
-});
+export const CheckoutInput = z
+  .object({
+    items: z
+      .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(10) }))
+      .min(1)
+      .max(50),
+    tradeIn: z
+      .object({
+        model: z.string().min(1).max(64),
+        storage: z.union([z.literal(128), z.literal(256), z.literal(512)]) satisfies z.ZodType<
+          keyof typeof STORAGE_BONUS
+        >,
+        condition: z.enum(
+          Object.keys(CONDITIONS) as [keyof typeof CONDITIONS, ...(keyof typeof CONDITIONS)[]],
+        ),
+      })
+      .nullish(),
+    customerName: z.string().trim().min(2).max(80),
+    phone,
+    fulfillment: z.enum(["courier", "pickup"]).default("courier"),
+    address: z.string().trim().max(300).optional(),
+    paymentMethod: z.enum(["card", "installment", "cash", "transfer"]),
+    idempotencyKey: z.string().min(8).max(100),
+  })
+  .superRefine((c, ctx) => {
+    if (c.fulfillment === "courier" && (c.address ?? "").length < 5)
+      ctx.addIssue({ code: "custom", path: ["address"], message: "მიუთითე მიწოდების მისამართი" });
+  });
 export type CheckoutInput = z.input<typeof CheckoutInput>;
 
 const PhoneSpecs = z.object({
@@ -61,6 +67,7 @@ export const ProductInput = z
     category: z.string().trim().min(2).max(40),
     art: z.enum(["phone", "fold", "case", "glass", "charger", "buds", "watch", "power"]),
     color: hexColor,
+    brand: z.string().trim().max(40).nullish(),
     price: tetri.min(100),
     compareAtPrice: tetri.nullish(),
     condition: z.enum(["new", "used"]).default("new"),
@@ -100,6 +107,7 @@ export type ProductInput = z.input<typeof ProductInput>;
 
 export const ProductPatch = z.object({
   name: z.string().trim().min(2).max(120).optional(),
+  brand: z.string().trim().max(40).nullish(),
   slug: slug.optional(),
   category: z.string().trim().min(2).max(40).optional(),
   description: z.string().trim().max(5000).optional(),
@@ -151,6 +159,7 @@ export const DeviceModelInput = z.object({
 
 export const AdminListQuery = z.object({
   q: z.string().max(80).optional(),
+  kind: z.enum(["phone", "accessory"]).optional(),
   status: z.string().max(30).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).default(0),
@@ -189,4 +198,26 @@ export const SiteContentInput = z.object({
   seoTitle: shortText(70).min(1),
   seoDescription: shortText(170),
   ogImageId: z.uuid().nullable(),
+});
+
+export const QuickEditInput = z.object({
+  price: tetri.min(100),
+  /** Only for products with one variant; others edit stock per variant. */
+  stock: z.number().int().min(0).max(100_000).optional(),
+  published: z.boolean(),
+});
+
+export const DiscountInput = z.object({ percent: z.number().int().min(0).max(90) });
+
+export const ShopSettingsInput = z.object({
+  deliveryFee: tetri,
+  freeDeliveryFrom: tetri,
+  courierNote: shortText(160),
+  pickupEnabled: z.boolean(),
+  pickupAddress: shortText(200),
+  pickupHours: shortText(100),
+  transferEnabled: z.boolean(),
+  transferDetails: shortText(400),
+  installmentEnabled: z.boolean(),
+  installmentMonths: z.number().int().min(3).max(48),
 });

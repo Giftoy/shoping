@@ -29,7 +29,8 @@ export default async function EditProductPage({
   });
   if (!product) notFound();
   const categories = (await listCategories(getDb())).map((c) => c.name);
-  const photoFailed = (await searchParams).photo === "failed";
+  const sp = await searchParams;
+  const photoFailed = sp.photo === "failed";
   const lari = (t: number | null) => (t == null ? "" : String(t / 100));
 
   return (
@@ -47,6 +48,14 @@ export default async function EditProductPage({
           </Link>
         }
       />
+      {sp.copied && (
+        <p
+          role="status"
+          className="mb-4 rounded-xl bg-[#dcf3e6] px-3.5 py-3 text-[15px] text-[#145f37]"
+        >
+          ✓ ასლი შეიქმნა და დამალულია. შეცვალე სახელი, ფოტოები და მარაგი, მერე ჩართე „გამოქვეყნება“.
+        </p>
+      )}
       {photoFailed && (
         <p role="alert" className="mb-4 rounded-xl bg-blush px-3.5 py-3 text-[15px] text-brand">
           ნივთი დაემატა, მაგრამ ზოგი ფოტო ვერ აიტვირთა. დაამატე ქვემოთ.
@@ -70,6 +79,15 @@ export default async function EditProductPage({
             <input name="name" required defaultValue={product.name} className={field} />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
+            <label className={labelCls}>
+              ბრენდი
+              <input
+                name="brand"
+                maxLength={40}
+                defaultValue={product.brand ?? ""}
+                className={field}
+              />
+            </label>
             <label className={labelCls}>
               კატეგორია
               <select name="category" required defaultValue={product.category} className={field}>

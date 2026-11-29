@@ -1,40 +1,25 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBag, IconCompare, IconGear, IconGrid, IconHome, IconUser } from "@/components/icons";
+import { IconBag, IconGrid, IconHeart, IconHome, IconUser } from "@/components/icons";
 
 /** Bottom navigation on phones: the five places people actually go. */
-export function TabBar({
-  count,
-  signedIn,
-  isAdmin,
-}: {
-  count: number;
-  signedIn: boolean;
-  isAdmin: boolean;
-}) {
+export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }) {
   const path = usePathname();
   const tabs = [
     { href: "/", label: "მთავარი", icon: <IconHome />, match: (p: string) => p === "/" },
     {
       href: "/catalog",
-      label: "კატალოგი",
+      label: "კატეგორიები",
       icon: <IconGrid />,
       match: (p: string) => p.startsWith("/catalog") || p.startsWith("/product"),
     },
-    isAdmin
-      ? {
-          href: "/admin",
-          label: "ადმინი",
-          icon: <IconGear />,
-          match: (p: string) => p.startsWith("/admin"),
-        }
-      : {
-          href: "/compare",
-          label: "შედარება",
-          icon: <IconCompare />,
-          match: (p: string) => p.startsWith("/compare"),
-        },
+    {
+      href: "/favorites",
+      label: "რჩეულები",
+      icon: <IconHeart />,
+      match: (p: string) => p.startsWith("/favorites"),
+    },
     {
       href: "/cart",
       label: "კალათა",
@@ -44,7 +29,7 @@ export function TabBar({
     },
     {
       href: signedIn ? "/account" : "/sign-in",
-      label: signedIn ? "კაბინეტი" : "შესვლა",
+      label: signedIn ? "ანგარიში" : "შესვლა",
       icon: <IconUser />,
       match: (p: string) => p.startsWith("/account") || p.startsWith("/sign-"),
     },

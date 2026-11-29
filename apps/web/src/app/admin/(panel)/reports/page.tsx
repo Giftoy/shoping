@@ -8,10 +8,10 @@ import { getDashboard } from "@/lib/dashboard";
 import { ORDER_STATUS, TRADE_IN_STATUS } from "@/lib/labels";
 import { needAdmin } from "@/server/guards";
 
-export const metadata: Metadata = { title: "ადმინ პანელი" };
+export const metadata: Metadata = { title: "ანგარიშები" };
 export const dynamic = "force-dynamic";
 
-export default async function AdminHome() {
+export default async function AdminReports() {
   const actor = await needAdmin();
   const [d, s] = await Promise.all([getDashboard(), adminStats(getDb(), actor)]);
   const max = Math.max(1, ...d.daily.map((x) => x.revenue));
@@ -22,29 +22,8 @@ export default async function AdminHome() {
 
   return (
     <div>
-      <p className="text-muted">კოკროჭინა · მიმოხილვა</p>
+      <p className="text-muted">ანგარიშები</p>
       <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">ბოლო 14 დღე</h1>
-
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
-        <Link
-          href="/admin/products/new"
-          className="col-span-2 flex min-h-12 items-center justify-center rounded-full bg-brand px-5 font-bold text-white"
-        >
-          + ახალი ნივთი
-        </Link>
-        <Link
-          href="/admin/orders"
-          className="flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-bold"
-        >
-          შეკვეთები
-        </Link>
-        <Link
-          href="/admin/categories"
-          className="flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-bold"
-        >
-          კატეგორიები
-        </Link>
-      </div>
 
       <div className="my-[18px] grid grid-cols-[repeat(auto-fit,minmax(10em,1fr))] gap-3">
         {[

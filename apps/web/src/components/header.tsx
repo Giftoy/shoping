@@ -48,11 +48,6 @@ export async function Header() {
             <Link href="/compare" className="hidden rounded-full px-3 py-2 font-medium lg:inline">
               შედარება
             </Link>
-            {actor?.role === "admin" && (
-              <Link href="/admin" className="hidden rounded-full px-3 py-2 font-medium md:inline">
-                ადმინი
-              </Link>
-            )}
             <Link
               href={actor ? "/account" : "/sign-in"}
               aria-label={actor ? "ჩემი კაბინეტი" : "შესვლა"}
@@ -74,7 +69,7 @@ export async function Header() {
           <Search />
         </div>
       </header>
-      <TabBar count={count} signedIn={Boolean(actor)} isAdmin={actor?.role === "admin"} />
+      <TabBar count={count} signedIn={Boolean(actor)} />
     </>
   );
 }

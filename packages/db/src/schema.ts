@@ -121,6 +121,8 @@ export const products = pgTable(
     category: text().notNull(),
     art: productArt().notNull(),
     color: text().notNull(),
+    /** Maker shown in the admin table and filters, e.g. Apple, Samsung. */
+    brand: text(),
     /** Base price in tetri; variants add a delta. */
     price: integer().notNull(),
     compareAtPrice: integer(),
@@ -207,6 +209,20 @@ export type SiteContent = {
   ogImageId: string | null;
 };
 
+/** Delivery, pickup and payment options the owner sets in the admin panel. Money in tetri. */
+export type ShopSettings = {
+  deliveryFee: number;
+  freeDeliveryFrom: number;
+  courierNote: string;
+  pickupEnabled: boolean;
+  pickupAddress: string;
+  pickupHours: string;
+  transferEnabled: boolean;
+  transferDetails: string;
+  installmentEnabled: boolean;
+  installmentMonths: number;
+};
+
 /** Editable site content and SEO defaults: one row per key ("site"). */
 export const settings = pgTable("settings", {
   key: text().primaryKey(),
@@ -266,7 +282,8 @@ export const likes = pgTable(
 /* ───────────── Orders ───────────── */
 
 export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
-export const paymentMethod = pgEnum("payment_method", ["card", "installment", "cash"]);
+export const paymentMethod = pgEnum("payment_method", ["card", "installment", "cash", "transfer"]);
+export const fulfillment = pgEnum("fulfillment", ["courier", "pickup"]);
 
 export const orders = pgTable("orders", {
   id: uuid().primaryKey().defaultRandom(),
@@ -276,6 +293,7 @@ export const orders = pgTable("orders", {
   idempotencyKey: text().unique(),
   status: orderStatus().notNull().default("pending"),
   paymentMethod: paymentMethod().notNull().default("card"),
+  fulfillment: fulfillment().notNull().default("courier"),
   customerName: text(),
   phone: text(),
   subtotal: integer().notNull(),

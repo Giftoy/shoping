@@ -4,6 +4,7 @@ import type { Actor } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
 import { CheckoutInput } from "../schemas";
+import { getShopSettings } from "./content";
 
 const { orders, orderItems, variants, products, deviceModels, tradeIns } = schema;
 
@@ -22,6 +23,15 @@ export async function placeOrder(
 
   const existing = await findByKey(db, input.idempotencyKey);
   if (existing) return { ...existing, created: false };
+
+  const shop = await getShopSettings(db);
+  const pickup = input.fulfillment === "pickup";
+  if (pickup && !shop.pickupEnabled)
+    throw new AppError("VALIDATION", "მაღაზიიდან გატანა ახლა არ არის ხელმისაწვდომი");
+  if (input.paymentMethod === "transfer" && !shop.transferEnabled)
+    throw new AppError("VALIDATION", "საბანკო გადარიცხვა ახლა არ არის ხელმისაწვდომი");
+  if (input.paymentMethod === "installment" && !shop.installmentEnabled)
+    throw new AppError("VALIDATION", "განვადება ახლა არ არის ხელმისაწვდომი");
 
   // Merge duplicate lines.
   const qty = new Map<string, number>();
@@ -82,7 +92,11 @@ export async function placeOrder(
           .where(eq(variants.id, v.id));
       }
 
-      const summary = summarizeCart(lines, trade?.value ?? 0);
+      const summary = summarizeCart(lines, trade?.value ?? 0, {
+        fee: shop.deliveryFee,
+        freeFrom: shop.freeDeliveryFrom,
+        pickup,
+      });
       const [order] = await tx
         .insert(orders)
         .values({
@@ -90,9 +104,10 @@ export async function placeOrder(
           idempotencyKey: input.idempotencyKey,
           status: "pending",
           paymentMethod: input.paymentMethod,
+          fulfillment: input.fulfillment,
           customerName: input.customerName,
           phone: input.phone,
-          address: input.address,
+          address: pickup ? `გატანა: ${shop.pickupAddress}` : (input.address ?? null),
           subtotal: summary.subtotal,
           delivery: summary.delivery,
           tradeInCredit: summary.tradeInCredit,

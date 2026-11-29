@@ -10,8 +10,13 @@ const { payments, orders } = schema;
 export async function startPayment(db: Db, provider: PaymentProvider, orderId: string) {
   const order = await db.query.orders.findFirst({ where: eq(orders.id, orderId) });
   if (!order) throw new AppError("NOT_FOUND", "შეკვეთა ვერ მოიძებნა");
-  if (order.paymentMethod === "cash")
-    throw new AppError("VALIDATION", "ეს შეკვეთა ადგილზე გადაიხდება");
+  if (order.paymentMethod === "cash" || order.paymentMethod === "transfer")
+    throw new AppError(
+      "VALIDATION",
+      order.paymentMethod === "cash"
+        ? "ეს შეკვეთა ადგილზე გადაიხდება"
+        : "ეს შეკვეთა გადარიცხვით გადაიხდება",
+    );
   if (order.status !== "pending")
     throw new AppError("CONFLICT", "შეკვეთა უკვე გადახდილია ან გაუქმებულია");
 
@@ -37,7 +42,7 @@ export async function startPayment(db: Db, provider: PaymentProvider, orderId: s
     orderId: order.id,
     orderNumber: order.number,
     amount: payment.amount,
-    method: order.paymentMethod,
+    method: order.paymentMethod === "installment" ? "installment" : "card",
     returnUrl: `/orders/${order.id}`,
   });
   await db

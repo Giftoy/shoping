@@ -48,6 +48,7 @@ export const PAYMENT_METHOD: Record<string, string> = {
   card: "ბარათი",
   installment: "განვადება",
   cash: "ადგილზე",
+  transfer: "გადარიცხვა",
 };
 
 export const date = (d: Date) =>

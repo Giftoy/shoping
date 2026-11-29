@@ -3,9 +3,16 @@ import { type Db, desc, eq, inArray, schema } from "@kokrochina/db";
 import { type Actor, requireAdmin, requireAdminWrite } from "../actor";
 import { audit } from "../audit";
 import { AppError } from "../errors";
-import { ProductInput, ProductPatch, StockUpdate, TradeInInspection } from "../schemas";
+import {
+  DiscountInput,
+  ProductInput,
+  ProductPatch,
+  QuickEditInput,
+  StockUpdate,
+  TradeInInspection,
+} from "../schemas";
 
-const { products, variants, deviceModels, tradeIns } = schema;
+const { products, variants, deviceModels, tradeIns, orderItems, productImages } = schema;
 
 async function assertKnownModels(db: Db, slugs: string[]) {
   const wanted = [...new Set(slugs.filter((s) => s !== UNIVERSAL))];
@@ -134,4 +141,141 @@ export async function inspectTradeIn(db: Db, actor: Actor | null, tradeInId: str
     quoted: t.quotedValue,
   });
   return updated;
+}
+
+/* ───── Quick actions from the products table ───── */
+
+/** Price, on/off and (for one-variant products) stock in one go. */
+export async function quickEditProduct(
+  db: Db,
+  actor: Actor | null,
+  productId: string,
+  raw: unknown,
+) {
+  const a = requireAdminWrite(actor);
+  const input = QuickEditInput.parse(raw);
+  const product = await db.query.products.findFirst({
+    where: eq(products.id, productId),
+    with: { variants: true },
+  });
+  if (!product) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
+  const compareAtPrice =
+    product.compareAtPrice != null && product.compareAtPrice > input.price
+      ? product.compareAtPrice
+      : null;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(products)
+      .set({
+        price: input.price,
+        compareAtPrice,
+        published: input.published,
+        updatedAt: new Date(),
+      })
+      .where(eq(products.id, productId));
+    const only = product.variants.length === 1 ? product.variants[0] : undefined;
+    if (input.stock !== undefined && only)
+      await tx.update(variants).set({ stock: input.stock }).where(eq(variants.id, only.id));
+    await audit(tx, a.userId, "product.quick_edit", "product", productId, input);
+  });
+}
+
+/** Copies a product (variants with zero stock, same photos) as a hidden draft. */
+export async function duplicateProduct(db: Db, actor: Actor | null, productId: string) {
+  const a = requireAdminWrite(actor);
+  const src = await db.query.products.findFirst({
+    where: eq(products.id, productId),
+    with: { variants: true, images: true },
+  });
+  if (!src) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
+  let slug = `${src.slug}-copy`.slice(0, 76);
+  for (let n = 2; await db.query.products.findFirst({ where: eq(products.slug, slug) }); n++)
+    slug = `${src.slug}-copy-${n}`.slice(0, 80);
+  return db.transaction(async (tx) => {
+    const { id: _id, createdAt: _c, updatedAt: _u, variants: vs, images, ...fields } = src;
+    const [copy] = await tx
+      .insert(products)
+      .values({ ...fields, slug, name: `${src.name} (ასლი)`, published: false })
+      .returning();
+    if (!copy) throw new Error("copy failed");
+    if (vs.length)
+      await tx.insert(variants).values(
+        vs.map((v) => ({
+          productId: copy.id,
+          label: v.label,
+          priceDelta: v.priceDelta,
+          stock: 0,
+          position: v.position,
+        })),
+      );
+    if (images.length)
+      await tx
+        .insert(productImages)
+        .values(
+          images.map((i) => ({ productId: copy.id, mediaId: i.mediaId, position: i.position })),
+        );
+    await audit(tx, a.userId, "product.duplicated", "product", copy.id, { from: productId });
+    return copy;
+  });
+}
+
+/** Deletes products that were never ordered; ordered ones must stay for order history (hide them). */
+export async function deleteProducts(db: Db, actor: Actor | null, ids: string[]) {
+  const a = requireAdminWrite(actor);
+  if (!ids.length) return { deleted: 0, kept: 0 };
+  const ordered = await db
+    .selectDistinct({ productId: variants.productId })
+    .from(orderItems)
+    .innerJoin(variants, eq(variants.id, orderItems.variantId))
+    .where(inArray(variants.productId, ids));
+  const keep = new Set(ordered.map((o) => o.productId));
+  const del = ids.filter((id) => !keep.has(id));
+  if (del.length) {
+    await db.transaction(async (tx) => {
+      await tx.delete(products).where(inArray(products.id, del));
+      await audit(tx, a.userId, "product.deleted", "product", del.join(","));
+    });
+  }
+  if (keep.size)
+    await db
+      .update(products)
+      .set({ published: false })
+      .where(inArray(products.id, [...keep]));
+  return { deleted: del.length, kept: keep.size };
+}
+
+export async function setProductsPublished(
+  db: Db,
+  actor: Actor | null,
+  ids: string[],
+  published: boolean,
+) {
+  const a = requireAdminWrite(actor);
+  if (!ids.length) return;
+  await db.update(products).set({ published }).where(inArray(products.id, ids));
+  await audit(
+    db,
+    a.userId,
+    published ? "product.published" : "product.hidden",
+    "product",
+    ids.join(","),
+  );
+}
+
+/** Sets a discount in percent off the regular price; 0 removes it. */
+export async function setDiscount(db: Db, actor: Actor | null, productId: string, raw: unknown) {
+  const a = requireAdminWrite(actor);
+  const { percent } = DiscountInput.parse(raw);
+  const p = await db.query.products.findFirst({ where: eq(products.id, productId) });
+  if (!p) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");
+  const regular = p.compareAtPrice ?? p.price;
+  const next =
+    percent === 0
+      ? { price: regular, compareAtPrice: null }
+      : { price: Math.round((regular * (100 - percent)) / 10000) * 100, compareAtPrice: regular };
+  if (next.compareAtPrice != null && next.price >= next.compareAtPrice)
+    throw new AppError("VALIDATION", "ფასდაკლება ძალიან მცირეა");
+  await db.update(products).set(next).where(eq(products.id, productId));
+  await audit(db, a.userId, "product.discount", "product", productId, { percent });
+  return next;
 }
