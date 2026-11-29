@@ -4,6 +4,7 @@ import { getDb } from "@kokrochina/db";
 import { buttonClass, DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
 import { AddBundleButton } from "@/components/add-buttons";
+import { CategoryRow } from "@/components/category-row";
 import { DevicePicker } from "@/components/device-picker";
 import { IconCalendar, IconStore, IconTools, IconTruck } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
@@ -39,10 +40,6 @@ export default async function HomePage() {
   // "New arrivals" shows only what the sections above have not shown yet.
   const shown = new Set([...popular, ...sale].map((p) => p.id));
   const fresh = products.filter((p) => !shown.has(p.id)).slice(0, 8);
-  const tiles = categories.map((c) => ({
-    name: c,
-    product: products.find((p) => p.category === c),
-  }));
   const heroProduct =
     products.find((p) => p.deviceModelId && p.images.length) ??
     products.find((p) => p.deviceModelId);
@@ -109,36 +106,18 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {tiles.length > 0 && (
-        <nav aria-label="კატეგორიები" className="wrap pt-6">
-          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
-            {tiles.map(({ name, product }) => (
-              <li key={name}>
-                <Link
-                  href={`/catalog?category=${encodeURIComponent(name)}` as "/catalog"}
-                  className="flex h-full flex-col items-center gap-1.5 rounded-[20px] bg-card p-2.5 text-center transition hover:bg-blush sm:p-3"
-                >
-                  <span className="block aspect-[4/3] w-full overflow-hidden rounded-xl">
-                    {product && <ProductVisual product={product} background="transparent" />}
-                  </span>
-                  <span className="line-clamp-2 text-[12px] leading-tight font-medium sm:text-sm">
-                    {name}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      {categories.length > 0 && (
+        <div className="wrap pt-5">
+          <CategoryRow
+            categories={categories}
+            hrefFor={(c) => `/catalog?category=${encodeURIComponent(c ?? "")}`}
+          />
+        </div>
       )}
 
       {popular.length > 0 && (
         <section className="wrap pt-[clamp(28px,4vw,52px)]">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <h2 className={h2}>პოპულარული მოდელები</h2>
-            <Link href="/catalog" className="font-bold whitespace-nowrap text-brand">
-              ყველა პროდუქტი →
-            </Link>
-          </div>
+          <h2 className={`${h2} mb-4`}>პოპულარული მოდელები</h2>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
             {popular.map((p, i) => (
               <ProductCard key={p.id} product={p} device={device} top={i === 0} />
@@ -180,12 +159,7 @@ export default async function HomePage() {
       {sale.length > 0 && (
         <section className="wrap pt-[clamp(28px,4vw,52px)]">
           <div className="mb-4 flex items-end justify-between gap-3">
-            <h2 className={`${h2} flex items-center gap-2`}>
-              ფასდაკლებები{" "}
-              <span className="grid size-8 place-items-center rounded-full bg-brand text-base text-white">
-                %
-              </span>
-            </h2>
+            <h2 className={h2}>ფასდაკლებები</h2>
             <Link href="/catalog?sale=1" className="font-bold whitespace-nowrap text-brand">
               ყველა →
             </Link>
@@ -260,12 +234,7 @@ export default async function HomePage() {
 
       {fresh.length > 0 && (
         <section className={band}>
-          <div className="mb-[18px] flex items-end justify-between">
-            <h2 className={h2}>ახალი შემოსვლები</h2>
-            <Link href="/catalog" className="font-bold text-brand">
-              ყველა →
-            </Link>
-          </div>
+          <h2 className={`${h2} mb-4`}>ახალი შემოსვლები</h2>
           <ProductGrid>
             {fresh.map((p) => (
               <ProductCard key={p.id} product={p} device={device} />
@@ -273,6 +242,12 @@ export default async function HomePage() {
           </ProductGrid>
         </section>
       )}
+
+      <div className="wrap flex justify-center pb-[clamp(24px,4vw,52px)]">
+        <Link href="/catalog" className={buttonClass("secondary", "", "lg")}>
+          ყველა პროდუქტის ნახვა
+        </Link>
+      </div>
     </>
   );
 }

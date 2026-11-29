@@ -2,7 +2,8 @@ import { formatGel } from "@kokrochina/core";
 import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconTrash } from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
+import { IconCart, IconTrash } from "@/components/icons";
 import { ProductVisual } from "@/components/product-visual";
 import { removeVariantAction, setQuantityAction } from "@/lib/actions";
 import { loadCart } from "@/lib/cart";
@@ -15,13 +16,12 @@ export default async function CartPage() {
 
   if (summary.itemCount === 0) {
     return (
-      <div className="wrap py-20 text-center">
-        <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
-          კალათა ცარიელია
-        </h1>
-        <Link href="/catalog" className={buttonClass("brand", "mt-6")}>
-          ნახე კატალოგი
-        </Link>
+      <div className="wrap py-[clamp(24px,4vw,52px)]">
+        <EmptyState
+          icon={<IconCart />}
+          title="კალათა ცარიელია"
+          text="დაამატე ნივთები კატალოგიდან და აქ გამოჩნდება."
+        />
       </div>
     );
   }

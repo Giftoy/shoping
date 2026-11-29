@@ -1,8 +1,10 @@
 import { buttonClass, chipClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CategoryIcon } from "@/components/category-icon";
-import { IconFilter, IconHomeSolid, IconSort } from "@/components/icons";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CategoryRow } from "@/components/category-row";
+import { EmptyState } from "@/components/empty-state";
+import { IconFilter, IconSearch, IconSort } from "@/components/icons";
 import { LinkSelect } from "@/components/link-select";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { getMyDevice } from "@/lib/device";
@@ -99,17 +101,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="wrap py-[clamp(14px,3vw,40px)]">
-      <nav aria-label="ნავიგაცია" className="mb-2 flex items-center gap-2 text-sm text-muted">
-        <Link href="/" aria-label="მთავარი" className="text-muted hover:text-ink">
-          <IconHomeSolid />
-        </Link>
-        <span>/</span>
-        <Link href="/" className="hover:text-ink">
-          მთავარი
-        </Link>
-        <span>/</span>
-        <span className="truncate">{title}</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: "კატალოგი", href: title === "ყველა პროდუქტი" ? undefined : "/catalog" },
+          ...(title === "ყველა პროდუქტი" ? [] : [{ label: title }]),
+        ]}
+      />
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
         <h1 className="truncate text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
           {title}
@@ -118,23 +115,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       </div>
 
       <h2 className="mb-3 text-lg font-extrabold md:text-xl">კატეგორიები</h2>
-      <div className="-mx-[max(4vw,16px)] mb-5 flex snap-x scroll-px-[max(4vw,16px)] gap-2.5 overflow-x-auto px-[max(4vw,16px)] pb-1 [scrollbar-width:none]">
-        {[null, ...categories].map((c) => {
-          const on = (sp.category ?? null) === c;
-          return (
-            <Link
-              key={c ?? "all"}
-              href={hrefWith(sp, { category: c ?? undefined })}
-              aria-current={on ? "page" : undefined}
-              className={`flex w-[76px] flex-none snap-start flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2.5 text-center text-[11px] leading-tight md:w-[110px] ${on ? "border-brand bg-lav font-bold text-brand" : "border-transparent bg-card text-ink"}`}
-            >
-              <span className={on ? "text-brand" : "text-ink/80"}>
-                <CategoryIcon name={c} />
-              </span>
-              <span className="line-clamp-2">{c ?? "ყველა"}</span>
-            </Link>
-          );
-        })}
+      <div className="mb-5">
+        <CategoryRow
+          withAll
+          categories={categories}
+          current={sp.category ?? null}
+          hrefFor={(c) => hrefWith(sp, { category: c ?? undefined })}
+        />
       </div>
 
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -250,12 +237,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           ))}
         </ProductGrid>
       ) : (
-        <div className="rounded-2xl border border-dashed border-line p-10 text-center text-muted">
-          ამ ფილტრით ნივთი ვერ მოიძებნა.{" "}
-          <Link href="/catalog" className="font-bold text-brand">
-            ფილტრების გასუფთავება
-          </Link>
-        </div>
+        <EmptyState
+          icon={<IconSearch />}
+          title="ამ ფილტრით ნივთი ვერ მოიძებნა"
+          text="შეცვალე ფილტრი ან ნახე ყველა პროდუქტი."
+          action="ფილტრების გასუფთავება"
+        />
       )}
     </div>
   );

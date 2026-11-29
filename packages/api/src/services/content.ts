@@ -15,8 +15,8 @@ export const DEFAULT_SITE: SiteContent = {
   address: "თბილისი",
   heroTitle: "ახალი თაობის სმარტფონები",
   heroText: "საუკეთესო ფასად კოკროჭინაში",
-  heroCta: "იხილეთ შეთავაზებები",
-  heroCtaHref: "/catalog?sale=1",
+  heroCta: "ნახე ტელეფონები",
+  heroCtaHref: "/catalog?category=ტელეფონი",
   heroImageId: null,
   promises: [
     { title: "უფასო მიტანა", text: "100 ₾-ზე ზევით" },

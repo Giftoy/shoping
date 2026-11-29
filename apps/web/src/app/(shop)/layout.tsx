@@ -17,7 +17,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <Logo />
             <p className="mt-2 text-muted">ტელეფონები და აქსესუარები · მიტანა იმავე დღეს</p>
           </div>
-          <div>
+          <div className="max-sm:hidden">
             <h3 className="mb-2 font-bold">მყიდველს</h3>
             <ul className="grid gap-1.5 text-muted">
               <li>

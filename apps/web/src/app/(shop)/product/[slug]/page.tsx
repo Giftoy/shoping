@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/add-buttons";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Gallery } from "@/components/gallery";
 import { IconTruck } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
@@ -113,12 +114,19 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
         )}
         <div>
-          <div className="mb-2.5 text-sm text-muted">
-            <Link href="/catalog">კატალოგი</Link> / {product.category}
-          </div>
+          <Breadcrumbs
+            items={[
+              { label: "კატალოგი", href: "/catalog" },
+              {
+                label: product.category,
+                href: `/catalog?category=${encodeURIComponent(product.category)}`,
+              },
+            ]}
+          />
           <small className="text-muted">
-            {product.category} · {product.condition === "used" ? "მეორადი" : "ახალი"}
-            {warranty && ` · ${warranty}`}
+            {[product.brand, product.condition === "used" ? "მეორადი" : "ახალი", warranty]
+              .filter(Boolean)
+              .join(" · ")}
           </small>
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
@@ -130,7 +138,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               className="mt-1 shrink-0 border border-line"
             />
           </div>
-          {product.brand && <p className="text-muted">{product.brand}</p>}
 
           <BuyBox
             installmentMonths={shop.installmentEnabled ? shop.installmentMonths : 0}

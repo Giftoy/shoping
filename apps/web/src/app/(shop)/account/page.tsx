@@ -3,7 +3,9 @@ import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { card, Empty, PageHead, Pill } from "@/components/panel/shell";
+import { EmptyState } from "@/components/empty-state";
+import { IconBox } from "@/components/icons";
+import { card, Pill } from "@/components/panel/shell";
 import { date, ORDER_STATUS } from "@/lib/labels";
 import { needUser } from "@/server/guards";
 
@@ -14,14 +16,12 @@ export default async function MyOrdersPage() {
   const orders = await listMyOrders(getDb(), actor);
   return (
     <>
-      <PageHead title="ჩემი შეკვეთები" />
       {orders.length === 0 ? (
-        <Empty>
-          შეკვეთები ჯერ არ გაქვს.{" "}
-          <Link href="/catalog" className="font-bold text-brand">
-            ნახე კატალოგი
-          </Link>
-        </Empty>
+        <EmptyState
+          icon={<IconBox />}
+          title="შეკვეთები ჯერ არ გაქვს"
+          text="პირველი შეკვეთის შემდეგ აქ ნახავ მის სტატუსს."
+        />
       ) : (
         <div className="grid gap-3">
           {orders.map((o) => {

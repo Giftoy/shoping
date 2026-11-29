@@ -1,7 +1,6 @@
 import { eq, getDb, schema } from "@kokrochina/db";
 import type { Metadata } from "next";
 import { ActionForm, field, labelCls } from "@/components/forms";
-import { PageHead } from "@/components/panel/shell";
 import { SignOutButton } from "@/components/sign-out";
 import { ROLE } from "@/lib/labels";
 import { updateProfileAction } from "@/server/account-actions";
@@ -15,7 +14,7 @@ export default async function ProfilePage() {
   if (!me) return null;
   return (
     <div className="max-w-md">
-      <PageHead title="პროფილი" sub={`${me.email} · ${ROLE[me.role]}`} />
+      <p className="mb-4 text-muted">{`${me.email} · ${ROLE[me.role]}`}</p>
       <ActionForm action={updateProfileAction} submit="შენახვა">
         <label className={labelCls}>
           სახელი და გვარი

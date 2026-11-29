@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DevicePicker } from "@/components/device-picker";
-import { card, PageHead } from "@/components/panel/shell";
+import { card } from "@/components/panel/shell";
 import { getMyDevice } from "@/lib/device";
 import { listDeviceModels } from "@/lib/queries";
 
@@ -11,7 +11,6 @@ export default async function MyPhonePage() {
   const [device, models] = await Promise.all([getMyDevice(), listDeviceModels()]);
   return (
     <div className="max-w-lg">
-      <PageHead title="ჩემი ტელეფონი" />
       <div className={`${card} grid gap-3`}>
         <p className="text-[15px] text-muted">
           მოდელის მიხედვით ყველა აქსესუარზე ვაჩვენებთ, ერგება თუ არა.

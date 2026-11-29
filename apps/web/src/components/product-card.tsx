@@ -38,11 +38,8 @@ export async function ProductCard({
     ? Math.round(100 - (product.price / product.compareAtPrice) * 100)
     : 0;
   const inStock = product.variants.some((v) => v.stock > 0);
-  const sub = product.deviceModelId
-    ? [product.variants[0]?.label, product.brand].filter(Boolean).join(" · ")
-    : product.brand && product.brand !== "კოკროჭინა"
-      ? `${product.brand} · ${product.category}`
-      : product.category;
+  // Phones show their memory options; accessories need nothing more than the name.
+  const sub = product.deviceModelId ? product.variants.map((v) => v.label).join(" / ") : "";
 
   return (
     <div className="group flex h-full flex-col rounded-[20px] bg-bg p-1.5 transition-shadow hover:shadow-[0_10px_30px_rgba(24,24,27,.08)] sm:p-2">
@@ -67,7 +64,9 @@ export async function ProductCard({
       </div>
       <Link href={href} className="block flex-1 px-1 pt-2.5">
         <span className="line-clamp-2 leading-tight font-bold">{product.name}</span>
-        {!compact && <small className="mt-0.5 block truncate text-[13px] text-muted">{sub}</small>}
+        {!compact && sub && (
+          <small className="mt-0.5 block truncate text-[13px] text-muted">{sub}</small>
+        )}
       </Link>
       <div className="mt-2 flex items-end justify-between gap-2 px-1">
         <Link href={href} className="min-w-0">
@@ -83,7 +82,12 @@ export async function ProductCard({
             {formatGel(price)}
           </b>
         </Link>
-        {!compact && <QuickAddButton productId={product.id} disabled={!inStock} icon />}
+        {!compact &&
+          (inStock ? (
+            <QuickAddButton productId={product.id} icon />
+          ) : (
+            <span className="pb-2 text-[13px] font-bold text-muted">ამოიწურა</span>
+          ))}
       </div>
     </div>
   );
