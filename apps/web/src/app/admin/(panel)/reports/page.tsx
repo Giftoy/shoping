@@ -23,7 +23,7 @@ export default async function AdminReports() {
   return (
     <div>
       <p className="text-muted">ანგარიშები</p>
-      <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">ბოლო 14 დღე</h1>
+      <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">ბოლო 14 დღე</h1>
 
       <div className="my-[18px] grid grid-cols-[repeat(auto-fit,minmax(10em,1fr))] gap-3">
         {[
@@ -35,14 +35,14 @@ export default async function AdminReports() {
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-line px-4 py-3.5">
             <small className="text-[13px] text-muted">{label}</small>
-            <b className="my-1 block font-display text-[clamp(20px,2.4vw,26px)] whitespace-nowrap">
+            <b className="my-1 block font-extrabold text-[clamp(20px,2.4vw,26px)] whitespace-nowrap">
               {value}
             </b>
           </div>
         ))}
       </div>
 
-      <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
+      <section className="min-w-0 overflow-x-auto rounded-[20px] border border-line p-[18px]">
         <h3 className="font-bold">დღიური გაყიდვები, ₾</h3>
         <div
           className="mt-4 flex h-[200px] items-end gap-1.5"
@@ -63,7 +63,7 @@ export default async function AdminReports() {
       </section>
 
       <div className="mt-4 grid gap-4 md:grid-cols-[1.3fr_1fr]">
-        <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
+        <section className="min-w-0 overflow-x-auto rounded-[20px] border border-line p-[18px]">
           <h3 className="font-bold">ბოლო შეკვეთები</h3>
           <table className="mt-2 w-full border-collapse text-sm">
             <thead>
@@ -97,7 +97,7 @@ export default async function AdminReports() {
             </tbody>
           </table>
         </section>
-        <section className="min-w-0 overflow-x-auto rounded-[18px] border border-line p-[18px]">
+        <section className="min-w-0 overflow-x-auto rounded-[20px] border border-line p-[18px]">
           <h3 className="font-bold">ტოპ პროდუქტები</h3>
           {d.top.map((t) => (
             <div key={t.name} className="mt-3">
@@ -117,8 +117,8 @@ export default async function AdminReports() {
       </div>
 
       {worst && worst.returned > 0 && (
-        <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4 rounded-[18px] bg-ink p-[18px] text-bg">
-          <div className="font-display text-[34px] font-extrabold text-white">
+        <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4 rounded-[20px] bg-ink p-[18px] text-bg">
+          <div className="text-[34px] font-extrabold text-white">
             {Math.round((worst.returned / worst.units) * 100)}%
           </div>
           <div>

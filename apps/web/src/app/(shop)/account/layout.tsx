@@ -11,7 +11,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
     { href: "/account/phone", label: "ჩემი ტელეფონი" },
     { href: "/account/profile", label: "პროფილი" },
     ...(actor.role === "admin" || actor.role === "staff"
-      ? [{ href: "/admin", label: "⚙ ადმინ პანელი" }]
+      ? [{ href: "/admin", label: "ადმინ პანელი" }]
       : []),
   ];
   return (

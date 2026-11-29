@@ -12,7 +12,7 @@ export type AdminNavItem = {
   badge?: number;
   children?: { href: string; label: string }[];
 };
-export type AdminAlert = { href: string; text: string };
+export type AdminAlert = { href: string; text: string; icon?: React.ReactNode };
 
 function useActive(items: AdminNavItem[]) {
   const path = usePathname();
@@ -191,8 +191,9 @@ export function AdminChrome({
                       <Link
                         key={a.href}
                         href={a.href as "/"}
-                        className="block rounded-xl p-3 text-[15px] hover:bg-card"
+                        className="flex items-center gap-3 rounded-xl p-3 text-[15px] hover:bg-card [&_svg]:size-5 [&_svg]:text-brand"
                       >
+                        {a.icon}
                         {a.text}
                       </Link>
                     ))

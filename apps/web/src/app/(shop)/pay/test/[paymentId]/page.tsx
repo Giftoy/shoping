@@ -23,8 +23,8 @@ export default async function TestPaymentPage({ params }: PageProps<"/pay/test/[
       <p className="rounded-full bg-sun px-3 py-1 text-sm font-bold text-[#1d0f15]">
         სატესტო რეჟიმი: ფული არ ჩამოიჭრება
       </p>
-      <h1 className="mt-6 text-3xl font-extrabold">გადახდა</h1>
-      <p className="mt-2 font-display text-4xl font-extrabold">{formatGel(payment.amount)}</p>
+      <h1 className="mt-6 text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">გადახდა</h1>
+      <p className="mt-2 text-4xl font-extrabold">{formatGel(payment.amount)}</p>
       <div className="mt-8 grid gap-3">
         <form action={simulateTestPayment.bind(null, payment.id, "paid")}>
           <Button variant="brand" className="w-full">

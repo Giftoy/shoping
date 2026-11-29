@@ -1,7 +1,6 @@
-import { Logo } from "@kokrochina/ui";
+import { buttonClass, Logo } from "@kokrochina/ui";
 import Link from "next/link";
 import {
-  IconBag,
   IconCalendar,
   IconCart,
   IconGear,
@@ -98,12 +97,7 @@ export async function Header() {
               className="relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
             >
               <span className="grid size-11 place-items-center rounded-full bg-card text-ink md:size-auto md:bg-transparent">
-                <span className="md:hidden">
-                  <IconCart />
-                </span>
-                <span className="max-md:hidden">
-                  <IconBag />
-                </span>
+                <IconCart />
               </span>
               <span className="hidden md:inline">კალათა</span>
               {badge(count)}
@@ -116,7 +110,13 @@ export async function Header() {
         <nav aria-label="კატეგორიები" className="hidden border-t border-line md:block">
           <div className="wrap flex h-14 items-center gap-1 text-[15px]">
             <details className="group relative">
-              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-brand px-4 font-bold whitespace-nowrap text-white [&::-webkit-details-marker]:hidden">
+              <summary
+                className={buttonClass(
+                  "primary",
+                  "list-none [&::-webkit-details-marker]:hidden",
+                  "md",
+                )}
+              >
                 <IconMenu /> ყველა კატეგორია
               </summary>
               <div className="absolute top-full left-0 z-30 mt-2 grid w-64 gap-0.5 rounded-2xl border border-line bg-bg p-2 shadow-xl">
@@ -134,15 +134,6 @@ export async function Header() {
               </div>
             </details>
             <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-              {categories.slice(0, 4).map((c) => (
-                <Link
-                  key={c}
-                  href={cat(c)}
-                  className="rounded-xl px-3 py-2 font-medium whitespace-nowrap hover:bg-card"
-                >
-                  {c}
-                </Link>
-              ))}
               <Link
                 href="/catalog?sale=1"
                 className="flex items-center gap-1.5 rounded-xl px-3 py-2 font-medium whitespace-nowrap text-brand hover:bg-card"

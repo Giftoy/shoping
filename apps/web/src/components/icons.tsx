@@ -213,3 +213,27 @@ export const IconHomeSolid = () => (
     <path d="M12 3 2.5 11H5v9h5v-6h4v6h5v-9h2.5z" />
   </svg>
 );
+export const IconClose = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);
+export const IconCamera = () => (
+  <svg {...base}>
+    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </svg>
+);
+export const IconImage = () => (
+  <svg {...base}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="1.8" />
+    <path d="m21 16-5-5-9 9" />
+  </svg>
+);
+export const IconAlert = () => (
+  <svg {...base}>
+    <path d="M12 3 2 20h20z" />
+    <path d="M12 10v4M12 17v.01" />
+  </svg>
+);

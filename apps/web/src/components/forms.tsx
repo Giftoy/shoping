@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@kokrochina/ui";
+import { Button, buttonClass } from "@kokrochina/ui";
 import { startTransition, useActionState } from "react";
 import type { FormState } from "@/server/result";
 
@@ -57,15 +57,10 @@ export function RowButton({
   children: React.ReactNode;
   tone?: "ink" | "brand" | "outline";
 }) {
-  const cls = {
-    ink: "bg-ink text-bg",
-    brand: "bg-brand text-white",
-    outline: "border border-line",
-  }[tone];
   return (
     <button
       type="submit"
-      className={`min-h-9 cursor-pointer rounded-full px-3.5 text-sm font-bold whitespace-nowrap ${cls}`}
+      className={buttonClass(tone === "outline" ? "secondary" : "primary", "", "sm")}
     >
       {children}
     </button>

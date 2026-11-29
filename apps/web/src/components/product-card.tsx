@@ -40,7 +40,7 @@ export async function ProductCard({
   const inStock = product.variants.some((v) => v.stock > 0);
   const sub = product.deviceModelId
     ? [product.variants[0]?.label, product.brand].filter(Boolean).join(" · ")
-    : product.brand
+    : product.brand && product.brand !== "კოკროჭინა"
       ? `${product.brand} · ${product.category}`
       : product.category;
 

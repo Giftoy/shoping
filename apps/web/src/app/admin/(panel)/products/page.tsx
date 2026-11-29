@@ -1,6 +1,6 @@
 import { adminListProducts, adminProductCounts } from "@kokrochina/api";
 import { getDb } from "@kokrochina/db";
-import { buttonClass } from "@kokrochina/ui";
+import { buttonClass, chipClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductHelp } from "@/components/admin/help";
@@ -52,11 +52,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
     const on = kind === k && !low;
     const href = `/admin/products${k ? `?kind=${k}` : ""}`;
     return (
-      <Link
-        href={href as "/"}
-        aria-current={on ? "page" : undefined}
-        className={`inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-bold whitespace-nowrap ${on ? "bg-brand text-white" : "border border-line"}`}
-      >
+      <Link href={href as "/"} aria-current={on ? "page" : undefined} className={chipClass(on)}>
         {label} ({n})
       </Link>
     );
@@ -82,10 +78,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
           {tab(undefined, "ყველა", counts.all)}
           {tab("phone", "ტელეფონები", counts.phones)}
           {tab("accessory", "აქსესუარები", counts.accessories)}
-          <Link
-            href="/admin/products?stock=low"
-            className={`inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-bold whitespace-nowrap ${low ? "bg-brand text-white" : "border border-line"}`}
-          >
+          <Link href="/admin/products?stock=low" className={chipClass(low)}>
             მცირე მარაგი
           </Link>
         </div>

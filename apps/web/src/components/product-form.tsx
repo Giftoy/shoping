@@ -1,5 +1,7 @@
 "use client";
+import { chipClass } from "@kokrochina/ui";
 import { useState } from "react";
+import { IconClose } from "@/components/icons";
 import { createProductAction } from "@/server/admin-actions";
 import { ActionForm, field, labelCls } from "./forms";
 import { appendPhotos, PhotoPicker, type PickedPhoto } from "./photo-picker";
@@ -68,7 +70,7 @@ export function ProductForm({
                 setKind(k);
                 setVariants(k === "phone" ? [{ key: 0 }, { key: 1 }, { key: 2 }] : [{ key: 0 }]);
               }}
-              className={`min-h-12 cursor-pointer rounded-xl border font-bold ${kind === k ? "border-brand bg-lav text-brand" : "border-line"}`}
+              className={chipClass(kind === k, "min-h-11 justify-center text-[15px]")}
             >
               {k === "phone" ? "ტელეფონი" : "აქსესუარი"}
             </button>
@@ -315,7 +317,7 @@ export function ProductForm({
                 onClick={() => setVariants((vs) => vs.filter((x) => x.key !== v.key))}
                 className="size-9 cursor-pointer rounded-full border border-line disabled:opacity-30"
               >
-                ✕
+                <IconClose />
               </button>
             </div>
           ))}

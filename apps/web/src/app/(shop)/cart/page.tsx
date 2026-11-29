@@ -16,7 +16,9 @@ export default async function CartPage() {
   if (summary.itemCount === 0) {
     return (
       <div className="wrap py-20 text-center">
-        <h1 className="text-3xl font-extrabold">კალათა ცარიელია</h1>
+        <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+          კალათა ცარიელია
+        </h1>
         <Link href="/catalog" className={buttonClass("brand", "mt-6")}>
           ნახე კატალოგი
         </Link>
@@ -29,7 +31,9 @@ export default async function CartPage() {
   return (
     <div className="wrap grid max-w-5xl gap-8 py-[clamp(20px,4vw,48px)] md:grid-cols-[1.4fr_1fr]">
       <div>
-        <h1 className="text-[clamp(26px,4vw,40px)] font-extrabold">კალათა ({summary.itemCount})</h1>
+        <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+          კალათა ({summary.itemCount})
+        </h1>
         <ul className="mt-4 grid gap-3">
           {summary.lines.map((l) => {
             const v = variants.find((x) => x.id === l.variantId);

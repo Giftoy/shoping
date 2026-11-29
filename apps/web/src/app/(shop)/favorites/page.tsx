@@ -13,7 +13,7 @@ export default async function FavoritesPage() {
   const products = ids.flatMap((id) => all.find((p) => p.id === id) ?? []);
   return (
     <div className="wrap py-[clamp(24px,4vw,52px)]">
-      <h1 className="mb-5 text-[clamp(28px,4vw,44px)] font-extrabold">რჩეულები</h1>
+      <h1 className="mb-5 text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">რჩეულები</h1>
       {products.length ? (
         <ProductGrid>
           {products.map((p) => (

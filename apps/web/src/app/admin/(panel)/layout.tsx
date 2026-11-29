@@ -3,6 +3,7 @@ import { getDb } from "@kokrochina/db";
 import type { AdminNavItem } from "@/components/admin/chrome";
 import { type AdminAlert, AdminChrome } from "@/components/admin/chrome";
 import {
+  IconAlert,
   IconBox,
   IconCart,
   IconChart,
@@ -28,12 +29,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (stats.toPack && can(actor, "orders"))
     alerts.push({
       href: "/admin/orders?status=paid",
-      text: `📦 ${stats.toPack} შეკვეთა ელოდება შეფუთვას`,
+      icon: <IconBox />,
+      text: `${stats.toPack} შეკვეთა ელოდება შეფუთვას`,
     });
   if (stats.lowStock && can(actor, "products"))
     alerts.push({
       href: "/admin/products?stock=low",
-      text: `⚠️ ${stats.lowStock} ვარიანტს მცირე მარაგი აქვს`,
+      icon: <IconAlert />,
+      text: `${stats.lowStock} ვარიანტს მცირე მარაგი აქვს`,
     });
 
   const all: (AdminNavItem & { area?: Parameters<typeof can>[1] })[] = [

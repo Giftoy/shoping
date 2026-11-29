@@ -1,5 +1,6 @@
 "use client";
 import { formatGel } from "@kokrochina/core";
+import { buttonClass } from "@kokrochina/ui";
 import { useActionState, useRef, useState } from "react";
 import {
   IconBank,
@@ -245,11 +246,7 @@ export function CheckoutForm({
             />
           </label>
         )}
-        <button
-          type="button"
-          onClick={next}
-          className="mt-2 min-h-12 cursor-pointer rounded-full bg-brand font-bold text-white"
-        >
+        <button type="button" onClick={next} className={buttonClass("primary", "mt-2")}>
           გადახდა →
         </button>
       </div>
@@ -275,13 +272,9 @@ export function CheckoutForm({
         ))}
         <div className="mt-2 flex items-center justify-between rounded-2xl bg-card p-4">
           <span className="text-muted">გადასახდელი</span>
-          <b className="font-display text-2xl">{formatGel(total)}</b>
+          <b className="font-extrabold text-2xl">{formatGel(total)}</b>
         </div>
-        <button
-          type="button"
-          onClick={next}
-          className="min-h-12 cursor-pointer rounded-full bg-brand font-bold text-white"
-        >
+        <button type="button" onClick={next} className={buttonClass("primary")}>
           შემდეგი →
         </button>
       </div>
@@ -315,18 +308,14 @@ export function CheckoutForm({
         </dl>
         <div className="flex items-center justify-between rounded-2xl bg-card p-4">
           <span className="text-muted">სულ</span>
-          <b className="font-display text-2xl">{formatGel(total)}</b>
+          <b className="font-extrabold text-2xl">{formatGel(total)}</b>
         </div>
         {state?.error && (
           <p role="alert" className="rounded-xl bg-sale/10 px-3.5 py-3 text-[15px] text-sale">
             {state.error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="min-h-12 cursor-pointer rounded-full bg-brand font-bold text-white disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={buttonClass("primary")}>
           {pending ? "ვაფორმებ…" : "შეკვეთის დადასტურება ✓"}
         </button>
       </div>

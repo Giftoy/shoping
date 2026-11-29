@@ -1,6 +1,6 @@
 "use client";
 import { formatGel } from "@kokrochina/core";
-import { DeviceArt } from "@kokrochina/ui";
+import { buttonClass, DeviceArt } from "@kokrochina/ui";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ActionForm, field, labelCls } from "@/components/forms";
@@ -139,7 +139,7 @@ function QuickEdit({ r, onClose }: { r: ProductRow; onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-bold"
+          className={buttonClass("secondary", "mt-2 w-full", "md")}
         >
           დახურვა
         </button>
@@ -239,7 +239,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
             type="button"
             disabled={pending}
             onClick={() => bulk("delete")}
-            className="min-h-10 cursor-pointer rounded-full bg-brand px-3.5 text-sm font-bold text-white"
+            className={buttonClass("primary", "", "sm")}
           >
             წაშლა
           </button>
@@ -329,7 +329,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
         {rows.map((r) => (
           <li
             key={r.id}
-            className={`rounded-[18px] border p-3 ${picked.has(r.id) ? "border-brand bg-blush/30" : "border-line"}`}
+            className={`rounded-[20px] border p-3 ${picked.has(r.id) ? "border-brand bg-blush/30" : "border-line"}`}
           >
             <div className="flex items-start gap-3">
               <input

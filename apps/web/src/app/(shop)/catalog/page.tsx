@@ -1,3 +1,4 @@
+import { buttonClass, chipClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
@@ -49,8 +50,7 @@ const SORTS = [
   { value: "new", label: "ჯერ ახალი" },
 ];
 
-const pill = (on: boolean) =>
-  `inline-flex min-h-9 flex-1 items-center justify-center rounded-full border px-1.5 text-xs font-medium md:min-h-10 md:px-3.5 md:text-sm whitespace-nowrap ${on ? "border-brand bg-lav font-bold text-brand" : "border-line bg-bg"}`;
+const pill = (on: boolean) => chipClass(on, "flex-1 justify-center px-2");
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -111,16 +111,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <span className="truncate">{title}</span>
       </nav>
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
-        <h1 className="truncate text-[clamp(21px,4.4vw,44px)] font-extrabold">{title}</h1>
+        <h1 className="truncate text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+          {title}
+        </h1>
         <span className="shrink-0 text-sm text-muted">{products.length} პროდუქტი</span>
       </div>
 
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-extrabold md:text-xl">კატეგორიები</h2>
-        <Link href="/catalog" className="text-[13px] font-bold text-brand">
-          ყველა კატეგორია →
-        </Link>
-      </div>
+      <h2 className="mb-3 text-lg font-extrabold md:text-xl">კატეგორიები</h2>
       <div className="-mx-[max(4vw,16px)] mb-5 flex snap-x scroll-px-[max(4vw,16px)] gap-2.5 overflow-x-auto px-[max(4vw,16px)] pb-1 [scrollbar-width:none]">
         {[null, ...categories].map((c) => {
           const on = (sp.category ?? null) === c;
@@ -142,7 +139,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
       <div className="mb-4 flex items-center justify-between gap-3">
         <details className="group relative">
-          <summary className="relative flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-2xl border border-line bg-bg px-3.5 text-[13px] font-bold shadow-[0_2px_10px_rgba(30,20,70,.04)] [&::-webkit-details-marker]:hidden">
+          <summary
+            className={buttonClass(
+              "secondary",
+              "relative list-none [&::-webkit-details-marker]:hidden",
+              "md",
+            )}
+          >
             <IconFilter /> ფილტრი
             {filters > 0 && (
               <b className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-brand text-xs text-white">

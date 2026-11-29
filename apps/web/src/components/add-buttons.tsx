@@ -1,6 +1,6 @@
 "use client";
 import { formatGel } from "@kokrochina/core";
-import { Button } from "@kokrochina/ui";
+import { Button, buttonClass } from "@kokrochina/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { IconCalendar } from "@/components/icons";
@@ -119,7 +119,7 @@ export function BuyBox({
           type="button"
           disabled={!selected || pending}
           onClick={() => add(() => router.push("/checkout?pay=installment"))}
-          className="mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink font-bold disabled:opacity-50"
+          className={buttonClass("secondary", "mt-2 w-full")}
         >
           <IconCalendar /> განვადებით ყიდვა
         </button>

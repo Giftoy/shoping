@@ -18,7 +18,7 @@ export function DevicePicker({
         value={current ?? ""}
         disabled={pending}
         onChange={(e) => start(() => setDeviceAction(e.target.value))}
-        className="min-h-10 cursor-pointer rounded-full border border-line bg-bg px-3.5"
+        className="min-h-11 cursor-pointer rounded-full border border-line bg-bg px-4 text-[15px] font-bold"
       >
         {!current && <option value="">აირჩიე შენი ტელეფონი…</option>}
         {models.map((m) => (

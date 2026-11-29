@@ -3,7 +3,7 @@ import { Logo } from "@kokrochina/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { IconChevron, IconMenu } from "@/components/icons";
+import { IconChevron, IconClose, IconMenu } from "@/components/icons";
 
 /** Phone menu behind the ☰ button: categories and shop links. */
 export function ShopMenu({
@@ -53,7 +53,7 @@ export function ShopMenu({
                 aria-label="დახურვა"
                 className="grid size-10 cursor-pointer place-items-center rounded-full text-xl"
               >
-                ✕
+                <IconClose />
               </button>
             </div>
             <p className="px-3 pb-1 text-sm font-bold text-muted">კატეგორიები</p>

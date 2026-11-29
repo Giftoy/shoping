@@ -19,7 +19,7 @@ export function LinkSelect({
   const router = useRouter();
   return (
     <label
-      className={`relative flex min-h-9 min-w-0 items-center gap-1.5 rounded-full border border-line bg-bg pr-8 pl-3 text-xs md:min-h-11 md:text-sm [&_svg]:shrink-0 font-medium shadow-[0_2px_10px_rgba(30,20,70,.04)] focus-within:border-brand/60 ${className}`}
+      className={`relative flex min-h-11 min-w-0 items-center gap-2 rounded-full border border-line bg-bg pr-9 pl-4 text-sm [&_svg]:size-[18px] [&_svg]:shrink-0 font-bold focus-within:border-brand/60 ${className}`}
     >
       {icon}
       <select

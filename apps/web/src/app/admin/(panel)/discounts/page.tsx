@@ -44,7 +44,7 @@ export default async function AdminDiscounts({ searchParams }: PageProps<"/admin
           return (
             <li
               key={p.id}
-              className="flex min-w-0 flex-wrap items-center gap-3 rounded-[18px] border border-line p-3"
+              className="flex min-w-0 flex-wrap items-center gap-3 rounded-[20px] border border-line p-3"
             >
               <span className="block size-14 shrink-0 overflow-hidden rounded-xl bg-card">
                 <ProductVisual product={p} />

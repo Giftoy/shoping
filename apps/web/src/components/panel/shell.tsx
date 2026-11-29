@@ -33,14 +33,14 @@ export function PageHead({
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         {sub && <p className="text-muted">{sub}</p>}
-        <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{title}</h1>
+        <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">{title}</h1>
       </div>
       {action}
     </div>
   );
 }
 
-export const card = "rounded-[18px] border border-line p-[18px]";
+export const card = "rounded-[20px] border border-line p-[18px]";
 export const th = "border-b border-line py-2 pr-3 text-left font-medium text-muted";
 export const td = "border-b border-line py-2.5 pr-3 align-middle";
 

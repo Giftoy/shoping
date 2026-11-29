@@ -1,3 +1,4 @@
+import { buttonClass } from "@kokrochina/ui";
 /** GET search + status filter for admin lists (plain form, works without JS). */
 export function ListFilter({
   action,
@@ -34,10 +35,7 @@ export function ListFilter({
           ))}
         </select>
       )}
-      <button
-        type="submit"
-        className="min-h-11 cursor-pointer rounded-full bg-brand px-5 font-bold text-white"
-      >
+      <button type="submit" className={buttonClass("primary", "", "md")}>
         ძებნა
       </button>
     </form>

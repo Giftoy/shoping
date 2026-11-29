@@ -42,7 +42,7 @@ export default async function MyOrdersPage() {
                 <p className="text-[15px] text-muted">
                   {items.map((i) => `${i.productName} (${i.label})`).join(", ")}
                 </p>
-                <p className="font-display font-bold">{formatGel(o.total)}</p>
+                <p className="font-extrabold">{formatGel(o.total)}</p>
               </Link>
             );
           })}

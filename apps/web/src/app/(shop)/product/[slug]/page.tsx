@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/add-buttons";
 import { Gallery } from "@/components/gallery";
+import { IconTruck } from "@/components/icons";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { FavButton } from "@/components/shop-buttons";
 import { readFavorites } from "@/lib/cart";
@@ -120,7 +121,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             {warranty && ` · ${warranty}`}
           </small>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-[clamp(26px,3.4vw,38px)] font-extrabold">{product.name}</h1>
+            <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+              {product.name}
+            </h1>
             <FavButton
               productId={product.id}
               on={favs.includes(product.id)}
@@ -189,7 +192,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           {product.sameDay && (
             <div className="mt-2.5 rounded-2xl border border-line p-3.5 text-[15px]">
-              <b className="block">🚚 {shop.courierNote}</b>
+              <b className="flex items-center gap-2 text-brand [&_svg]:size-5">
+                <IconTruck /> <span className="text-ink">{shop.courierNote}</span>
+              </b>
               <small className="text-[13px] text-muted">
                 კურიერი {formatGel(shop.deliveryFee)}
                 {shop.freeDeliveryFrom > 0 && ` · უფასო ${formatGel(shop.freeDeliveryFrom)}-დან`}

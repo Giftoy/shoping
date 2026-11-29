@@ -1,6 +1,7 @@
 import { adminListOrders, adminStats, can } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
+import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductHelp } from "@/components/admin/help";
@@ -56,25 +57,19 @@ export default async function AdminHome() {
     <div className="grid gap-6">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[clamp(22px,2.6vw,28px)] font-extrabold">
+          <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
             გამარჯობა{name ? `, ${name}` : ""}
           </h1>
           <p className="mt-0.5 text-muted">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {can(actor, "products") && (
-            <Link
-              href="/admin/products/new"
-              className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-white"
-            >
+            <Link href="/admin/products/new" className={buttonClass("primary", "", "md")}>
               + პროდუქტის დამატება
             </Link>
           )}
           {can(actor, "orders") && (
-            <Link
-              href="/admin/orders?status=paid"
-              className="inline-flex min-h-11 items-center rounded-full border border-line bg-bg px-5 font-bold text-ink"
-            >
+            <Link href="/admin/orders?status=paid" className={buttonClass("secondary", "", "md")}>
               შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
             </Link>
           )}

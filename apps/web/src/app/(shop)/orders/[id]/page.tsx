@@ -1,7 +1,7 @@
 import { getOrder, getShopSettings, toAppError } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
-import { Button } from "@kokrochina/ui";
+import { Button, buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,11 +43,13 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   return (
     <div className="wrap max-w-3xl py-[clamp(24px,4vw,52px)]">
       {placed && (fresh || order.status === "paid") ? (
-        <div className="grid justify-items-center rounded-[28px] bg-card px-4 py-8 text-center">
+        <div className="grid justify-items-center rounded-[24px] bg-card px-4 py-8 text-center">
           <span className="grid size-20 place-items-center rounded-[24px] bg-brand text-white shadow-lg [&_svg]:size-10">
             <IconBag />
           </span>
-          <h1 className="mt-4 text-[clamp(26px,4vw,40px)] font-extrabold">შეკვეთა მიღებულია!</h1>
+          <h1 className="mt-4 text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+            შეკვეთა მიღებულია!
+          </h1>
           <p className="mt-1 text-muted">
             შეკვეთის ნომერი: <b className="text-ink">#{order.number}</b>
           </p>
@@ -68,16 +70,10 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
             </div>
           )}
           <div className="mt-5 grid w-full max-w-sm gap-2">
-            <a
-              href="#details"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand font-bold text-white"
-            >
+            <a href="#details" className={buttonClass("primary")}>
               შეკვეთის დეტალები
             </a>
-            <Link
-              href="/"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-line font-bold"
-            >
+            <Link href="/" className={buttonClass("secondary")}>
               მთავარ გვერდზე დაბრუნება
             </Link>
           </div>
@@ -85,7 +81,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
       ) : (
         <>
           <p className="text-muted">შეკვეთა #{order.number}</p>
-          <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">
+          <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
             {STATUS[order.status] ?? order.status}
           </h1>
         </>
@@ -97,7 +93,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         </form>
       )}
 
-      <section id="details" className="mt-8 scroll-mt-28 rounded-[18px] border border-line p-4">
+      <section id="details" className="mt-8 scroll-mt-28 rounded-[20px] border border-line p-4">
         {order.items.map((i) => (
           <div key={i.id} className="mt-2 flex justify-between gap-3 text-[15px] first:mt-0">
             <span>
@@ -109,7 +105,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         ))}
       </section>
 
-      <div className="mt-6 grid gap-1 rounded-[18px] bg-card p-4 text-[15px]">
+      <div className="mt-6 grid gap-1 rounded-[20px] bg-card p-4 text-[15px]">
         <div className="flex justify-between">
           <span>ნივთები</span>
           <span>{formatGel(order.subtotal)}</span>
@@ -129,7 +125,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         )}
         <div className="mt-2 flex justify-between border-t border-line pt-2 font-bold">
           <span>სულ</span>
-          <span className="font-display">{formatGel(order.total)}</span>
+          <span className="font-extrabold">{formatGel(order.total)}</span>
         </div>
         <p className="mt-2 text-sm text-muted">
           {order.customerName} · {order.phone} · {order.address}

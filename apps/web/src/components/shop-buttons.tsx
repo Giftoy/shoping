@@ -1,4 +1,5 @@
 "use client";
+import { buttonClass } from "@kokrochina/ui";
 import { useOptimistic, useState, useTransition } from "react";
 import { IconCart, IconHeart } from "@/components/icons";
 import { quickAddAction, toggleFavoriteAction } from "@/lib/actions";
@@ -78,7 +79,7 @@ export function QuickAddButton({
           setState((await quickAddAction(productId)) ? "added" : "out");
         })
       }
-      className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-bold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted [&_svg]:size-[18px]"
+      className={buttonClass("primary", "w-full", "md")}
     >
       <IconCart />
       {disabled || state === "out"

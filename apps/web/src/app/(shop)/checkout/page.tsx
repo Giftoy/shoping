@@ -19,7 +19,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   return (
     <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.3fr_1fr] max-w-5xl">
       <div>
-        <h1 className="mb-5 text-[clamp(26px,4vw,40px)] font-extrabold">შეკვეთის გაფორმება</h1>
+        <h1 className="mb-5 text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+          შეკვეთის გაფორმება
+        </h1>
         <CheckoutForm
           idempotencyKey={crypto.randomUUID()}
           defaults={{ name: session?.user.name }}
@@ -28,7 +30,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           initialPay={pay === "installment" && shop.installmentEnabled ? "installment" : undefined}
         />
       </div>
-      <aside className="h-fit rounded-[18px] border border-line p-5">
+      <aside className="h-fit rounded-[20px] border border-line p-5">
         <h2 className="mb-3 font-bold">შეკვეთა</h2>
         {summary.lines.map((l) => (
           <div key={l.variantId} className="flex justify-between gap-3 text-[15px]">

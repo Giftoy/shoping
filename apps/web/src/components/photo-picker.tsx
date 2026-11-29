@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { IconCamera, IconClose, IconImage } from "@/components/icons";
 import { toWebp } from "./image-upload";
 
 export type PickedPhoto = { key: number; file: File; url: string; width: number; height: number };
@@ -64,7 +65,7 @@ export function PhotoPicker({
 
   const full = photos.length >= max;
   const btn =
-    "flex min-h-12 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-3 font-bold disabled:opacity-50";
+    "flex min-h-12 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-2 rounded-full border border-dashed border-brand/40 bg-lav px-4 font-bold text-brand disabled:opacity-50 [&_svg]:size-[18px]";
 
   return (
     <div className="grid gap-2">
@@ -116,7 +117,7 @@ export function PhotoPicker({
                 aria-label="ფოტოს წაშლა"
                 className="absolute top-1 right-1 grid size-8 cursor-pointer place-items-center rounded-full bg-bg/90 font-bold"
               >
-                ✕
+                <IconClose />
               </button>
             </li>
           ))}
@@ -129,7 +130,7 @@ export function PhotoPicker({
           onClick={() => camera.current?.click()}
           className={btn}
         >
-          📷 კამერა
+          <IconCamera /> კამერა
         </button>
         <button
           type="button"
@@ -137,7 +138,7 @@ export function PhotoPicker({
           onClick={() => gallery.current?.click()}
           className={btn}
         >
-          🖼 გალერეა
+          <IconImage /> გალერეა
         </button>
       </div>
       <small className="text-muted">
