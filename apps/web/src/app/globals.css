@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@molo/ui/tokens.css";
+@source "../../../../packages/ui/src";
+
+:root {
+  color-scheme: light dark;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.12] tracking-[-0.01em] text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[1240px] px-[max(4vw,16px)];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
