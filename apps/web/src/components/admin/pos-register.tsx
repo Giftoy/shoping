@@ -1,28 +1,56 @@
 "use client";
 import type { RegisterItem } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
-import { type ArtKind, buttonClass, chipClass, DeviceArt } from "@kokrochina/ui";
+import { type ArtKind, buttonClass, DeviceArt } from "@kokrochina/ui";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { CategoryIcon } from "@/components/category-icon";
 import { IconCard, IconCash, IconClose, IconSearch } from "@/components/icons";
 import { type SaleResult, storeSaleAction } from "@/server/pos-actions";
 
 type Payment = "cash" | "tbc" | "bog";
 const PAYMENTS: { id: Payment; label: string; icon: React.ReactNode }[] = [
-  { id: "cash", label: "ნაღდი", icon: <IconCash /> },
-  { id: "tbc", label: "TBC", icon: <IconCard /> },
-  { id: "bog", label: "საქ. ბანკი", icon: <IconCard /> },
+  { id: "cash", label: "ნაღდით", icon: <IconCash /> },
+  { id: "tbc", label: "TBC ბარათით", icon: <IconCard /> },
+  { id: "bog", label: "საქართველოს ბანკით", icon: <IconCard /> },
 ];
 
 const newKey = () => `pos-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** Register: tap items to add, pick how the customer paid, sell. */
-export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOnly?: boolean }) {
+type DemoSale = { number: string; total: number; payment: Payment; sold: Record<string, number> };
+const DEMO_KEY = "kk_pos_demo";
+
+export function PosRegister({
+  items: fromServer,
+  readOnly,
+}: {
+  items: RegisterItem[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
+  // Demo account: sales are simulated in this browser tab and never reach the database.
+  const [demo, setDemo] = useState<DemoSale[]>([]);
+  useEffect(() => {
+    if (!readOnly) return;
+    try {
+      setDemo(JSON.parse(sessionStorage.getItem(DEMO_KEY) ?? "[]"));
+    } catch {}
+  }, [readOnly]);
+  const items = useMemo(
+    () =>
+      fromServer
+        .map((i) => ({
+          ...i,
+          stock: i.stock - demo.reduce((s, d) => s + (d.sold[i.variantId] ?? 0), 0),
+        }))
+        .filter((i) => i.stock > 0),
+    [fromServer, demo],
+  );
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [payment, setPayment] = useState<Payment | null>(null);
+  const [paying, setPaying] = useState<Payment | null>(null);
   const [discount, setDiscount] = useState("");
   const [phone, setPhone] = useState("");
   const [open, setOpen] = useState(false);
@@ -52,9 +80,26 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
     });
   };
 
-  const sell = () =>
+  const sell = (payment: Payment) =>
     start(async () => {
-      if (!payment) return;
+      setPaying(payment);
+      if (readOnly) {
+        const sale: DemoSale = {
+          number: `დემო-${demo.length + 1}`,
+          total,
+          payment,
+          sold: Object.fromEntries(lines.map((i) => [i.variantId, cart[i.variantId] ?? 0])),
+        };
+        const next = [sale, ...demo];
+        setDemo(next);
+        sessionStorage.setItem(DEMO_KEY, JSON.stringify(next));
+        setResult({ ok: true, number: null, total, label: sale.number });
+        setCart({});
+        setDiscount("");
+        setPhone("");
+        setOpen(false);
+        return;
+      }
       const res = await storeSaleAction({
         items: lines.map((i) => ({ variantId: i.variantId, quantity: cart[i.variantId] ?? 0 })),
         payment,
@@ -65,7 +110,6 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
       setResult(res);
       if (res.ok) {
         setCart({});
-        setPayment(null);
         setDiscount("");
         setPhone("");
         setKey(newKey());
@@ -113,48 +157,34 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <label className="grid min-w-0 gap-1 text-sm font-bold">
-          ფასდაკლება, ₾
-          <input
-            value={discount}
-            onChange={(e) => setDiscount(e.target.value)}
-            inputMode="decimal"
-            placeholder="0"
-            className={`${input} w-full min-w-0`}
-          />
-        </label>
-        <label className="grid min-w-0 gap-1 text-sm font-bold">
-          მყიდველის ტელ.
-          <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            inputMode="tel"
-            placeholder="5XX XX XX XX"
-            className={`${input} w-full min-w-0`}
-          />
-        </label>
-      </div>
-      <div>
-        <p className="mb-2 text-sm font-bold">გადახდა</p>
-        <div className="grid grid-cols-3 gap-2">
-          {PAYMENTS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPayment(p.id)}
-              aria-pressed={payment === p.id}
-              className={`grid min-h-16 cursor-pointer place-items-center gap-1 rounded-2xl border px-2 py-2 text-sm font-bold ${
-                payment === p.id ? "border-brand bg-lav text-brand" : "border-line"
-              }`}
-            >
-              {p.icon}
-              {p.label}
-            </button>
-          ))}
+      <details className="rounded-2xl bg-card px-4 py-3" open={Boolean(discount || phone)}>
+        <summary className="cursor-pointer list-none text-[15px] font-bold text-muted [&::-webkit-details-marker]:hidden">
+          + ფასდაკლება ან მყიდველის ტელეფონი (არასავალდებულო)
+        </summary>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <label className="grid min-w-0 gap-1 text-sm font-bold">
+            ფასდაკლება, ₾
+            <input
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              inputMode="decimal"
+              placeholder="0"
+              className={`${input} w-full min-w-0`}
+            />
+          </label>
+          <label className="grid min-w-0 gap-1 text-sm font-bold">
+            ტელეფონი
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              inputMode="tel"
+              placeholder="5XX XX XX XX"
+              className={`${input} w-full min-w-0`}
+            />
+          </label>
         </div>
-      </div>
-      <div className="grid gap-1 border-t border-line pt-3">
+      </details>
+      <div className="grid gap-1">
         {off > 0 && (
           <p className="flex justify-between text-muted">
             <span>ჯამი</span>
@@ -175,17 +205,29 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
       {result && !result.ok && (
         <p className="rounded-xl bg-sale/10 p-3 text-[15px] text-sale">{result.error}</p>
       )}
-      <button
-        type="button"
-        onClick={sell}
-        disabled={!lines.length || !payment || pending || readOnly}
-        className={buttonClass("primary", "w-full")}
-      >
-        {pending ? "ვინახავ…" : payment ? `გაყიდვა · ${formatGel(total)}` : "აირჩიე გადახდის ტიპი"}
-      </button>
       {readOnly && (
-        <p className="text-center text-sm text-muted">დემო რეჟიმში გაყიდვა არ ინახება.</p>
+        <p className="rounded-2xl bg-[#fff1c9] p-3 text-sm text-[#7a5600]">
+          დემო რეჟიმი: გაყიდვა სიმულაციაა, მარაგი და ბაზა არ იცვლება.
+        </p>
       )}
+      <div className="grid gap-2">
+        <p className="text-sm font-bold text-muted">როგორ გადაიხადა? დააჭირე და გაიყიდება:</p>
+        {PAYMENTS.map((p, n) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => sell(p.id)}
+            disabled={!lines.length || pending}
+            className={buttonClass(n === 0 ? "primary" : "secondary", "w-full justify-between")}
+          >
+            <span className="flex items-center gap-2">
+              {p.icon}
+              {pending && paying === p.id ? "ვინახავ…" : p.label}
+            </span>
+            <span>{formatGel(total)}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 
@@ -194,7 +236,7 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
       <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         {result?.ok && (
           <p className="flex items-center justify-between gap-3 rounded-2xl bg-ok/10 p-3.5 font-bold text-ok">
-            ✓ გაყიდულია · #{result.number} · {formatGel(result.total)}
+            ✓ გაყიდულია · {result.label ?? `#${result.number}`} · {formatGel(result.total)}
             <button
               type="button"
               onClick={() => setResult(null)}
@@ -205,6 +247,24 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
             </button>
           </p>
         )}
+        {readOnly && demo.length > 0 && (
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-card p-3 text-center text-sm">
+            <p className="col-span-3 text-left font-bold">
+              დემო სალარო · {demo.length} გაყიდვა ·{" "}
+              {formatGel(demo.reduce((s, d) => s + d.total, 0))}
+            </p>
+            {PAYMENTS.map((p) => (
+              <p key={p.id} className="rounded-xl bg-bg p-2">
+                <small className="block text-muted">{p.label}</small>
+                <b>
+                  {formatGel(
+                    demo.filter((d) => d.payment === p.id).reduce((s, d) => s + d.total, 0),
+                  )}
+                </b>
+              </p>
+            ))}
+          </div>
+        )}
         <label className="flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2.5">
           <IconSearch />
           <input
@@ -214,23 +274,30 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
             placeholder="ნივთის ძებნა…"
             className="w-full min-w-0 bg-transparent text-base outline-none"
           />
-        </label>
-        <div className="-mx-[max(3vw,16px)] flex gap-2 overflow-x-auto px-[max(3vw,16px)] [scrollbar-width:none]">
-          <button
-            type="button"
-            onClick={() => setCat(null)}
-            className={chipClass(!cat, "shrink-0")}
-          >
-            ყველა
-          </button>
-          {cats.map((c) => (
+          {q && (
             <button
-              key={c}
+              type="button"
+              onClick={() => setQ("")}
+              aria-label="გასუფთავება"
+              className="cursor-pointer text-muted"
+            >
+              <IconClose />
+            </button>
+          )}
+        </label>
+        <div className="-mx-[max(3vw,16px)] flex gap-2 overflow-x-auto px-[max(3vw,16px)] pb-1 [scrollbar-width:none]">
+          {[null, ...cats].map((c) => (
+            <button
+              key={c ?? "all"}
               type="button"
               onClick={() => setCat(c)}
-              className={chipClass(cat === c, "shrink-0")}
+              aria-pressed={cat === c}
+              className={`grid w-[96px] shrink-0 cursor-pointer place-items-center gap-1 rounded-2xl border px-1.5 py-3 text-center text-[13px] leading-tight font-bold ${
+                cat === c ? "border-brand bg-lav text-brand" : "border-transparent bg-card"
+              }`}
             >
-              {c}
+              <CategoryIcon name={c} />
+              {c ?? "ყველა"}
             </button>
           ))}
         </div>
@@ -287,7 +354,7 @@ export function PosRegister({ items, readOnly }: { items: RegisterItem[]; readOn
             className={buttonClass("primary", "w-full justify-between")}
           >
             <span>{count} ნივთი</span>
-            <span>გადახდა · {formatGel(total)}</span>
+            <span>გადახდა · {formatGel(total)} →</span>
           </button>
         </div>
       )}

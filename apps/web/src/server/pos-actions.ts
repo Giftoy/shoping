@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getActor } from "./actor";
 
 export type SaleResult =
-  | { ok: true; number: number | null; total: number }
+  | { ok: true; number: number | null; total: number; label?: string }
   | { ok: false; error: string };
 
 /** Register "sell" button. */
