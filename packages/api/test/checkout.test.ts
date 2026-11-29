@@ -7,8 +7,8 @@ describe.skipIf(!hasDb)("checkout", () => {
   beforeEach(reseed);
 
   it("creates one order, decrements stock and applies trade-in", async () => {
-    const phone = await variant("nova-12-pro", "256 GB");
-    const glass = await variant("glass-nova-12-pro");
+    const phone = await variant("iphone-17-pro", "256 GB");
+    const glass = await variant("glass-iphone-17-pro");
     const before = [await stockOf(phone.id), await stockOf(glass.id)];
 
     const res = await placeOrder(db, null, {
@@ -18,7 +18,7 @@ describe.skipIf(!hasDb)("checkout", () => {
         { variantId: phone.id, quantity: 1 },
         { variantId: glass.id, quantity: 2 },
       ],
-      tradeIn: { model: "nova-11", storage: 128, condition: "good" },
+      tradeIn: { model: "iphone-16", storage: 128, condition: "good" },
     });
 
     expect(res.created).toBe(true);
@@ -27,9 +27,9 @@ describe.skipIf(!hasDb)("checkout", () => {
       with: { items: true, tradeIns: true },
     });
     expect(order?.items).toHaveLength(2);
-    expect(order?.subtotal).toBe(289900 + 2 * 3500);
-    expect(order?.tradeInCredit).toBe(76500);
-    expect(order?.total).toBe(289900 + 7000 - 76500);
+    expect(order?.subtotal).toBe(429900 + 2 * 3900);
+    expect(order?.tradeInCredit).toBe(127500);
+    expect(order?.total).toBe(429900 + 7800 - 127500);
     expect(order?.phone).toBe("599123456");
     expect(order?.tradeIns[0]?.status).toBe("scheduled");
     expect(await stockOf(phone.id)).toBe((before[0] ?? 0) - 1);
@@ -49,7 +49,7 @@ describe.skipIf(!hasDb)("checkout", () => {
   });
 
   it("rejects out-of-stock carts without touching stock", async () => {
-    const a = await variant("pods-air");
+    const a = await variant("airpods-pro-2");
     const b = await variant("powerbank-20k");
     await setStockRaw(a.id, 1);
     const stockB = await stockOf(b.id);
@@ -68,7 +68,7 @@ describe.skipIf(!hasDb)("checkout", () => {
   });
 
   it("never oversells the last unit under concurrency", async () => {
-    const v = await variant("orbi-watch-3");
+    const v = await variant("galaxy-watch-8");
     await setStockRaw(v.id, 1);
     const attempts = await Promise.allSettled(
       Array.from({ length: 5 }, () =>
@@ -93,7 +93,7 @@ describe.skipIf(!hasDb)("checkout", () => {
         ...checkoutBase,
         idempotencyKey: key(),
         items: [{ variantId: v.id, quantity: 1 }],
-        tradeIn: { model: "nova-11", storage: 128, condition: "good" },
+        tradeIn: { model: "iphone-16", storage: 128, condition: "good" },
       }),
     ).rejects.toMatchObject({ code: "VALIDATION" });
   });

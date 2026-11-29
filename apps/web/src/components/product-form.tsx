@@ -84,7 +84,7 @@ export function ProductForm({
               name="name"
               required
               minLength={2}
-              placeholder={isPhone ? "Nova 12 Pro" : "სილიკონის ქეისი Nova 11"}
+              placeholder={isPhone ? "iPhone 17 Pro" : "სილიკონის ქეისი iPhone 16"}
               className={field}
             />
           </label>

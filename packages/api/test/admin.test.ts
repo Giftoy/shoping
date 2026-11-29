@@ -39,10 +39,10 @@ describe.skipIf(!hasDb)("registration and admin", () => {
   });
 
   it("hides unpublished products from the catalog", async () => {
-    const [first] = await searchProducts(db, { q: "nova" });
+    const [first] = await searchProducts(db, { q: "iphone" });
     if (!first) throw new Error("no product");
     await setProductPublished(db, admin, first.id, false);
-    const after = await searchProducts(db, { q: "nova" });
+    const after = await searchProducts(db, { q: "iphone" });
     expect(after.some((p) => p.id === first.id)).toBe(false);
   });
 
@@ -87,7 +87,7 @@ describe.skipIf(!hasDb)("admin lists", () => {
     expect(users.map((u) => u.email)).toContain("admin@kokrochina.ge");
     expect(users.every((u) => typeof u.orders === "number")).toBe(true);
     expect((await adminListOrders(db, admin, { status: "delivered" })).length).toBeGreaterThan(0);
-    expect((await adminListProducts(db, admin, { q: "nova" })).length).toBeGreaterThan(0);
+    expect((await adminListProducts(db, admin, { q: "iphone" })).length).toBeGreaterThan(0);
   });
 });
 

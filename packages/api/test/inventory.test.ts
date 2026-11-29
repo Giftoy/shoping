@@ -11,13 +11,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { admin, checkoutBase, customer, db, hasDb, key, reseed, stockOf, variant } from "./helpers";
 
 const caseInput = () => ({
-  slug: `case-orbi-s5-${Date.now()}`,
-  name: "სილიკონის ქეისი Orbi S5",
+  slug: `case-s25-${Date.now()}`,
+  name: "სილიკონის ქეისი Galaxy S25 Ultra",
   category: "ქეისი",
   art: "case" as const,
   color: "#1d2b4a",
   price: 4900,
-  fits: ["orbi-s5"],
+  fits: ["galaxy-s25-ultra"],
   variants: [{ label: "სტანდარტი", stock: 10 }],
 });
 
@@ -38,7 +38,7 @@ describe.skipIf(!hasDb)("inventory (admin)", () => {
   });
 
   it("is closed to customers and guests", async () => {
-    const glass = await variant("glass-nova-12-pro");
+    const glass = await variant("glass-iphone-17-pro");
     await expect(createProduct(db, customer, caseInput())).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
@@ -52,7 +52,7 @@ describe.skipIf(!hasDb)("inventory (admin)", () => {
   });
 
   it("updates stock in bulk", async () => {
-    const glass = await variant("glass-nova-12-pro");
+    const glass = await variant("glass-iphone-17-pro");
     await expect(setStock(db, admin, [{ variantId: glass.id, stock: 42 }])).resolves.toEqual({
       updated: 1,
     });
@@ -65,7 +65,7 @@ describe.skipIf(!hasDb)("inventory (admin)", () => {
       art: "phone" as const,
       category: "ტელეფონი",
       condition: "used" as const,
-      deviceModel: "nova-11",
+      deviceModel: "iphone-16",
       fits: [],
       specs: {
         screen: "6.1″",
@@ -83,12 +83,12 @@ describe.skipIf(!hasDb)("inventory (admin)", () => {
   });
 
   it("inspects a trade-in, never above the quote", async () => {
-    const phone = await variant("nova-12-pro");
+    const phone = await variant("iphone-17-pro");
     const order = await placeOrder(db, null, {
       ...checkoutBase,
       idempotencyKey: key(),
       items: [{ variantId: phone.id, quantity: 1 }],
-      tradeIn: { model: "nova-10", storage: 128, condition: "perfect" },
+      tradeIn: { model: "iphone-15", storage: 128, condition: "perfect" },
     });
     const t = await db.query.tradeIns.findFirst({ where: eq(schema.tradeIns.orderId, order.id) });
     if (!t) throw new Error("no trade-in");

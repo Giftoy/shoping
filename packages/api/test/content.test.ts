@@ -32,7 +32,7 @@ describe.skipIf(!hasDb)("site content and photos", () => {
   });
 
   it("uploads, orders and removes product photos", async () => {
-    const { product } = await variant("nova-12-pro");
+    const { product } = await variant("iphone-17-pro");
     const a = await addProductImage(db, admin, product.id, png(1));
     const b = await addProductImage(db, admin, product.id, png(2));
     await moveProductImage(db, admin, product.id, b.id, "up");
@@ -57,12 +57,14 @@ describe.skipIf(!hasDb)("site content and photos", () => {
   });
 
   it("edits SEO fields and refuses a taken slug", async () => {
-    const { product } = await variant("nova-12-pro");
+    const { product } = await variant("iphone-17-pro");
     await updateProduct(db, admin, product.id, {
-      seoTitle: "Nova 12 Pro ფასი",
-      slug: "nova-12-pro-x",
+      seoTitle: "iPhone 17 Pro ფასი",
+      slug: "iphone-17-pro-x",
     });
-    await expect(updateProduct(db, admin, product.id, { slug: "orbi-s5" })).rejects.toMatchObject({
+    await expect(
+      updateProduct(db, admin, product.id, { slug: "galaxy-s25-ultra" }),
+    ).rejects.toMatchObject({
       code: "CONFLICT",
     });
   });

@@ -1,5 +1,6 @@
 import { estimateTradeIn, lari } from "@kokrochina/core";
 import { hashPassword } from "better-auth/crypto";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { PhoneSpecs } from "./schema";
 import * as s from "./schema";
@@ -19,19 +20,53 @@ export const DEMO_ADMIN = {
   password: "kokrochina-admin-2026",
 } as const;
 
+/**
+ * Demo catalog with real phone models and accessories. Prices are simulated
+ * (close to the Georgian market) and pictures are drawn, not photos.
+ * `from` is the slug the item had in the older made-up demo catalog, so a live
+ * store that still holds that catalog is upgraded in place (`upgradeDemoCatalog`).
+ */
 const MODELS = [
-  { slug: "nova-12-pro", brand: "Nova", name: "Nova 12 Pro", tradeIn: 1500 },
-  { slug: "nova-12", brand: "Nova", name: "Nova 12", tradeIn: 1150 },
-  { slug: "nova-11", brand: "Nova", name: "Nova 11", tradeIn: 900 },
-  { slug: "nova-10", brand: "Nova", name: "Nova 10", tradeIn: 620 },
-  { slug: "orbi-s5", brand: "Orbi", name: "Orbi S5", tradeIn: 1200 },
-  { slug: "orbi-s4", brand: "Orbi", name: "Orbi S4", tradeIn: 700 },
-  { slug: "lumo-a3", brand: "Lumo", name: "Lumo A3", tradeIn: 380 },
-  { slug: "lumo-a2", brand: "Lumo", name: "Lumo A2", tradeIn: 280 },
-  { slug: "vega-fold-2", brand: "Vega", name: "Vega Fold 2", tradeIn: 2000 },
-  { slug: "vega-fold", brand: "Vega", name: "Vega Fold", tradeIn: 1400 },
+  {
+    slug: "iphone-17-pro",
+    from: "nova-12-pro",
+    brand: "Apple",
+    name: "iPhone 17 Pro",
+    tradeIn: 2600,
+  },
+  { slug: "iphone-17", from: "nova-12", brand: "Apple", name: "iPhone 17", tradeIn: 1900 },
+  { slug: "iphone-16", from: "nova-11", brand: "Apple", name: "iPhone 16", tradeIn: 1500 },
+  { slug: "iphone-15", from: "nova-10", brand: "Apple", name: "iPhone 15", tradeIn: 1150 },
+  { slug: "iphone-13", from: "orbi-s4", brand: "Apple", name: "iPhone 13", tradeIn: 650 },
+  {
+    slug: "galaxy-s25-ultra",
+    from: "orbi-s5",
+    brand: "Samsung",
+    name: "Galaxy S25 Ultra",
+    tradeIn: 2200,
+  },
+  { slug: "galaxy-a56", from: "lumo-a3", brand: "Samsung", name: "Galaxy A56", tradeIn: 600 },
+  { slug: "galaxy-a55", from: "lumo-a2", brand: "Samsung", name: "Galaxy A55", tradeIn: 450 },
+  {
+    slug: "galaxy-z-fold7",
+    from: "vega-fold-2",
+    brand: "Samsung",
+    name: "Galaxy Z Fold7",
+    tradeIn: 3000,
+  },
+  {
+    slug: "galaxy-z-fold6",
+    from: "vega-fold",
+    brand: "Samsung",
+    name: "Galaxy Z Fold6",
+    tradeIn: 2100,
+  },
+  { slug: "redmi-note-14-pro", brand: "Xiaomi", name: "Redmi Note 14 Pro", tradeIn: 350 },
 ] as const;
 type ModelSlug = (typeof MODELS)[number]["slug"];
+const modelFrom = new Map<string, string>(
+  MODELS.flatMap((m) => ("from" in m ? [[m.from, m.slug] as [string, string]] : [])),
+);
 
 const spec = (
   screen: string,
@@ -50,7 +85,10 @@ const spec = (
 
 type Seed = {
   slug: string;
+  /** Slug and name in the older made-up demo catalog. */
+  from?: { slug: string; name: string };
   name: string;
+  brand?: string;
   price: number;
   was?: number;
   art: (typeof s.productArt.enumValues)[number];
@@ -63,94 +101,133 @@ type Seed = {
   fits?: Array<ModelSlug | "*">;
 };
 
-const STORAGE_3: Array<[string, number]> = [
-  ["128 GB", -250],
-  ["256 GB", 0],
-  ["512 GB", 450],
-];
-
 const PRODUCTS: Seed[] = [
   {
-    slug: "nova-12-pro",
-    name: "Nova 12 Pro",
-    price: 2899,
+    slug: "iphone-17-pro",
+    from: { slug: "nova-12-pro", name: "Nova 12 Pro" },
+    name: "iPhone 17 Pro",
+    price: 4299,
     art: "phone",
-    color: "#2b2f3a",
+    color: "#2c3a55",
     category: "ტელეფონი",
-    model: "nova-12-pro",
-    storages: STORAGE_3,
-    specs: spec("6.7″ OLED 120 Hz", "50 MP × 3", 5000, 6.7, 50),
-  },
-  {
-    slug: "orbi-s5",
-    name: "Orbi S5",
-    price: 2349,
-    was: 2599,
-    art: "phone",
-    color: "#c9d6e3",
-    category: "ტელეფონი",
-    model: "orbi-s5",
-    storages: STORAGE_3,
-    specs: spec("6.4″ OLED 120 Hz", "48 MP × 2", 4600, 6.4, 48),
-  },
-  {
-    slug: "lumo-a3",
-    name: "Lumo A3",
-    price: 899,
-    art: "phone",
-    color: "#9fc5a8",
-    category: "ტელეფონი",
-    model: "lumo-a3",
+    model: "iphone-17-pro",
     storages: [
-      ["128 GB", 0],
-      ["256 GB", 120],
+      ["256 GB", 0],
+      ["512 GB", 700],
+      ["1 TB", 1400],
     ],
-    specs: spec("6.5″ LCD 90 Hz", "50 MP × 2", 5500, 6.5, 50),
+    specs: spec("6.3″ OLED 120 Hz", "48 MP × 3", 4000, 6.3, 48),
   },
   {
-    slug: "vega-fold-2",
-    name: "Vega Fold 2",
-    price: 3999,
-    art: "fold",
-    color: "#4a3b5c",
+    slug: "galaxy-s25-ultra",
+    from: { slug: "orbi-s5", name: "Orbi S5" },
+    name: "Samsung Galaxy S25 Ultra",
+    price: 3699,
+    was: 4199,
+    art: "phone",
+    color: "#9fb0c4",
     category: "ტელეფონი",
-    model: "vega-fold-2",
-    storages: [["512 GB", 0]],
-    specs: spec("7.6″ დასაკეცი OLED", "50 MP × 3", 4400, 7.6, 50),
+    model: "galaxy-s25-ultra",
+    storages: [
+      ["256 GB", 0],
+      ["512 GB", 500],
+      ["1 TB", 1300],
+    ],
+    specs: spec("6.9″ AMOLED 120 Hz", "200 MP × 4", 5000, 6.9, 200),
   },
   {
-    slug: "orbi-s4-used-91",
-    name: "Orbi S4, ბატარეა 91%",
+    slug: "galaxy-a56",
+    from: { slug: "lumo-a3", name: "Lumo A3" },
+    name: "Samsung Galaxy A56",
     price: 1199,
     art: "phone",
-    color: "#e8e2d6",
+    color: "#3a3d42",
     category: "ტელეფონი",
-    model: "orbi-s4",
-    storages: [["128 GB", 0]],
-    used: { battery: 91 },
-    specs: spec("6.2″ OLED", "12 MP × 3", 4000, 6.2, 12),
+    model: "galaxy-a56",
+    storages: [
+      ["128 GB", 0],
+      ["256 GB", 150],
+    ],
+    specs: spec("6.7″ AMOLED 120 Hz", "50 MP × 3", 5000, 6.7, 50),
   },
   {
-    slug: "silicone-case-nova-11",
-    name: "სილიკონის ქეისი Nova 11",
-    price: 59,
+    slug: "galaxy-z-fold7",
+    from: { slug: "vega-fold-2", name: "Vega Fold 2" },
+    name: "Samsung Galaxy Z Fold7",
+    price: 5499,
+    art: "fold",
+    color: "#1f2a44",
+    category: "ტელეფონი",
+    model: "galaxy-z-fold7",
+    storages: [["512 GB", 0]],
+    specs: spec("8″ დასაკეცი AMOLED", "200 MP × 3", 4400, 8, 200),
+  },
+  {
+    slug: "iphone-13-used-91",
+    from: { slug: "orbi-s4-used-91", name: "Orbi S4, ბატარეა 91%" },
+    name: "iPhone 13, ბატარეა 91%",
+    price: 1099,
+    art: "phone",
+    color: "#1f2430",
+    category: "ტელეფონი",
+    model: "iphone-13",
+    storages: [["128 GB", 0]],
+    used: { battery: 91 },
+    specs: spec("6.1″ OLED", "12 MP × 2", 3240, 6.1, 12),
+  },
+  {
+    slug: "iphone-17",
+    name: "iPhone 17",
+    price: 2999,
+    art: "phone",
+    color: "#c8b8e0",
+    category: "ტელეფონი",
+    model: "iphone-17",
+    storages: [
+      ["256 GB", 0],
+      ["512 GB", 700],
+    ],
+    specs: spec("6.3″ OLED 120 Hz", "48 MP × 2", 3700, 6.3, 48),
+  },
+  {
+    slug: "redmi-note-14-pro",
+    name: "Xiaomi Redmi Note 14 Pro",
+    price: 949,
+    was: 1049,
+    art: "phone",
+    color: "#6b4fa0",
+    category: "ტელეფონი",
+    model: "redmi-note-14-pro",
+    storages: [["256 GB", 0]],
+    specs: spec("6.67″ AMOLED 120 Hz", "200 MP × 3", 5500, 6.67, 200),
+  },
+  {
+    slug: "silicone-case-iphone-16",
+    from: { slug: "silicone-case-nova-11", name: "სილიკონის ქეისი Nova 11" },
+    name: "სილიკონის ქეისი iPhone 16",
+    brand: "Apple",
+    price: 79,
     art: "case",
     color: "#c4122f",
     category: "ქეისი",
-    fits: ["nova-11"],
+    fits: ["iphone-16"],
   },
   {
-    slug: "glass-nova-12-pro",
-    name: "დამცავი მინა Nova 12 Pro",
-    price: 35,
+    slug: "glass-iphone-17-pro",
+    from: { slug: "glass-nova-12-pro", name: "დამცავი მინა Nova 12 Pro" },
+    name: "დამცავი მინა iPhone 17 Pro",
+    brand: "Spigen",
+    price: 39,
     art: "glass",
     color: "#99aabb",
     category: "დამცავი მინა",
-    fits: ["nova-12-pro"],
+    fits: ["iphone-17-pro"],
   },
   {
     slug: "charger-45w",
-    name: "სწრაფი დამტენი 45W USB-C",
+    from: { slug: "charger-45w", name: "სწრაფი დამტენი 45W USB-C" },
+    name: "Samsung სწრაფი დამტენი 45W USB-C",
+    brand: "Samsung",
     price: 79,
     was: 99,
     art: "charger",
@@ -159,75 +236,219 @@ const PRODUCTS: Seed[] = [
     fits: ["*"],
   },
   {
-    slug: "pods-air",
-    name: "უსადენო ყურსასმენი Pods Air",
-    price: 249,
+    slug: "airpods-pro-2",
+    from: { slug: "pods-air", name: "უსადენო ყურსასმენი Pods Air" },
+    name: "Apple AirPods Pro 2",
+    brand: "Apple",
+    price: 649,
     art: "buds",
     color: "#f4f2ee",
     category: "ყურსასმენი",
     fits: ["*"],
   },
   {
-    slug: "orbi-watch-3",
-    name: "ჭკვიანი საათი Orbi Watch 3",
-    price: 599,
+    slug: "galaxy-watch-8",
+    from: { slug: "orbi-watch-3", name: "ჭკვიანი საათი Orbi Watch 3" },
+    name: "Samsung Galaxy Watch8",
+    brand: "Samsung",
+    price: 899,
     art: "watch",
     color: "#1d1a1c",
     category: "საათი",
-    fits: ["orbi-s5", "orbi-s4", "lumo-a3"],
+    fits: ["galaxy-s25-ultra", "galaxy-a56", "galaxy-z-fold7", "redmi-note-14-pro"],
   },
   {
     slug: "powerbank-20k",
-    name: "პაუერბანკი 20 000 mAh",
-    price: 109,
+    from: { slug: "powerbank-20k", name: "პაუერბანკი 20 000 mAh" },
+    name: "Anker პაუერბანკი 20 000 mAh",
+    brand: "Anker",
+    price: 129,
     art: "power",
     color: "#2f5d8c",
     category: "პაუერბანკი",
     fits: ["*"],
   },
   {
-    slug: "leather-case-nova-12-pro",
-    name: "ტყავის ქეისი Nova 12 Pro",
-    price: 89,
+    slug: "leather-case-iphone-17-pro",
+    from: { slug: "leather-case-nova-12-pro", name: "ტყავის ქეისი Nova 12 Pro" },
+    name: "MagSafe ქეისი iPhone 17 Pro",
+    brand: "Apple",
+    price: 149,
     art: "case",
     color: "#7b4a2a",
     category: "ქეისი",
-    fits: ["nova-12-pro"],
+    fits: ["iphone-17-pro"],
   },
   {
-    slug: "magnetic-case-orbi-s5",
-    name: "მაგნიტური ქეისი Orbi S5",
-    price: 69,
+    slug: "case-galaxy-s25-ultra",
+    from: { slug: "magnetic-case-orbi-s5", name: "მაგნიტური ქეისი Orbi S5" },
+    name: "ქეისი Galaxy S25 Ultra",
+    brand: "Samsung",
+    price: 89,
     art: "case",
     color: "#e8a33d",
     category: "ქეისი",
-    fits: ["orbi-s5"],
+    fits: ["galaxy-s25-ultra"],
   },
   {
-    slug: "case-nova-12",
-    name: "Nova 12 ქეისი",
-    price: 49,
+    slug: "case-iphone-17",
+    from: { slug: "case-nova-12", name: "Nova 12 ქეისი" },
+    name: "სილიკონის ქეისი iPhone 17",
+    brand: "Apple",
+    price: 79,
     art: "case",
     color: "#2f5d8c",
     category: "ქეისი",
-    fits: ["nova-12"],
+    fits: ["iphone-17"],
   },
 ];
 
 const BUNDLES = [
   {
     slug: "nova-12-pro-protected",
-    title: "Nova 12 Pro, სრული დაცვით",
-    items: ["nova-12-pro", "leather-case-nova-12-pro", "glass-nova-12-pro"],
+    from: "Nova 12 Pro, სრული დაცვით",
+    title: "iPhone 17 Pro, სრული დაცვით",
+    items: ["iphone-17-pro", "leather-case-iphone-17-pro", "glass-iphone-17-pro"],
   },
   {
     slug: "orbi-s5-watch",
-    title: "Orbi S5 და საათი",
-    items: ["orbi-s5", "magnetic-case-orbi-s5", "orbi-watch-3"],
+    from: "Orbi S5 და საათი",
+    title: "Galaxy S25 Ultra და საათი",
+    items: ["galaxy-s25-ultra", "case-galaxy-s25-ultra", "galaxy-watch-8"],
   },
-  { slug: "student", title: "სტუდენტის ნაკრები", items: ["lumo-a3", "pods-air", "powerbank-20k"] },
+  {
+    slug: "student",
+    from: "სტუდენტის ნაკრები",
+    title: "სტუდენტის ნაკრები",
+    items: ["galaxy-a56", "airpods-pro-2", "powerbank-20k"],
+  },
 ];
 
+const stockFor = (i: number, position: number) =>
+  (i + position) % 6 === 5 ? 0 : 2 + ((i * 3 + position) % 9);
+
+const productValues = (p: Seed, modelId: (slug: string) => string) => ({
+  slug: p.slug,
+  name: p.name,
+  price: lari(p.price),
+  compareAtPrice: p.was ? lari(p.was) : null,
+  art: p.art,
+  color: p.color,
+  category: p.category,
+  condition: p.used ? ("used" as const) : ("new" as const),
+  batteryHealth: p.used?.battery ?? null,
+  warrantyMonths: p.used ? 6 : p.model ? 24 : 12,
+  deviceModelId: p.model ? modelId(p.model) : null,
+  brand: p.model ? (MODELS.find((m) => m.slug === p.model)?.brand ?? null) : (p.brand ?? null),
+  specs: p.specs ?? null,
+  fits: p.fits ?? [],
+  description: p.used
+    ? "შემოწმებული მეორადი: ბატარეა, ეკრანი და კამერები გატესტილია. კოკროჭინას გარანტია 6 თვე."
+    : "ოფიციალური პროდუქტი, კოკროჭინას გარანტიით.",
+});
+
+/**
+ * A live store that still shows the older made-up demo catalog (Nova, Orbi…) gets the
+ * real models instead. Only rows still carrying their old demo name are touched, so
+ * anything the shop edited or added stays as it is. Orders keep their ids. Safe to rerun.
+ */
+export async function upgradeDemoCatalog(db: PostgresJsDatabase<typeof s>) {
+  return db.transaction(async (tx) => {
+    let changed = 0;
+    for (const m of MODELS) {
+      if (!("from" in m)) continue;
+      const r = await tx
+        .update(s.deviceModels)
+        .set({ slug: m.slug, brand: m.brand, name: m.name })
+        .where(eq(s.deviceModels.slug, m.from))
+        .returning({ id: s.deviceModels.id });
+      changed += r.length;
+    }
+    const oldDemo = await tx
+      .select({ id: s.products.id })
+      .from(s.products)
+      .where(
+        inArray(
+          s.products.name,
+          PRODUCTS.flatMap((p) => (p.from ? [p.from.name] : [])),
+        ),
+      );
+    if (!changed && !oldDemo.length) return false;
+
+    await tx
+      .insert(s.deviceModels)
+      .values(
+        MODELS.map((m) => ({
+          slug: m.slug,
+          brand: m.brand,
+          name: m.name,
+          tradeInBase: lari(m.tradeIn),
+        })),
+      )
+      .onConflictDoNothing();
+    const models = await tx.select().from(s.deviceModels);
+    const modelId = (slug: string) => models.find((r) => r.slug === slug)?.id ?? fail(slug);
+
+    // Accessories that point at old model slugs.
+    for (const [from, to] of modelFrom) {
+      await tx.execute(
+        sql`update products set fits = array_replace(fits, ${from}, ${to}) where ${from} = any(fits)`,
+      );
+    }
+
+    for (const [i, p] of PRODUCTS.entries()) {
+      const values = productValues(p, modelId);
+      if (p.from) {
+        const [row] = await tx
+          .update(s.products)
+          .set(values)
+          .where(and(eq(s.products.slug, p.from.slug), eq(s.products.name, p.from.name)))
+          .returning({ id: s.products.id });
+        if (!row) continue;
+        const storages = p.storages ?? [["სტანდარტი", 0]];
+        // Labels are unique per product: park them first, then rename.
+        await tx
+          .update(s.variants)
+          .set({ label: sql`'~' || ${s.variants.position}` })
+          .where(eq(s.variants.productId, row.id));
+        for (const [position, [label, delta]] of storages.entries()) {
+          await tx
+            .update(s.variants)
+            .set({ label, priceDelta: lari(delta), stock: 3 + ((i + position) % 5) })
+            .where(and(eq(s.variants.productId, row.id), eq(s.variants.position, position)));
+        }
+        await tx
+          .update(s.orderItems)
+          .set({ productName: p.name })
+          .where(eq(s.orderItems.productName, p.from.name));
+      } else {
+        const [row] = await tx
+          .insert(s.products)
+          .values(values)
+          .onConflictDoNothing()
+          .returning({ id: s.products.id });
+        if (!row) continue;
+        const storages = p.storages ?? [["სტანდარტი", 0]];
+        await tx.insert(s.variants).values(
+          storages.map(([label, delta], position) => ({
+            productId: row.id,
+            label,
+            priceDelta: lari(delta),
+            stock: 3 + ((i + position) % 5),
+            position,
+          })),
+        );
+      }
+    }
+    for (const b of BUNDLES) {
+      await tx
+        .update(s.bundles)
+        .set({ title: b.title })
+        .where(and(eq(s.bundles.slug, b.slug), eq(s.bundles.title, b.from)));
+    }
+    return true;
+  });
+}
 type SeedOptions = {
   /**
    * "reset" (CLI, tests): wipe store tables and users, create the full demo admin too.
@@ -277,23 +498,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
       .insert(s.products)
       .values(
         PRODUCTS.map((p, i) => ({
-          slug: p.slug,
-          name: p.name,
-          price: lari(p.price),
-          compareAtPrice: p.was ? lari(p.was) : null,
-          art: p.art,
-          color: p.color,
-          category: p.category,
-          condition: p.used ? ("used" as const) : ("new" as const),
-          batteryHealth: p.used?.battery ?? null,
-          warrantyMonths: p.used ? 6 : p.model ? 24 : 12,
-          deviceModelId: p.model ? modelId(p.model) : null,
-          brand: p.model ? (MODELS.find((m) => m.slug === p.model)?.brand ?? null) : "კოკროჭინა",
-          specs: p.specs ?? null,
-          fits: p.fits ?? [],
-          description: p.used
-            ? "შემოწმებული მეორადი: ბატარეა, ეკრანი და კამერები გატესტილია. კოკროჭინას გარანტია 6 თვე."
-            : "ოფიციალური პროდუქტი, კოკროჭინას გარანტიით.",
+          ...productValues(p, modelId),
           createdAt: new Date(Date.now() - i * 86_400_000),
         })),
       )
@@ -309,7 +514,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
             productId: row.id,
             label,
             priceDelta: lari(delta),
-            stock: (i + position) % 6 === 5 ? 0 : 2 + ((i * 3 + position) % 9),
+            stock: stockFor(i, position),
             position,
           }));
         }),
@@ -369,7 +574,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
     // 14 days of orders + trade-ins so the admin dashboard has something to show.
     const demoProducts = productRows;
     const statuses = ["delivered", "out_for_delivery", "packing", "paid"] as const;
-    const tradeModels: ModelSlug[] = ["nova-11", "nova-10", "orbi-s4", "lumo-a2"];
+    const tradeModels: ModelSlug[] = ["iphone-16", "iphone-15", "iphone-13", "galaxy-a55"];
     for (let day = 13; day >= 0; day--) {
       const perDay = 3 + ((day * 7) % 5);
       for (let k = 0; k < perDay; k++) {
@@ -381,7 +586,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
         const status = day > 2 ? "delivered" : (statuses[k % statuses.length] ?? "paid");
         const isPhone = product.art === "phone";
         const withTradeIn = isPhone && k % 2 === 0;
-        const tModel = tradeModels[(day + k) % tradeModels.length] ?? "nova-11";
+        const tModel = tradeModels[(day + k) % tradeModels.length] ?? "iphone-16";
         const base = modelRows.find((m) => m.slug === tModel)?.tradeInBase ?? 0;
         const credit = withTradeIn ? estimateTradeIn(base, 128, "good") : 0;
         const [order] = await tx
@@ -404,7 +609,7 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>, opts: SeedOptio
           label: variant.label,
           unitPrice: unit,
           quantity: 1,
-          returned: product.slug === "case-nova-12" && k % 4 !== 3,
+          returned: product.slug === "case-iphone-17" && k % 4 !== 3,
         });
         if (withTradeIn) {
           await tx.insert(s.tradeIns).values({

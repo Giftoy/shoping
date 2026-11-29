@@ -19,7 +19,7 @@ describe.skipIf(!hasDb)("shop options and product quick actions", () => {
   });
 
   it("pickup is free, courier uses the owner's fee, disabled options are refused", async () => {
-    const glass = await variant("glass-nova-12-pro");
+    const glass = await variant("glass-iphone-17-pro");
     await updateShopSettings(db, admin, { ...DEFAULT_SHOP, deliveryFee: 900, freeDeliveryFrom: 0 });
     const courier = await placeOrder(db, null, {
       ...checkoutBase,
@@ -54,7 +54,7 @@ describe.skipIf(!hasDb)("shop options and product quick actions", () => {
   });
 
   it("quick edit, discount, duplicate and delete", async () => {
-    const glass = await variant("glass-nova-12-pro");
+    const glass = await variant("glass-iphone-17-pro");
     await quickEditProduct(db, admin, glass.productId, { price: 4500, stock: 7, published: true });
     expect(await stockOf(glass.id)).toBe(7);
 
@@ -76,7 +76,7 @@ describe.skipIf(!hasDb)("shop options and product quick actions", () => {
   });
 
   it("keeps ordered products for history and hides them instead", async () => {
-    const glass = await variant("glass-nova-12-pro");
+    const glass = await variant("glass-iphone-17-pro");
     await placeOrder(db, null, {
       ...checkoutBase,
       idempotencyKey: key(),

@@ -29,11 +29,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log("✓ migrations applied");
   // An empty store gets demo products and the read-only demo admin (opt out: SEED_DEMO=0).
   if (process.env.SEED_DEMO !== "0") {
-    const { seedDemoIfEmpty } = await import("./seed-demo");
+    const { seedDemoIfEmpty, upgradeDemoCatalog } = await import("./seed-demo");
     const client = postgres(url, { max: 1, prepare: false, onnotice: () => {}, ...sslFor(url) });
-    const seeded = await seedDemoIfEmpty(drizzle(client, { schema, casing: "snake_case" }));
-    await client.end({ timeout: 5 });
+    const db = drizzle(client, { schema, casing: "snake_case" });
+    const seeded = await seedDemoIfEmpty(db);
     if (seeded) console.log("✓ empty store filled with demo data");
+    else if (await upgradeDemoCatalog(db)) console.log("✓ demo catalog switched to real models");
+    await client.end({ timeout: 5 });
   }
   clearTimeout(timer);
 }

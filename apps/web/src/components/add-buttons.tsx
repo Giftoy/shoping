@@ -112,7 +112,13 @@ export function BuyBox({
         disabled={!selected || pending}
         onClick={() => add()}
       >
-        {!selected ? "ამოიწურა" : added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
+        {!selected
+          ? "ამოიწურა"
+          : added
+            ? "✓ კალათაშია"
+            : pending
+              ? "ვამატებ…"
+              : "კალათაში დამატება"}
       </Button>
       {/* Phones: price and the buy button stay on screen above the bottom menu. */}
       <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t border-line bg-bg/95 px-4 py-2.5 backdrop-blur md:hidden">
@@ -129,7 +135,13 @@ export function BuyBox({
           disabled={!selected || pending}
           onClick={() => add()}
         >
-          {!selected ? "ამოიწურა" : added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
+          {!selected
+            ? "ამოიწურა"
+            : added
+              ? "✓ კალათაშია"
+              : pending
+                ? "ვამატებ…"
+                : "კალათაში დამატება"}
         </Button>
       </div>
       {installmentMonths > 0 && (

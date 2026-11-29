@@ -5,7 +5,7 @@ import { admin, checkoutBase, customer, db, hasDb, key, reseed, stockOf, variant
 
 async function newOrder() {
   const charger = await variant("charger-45w");
-  const pods = await variant("pods-air");
+  const pods = await variant("airpods-pro-2");
   const res = await placeOrder(db, null, {
     ...checkoutBase,
     idempotencyKey: key(),

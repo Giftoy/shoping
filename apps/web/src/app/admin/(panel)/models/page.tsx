@@ -47,11 +47,11 @@ export default async function AdminModels() {
           <ActionForm action={createModelAction} submit="დამატება">
             <label className={labelCls}>
               ბრენდი
-              <input name="brand" required className={field} placeholder="Nova" />
+              <input name="brand" required className={field} placeholder="Apple" />
             </label>
             <label className={labelCls}>
               სახელი
-              <input name="name" required className={field} placeholder="Nova 13" />
+              <input name="name" required className={field} placeholder="iPhone 17" />
             </label>
             <label className={labelCls}>
               slug
