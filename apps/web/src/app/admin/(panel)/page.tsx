@@ -1,6 +1,7 @@
 import { adminListOrders, adminStats, can } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
+import { DeviceArt } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductHelp } from "@/components/admin/help";
@@ -62,29 +63,35 @@ export default async function AdminHome() {
 
   return (
     <div className="grid gap-6">
-      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-brand to-[#7a0b1d] p-[clamp(18px,3vw,30px)] text-white">
-        <h1 className="text-[clamp(22px,3vw,32px)] font-extrabold">
-          გამარჯობა{name ? `, ${name}` : ""}!
-        </h1>
-        <p className="mt-1 text-white/85">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            href="/admin/products/new"
-            className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-bold text-brand"
-          >
-            + პროდუქტის დამატება
-          </Link>
-          <Link
-            href="/admin/orders?status=paid"
-            className="inline-flex min-h-11 items-center rounded-full border border-white/50 px-5 font-bold"
-          >
-            შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
-          </Link>
+      <h1 className="text-2xl font-extrabold lg:hidden">ადმინის პანელი</h1>
+      <section className="relative hidden overflow-hidden rounded-[24px] bg-gradient-to-r from-lav via-blush to-brand/45 p-[clamp(18px,3vw,30px)] sm:block">
+        <div className="relative z-10 max-w-[70%]">
+          <h2 className="text-[clamp(20px,2.6vw,28px)] font-extrabold">
+            კეთილი იყოს თქვენი მობრძანება{name ? `, ${name}` : ""}!
+          </h2>
+          <p className="mt-1 text-muted">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {can(actor, "products") && (
+              <Link
+                href="/admin/products/new"
+                className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-white"
+              >
+                + პროდუქტის დამატება
+              </Link>
+            )}
+            {can(actor, "orders") && (
+              <Link
+                href="/admin/orders?status=paid"
+                className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-brand bg-bg/70 px-5 font-bold text-brand"
+              >
+                შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
+              </Link>
+            )}
+          </div>
         </div>
-        <i
-          aria-hidden
-          className="absolute -top-10 -right-10 size-48 rounded-full bg-white/10 max-sm:hidden"
-        />
+        <span aria-hidden className="absolute -right-4 -bottom-10 h-[150%] w-[34%] rotate-[-14deg]">
+          <DeviceArt kind="phone" color="#3b3355" background="transparent" />
+        </span>
       </section>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

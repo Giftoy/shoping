@@ -291,6 +291,10 @@ export async function updateSiteAction(_: FormState, form: FormData): Promise<Fo
     async () =>
       updateSiteContent(getDb(), await getActor(), {
         storeName: text(form, "storeName"),
+        brandColor:
+          form.get("brandColor") === "custom"
+            ? text(form, "brandColorCustom")
+            : text(form, "brandColor") || "#6a45f0",
         phone: text(form, "phone"),
         address: text(form, "address"),
         heroTitle: text(form, "heroTitle"),

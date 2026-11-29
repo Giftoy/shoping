@@ -46,7 +46,7 @@ function Nav({ items, onGo }: { items: AdminNavItem[]; onGo?: () => void }) {
               <span className="shrink-0">{i.icon}</span>
               <span className="flex-1">{i.label}</span>
               {i.badge ? (
-                <b className="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs text-white ring-2 ring-[#1d0f15]">
+                <b className="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs text-white ring-2 ring-sidebar">
                   {i.badge}
                 </b>
               ) : null}
@@ -121,7 +121,7 @@ export function AdminChrome({
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-[#1d0f15] lg:block">
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-sidebar lg:block">
         <SidebarBody items={items} />
       </aside>
 
@@ -138,7 +138,7 @@ export function AdminChrome({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/50"
           />
-          <div className="absolute inset-y-0 left-0 w-[min(86vw,320px)] overflow-y-auto bg-[#1d0f15] pb-[env(safe-area-inset-bottom)]">
+          <div className="absolute inset-y-0 left-0 w-[min(86vw,320px)] overflow-y-auto bg-sidebar pb-[env(safe-area-inset-bottom)]">
             <SidebarBody items={items} onGo={() => setOpen(false)} />
           </div>
         </div>

@@ -1,16 +1,17 @@
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, formatGel } from "@kokrochina/core";
+import { formatGel } from "@kokrochina/core";
 import { buttonClass } from "@kokrochina/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconTrash } from "@/components/icons";
 import { ProductVisual } from "@/components/product-visual";
-import { clearTradeInAction, removeVariantAction } from "@/lib/actions";
+import { clearTradeInAction, removeVariantAction, setQuantityAction } from "@/lib/actions";
 import { loadCart } from "@/lib/cart";
 
 export const metadata: Metadata = { title: "კალათა" };
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
-  const { summary, variants, tradeIn } = await loadCart();
+  const { summary, variants, tradeIn, shop } = await loadCart();
 
   if (summary.itemCount === 0) {
     return (
@@ -22,96 +23,125 @@ export default async function CartPage() {
       </div>
     );
   }
+  const step =
+    "grid size-9 cursor-pointer place-items-center rounded-full border border-line text-lg font-bold hover:border-brand hover:text-brand";
 
   return (
-    <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.4fr_1fr]">
+    <div className="wrap grid max-w-5xl gap-8 py-[clamp(20px,4vw,48px)] md:grid-cols-[1.4fr_1fr]">
       <div>
-        <h1 className="text-[clamp(30px,4.4vw,48px)] font-extrabold">კალათა</h1>
-        <p className="mt-2 text-muted">{summary.itemCount} ნივთი · მიტანა ერთი კურიერით.</p>
-        <section className="mt-4">
+        <h1 className="text-[clamp(26px,4vw,40px)] font-extrabold">კალათა ({summary.itemCount})</h1>
+        <ul className="mt-4 grid gap-3">
           {summary.lines.map((l) => {
             const v = variants.find((x) => x.id === l.variantId);
             return (
-              <div
+              <li
                 key={l.variantId}
-                className="grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]"
+                className="grid grid-cols-[76px_minmax(0,1fr)] gap-3 rounded-[20px] border border-line bg-bg p-3 shadow-[0_2px_12px_rgba(20,10,60,.04)]"
               >
-                <div className="aspect-[4/5] overflow-hidden rounded-[10px]">
+                <Link
+                  href={`/product/${v?.product.slug ?? ""}` as "/"}
+                  className="aspect-square overflow-hidden rounded-2xl bg-lav"
+                >
                   {v && <ProductVisual product={v.product} />}
+                </Link>
+                <div className="grid gap-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <b className="block leading-tight">{l.productName}</b>
+                      <small className="text-muted">{l.label}</small>
+                    </span>
+                    <form action={removeVariantAction.bind(null, l.variantId)}>
+                      <button
+                        type="submit"
+                        aria-label={`${l.productName}: წაშლა`}
+                        className="grid size-9 cursor-pointer place-items-center rounded-full text-muted hover:text-sale"
+                      >
+                        <IconTrash />
+                      </button>
+                    </form>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <b className="text-lg font-extrabold">{formatGel(l.unitPrice * l.quantity)}</b>
+                    <div className="flex items-center gap-2">
+                      <form action={setQuantityAction.bind(null, l.variantId, l.quantity - 1)}>
+                        <button type="submit" aria-label="ერთით ნაკლები" className={step}>
+                          −
+                        </button>
+                      </form>
+                      <span className="w-5 text-center font-bold">{l.quantity}</span>
+                      <form action={setQuantityAction.bind(null, l.variantId, l.quantity + 1)}>
+                        <button
+                          type="submit"
+                          aria-label="ერთით მეტი"
+                          disabled={l.quantity >= 10}
+                          className={step}
+                        >
+                          +
+                        </button>
+                      </form>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <b className="block">{l.productName}</b>
-                  <small className="text-muted">
-                    {l.label} · {l.quantity} ც.
-                  </small>
-                </div>
-                <div className="text-right">
-                  <b className="block font-display">{formatGel(l.unitPrice * l.quantity)}</b>
-                  <form action={removeVariantAction.bind(null, l.variantId)}>
-                    <button
-                      type="submit"
-                      className="cursor-pointer text-[13px] text-muted underline"
-                    >
-                      წაშლა
-                    </button>
-                  </form>
-                </div>
-              </div>
+              </li>
             );
           })}
-        </section>
-        {tradeIn && (
-          <div className="mt-4 grid grid-cols-[64px_1fr_auto] items-center gap-3 border-b border-line py-2.5 text-[15px]">
-            <div className="grid aspect-[4/5] place-items-center rounded-[10px] bg-blush text-2xl">
-              ↺
-            </div>
-            <div>
-              <b className="block">{tradeIn.modelName}-ის ჩაბარება</b>
-              <small className="text-muted">
-                კურიერი წაიღებს · საბოლოო ფასს მაღაზია შემოწმებისას ადასტურებს
-              </small>
-            </div>
-            <div className="text-right">
-              <b className="block font-display text-brand">−{formatGel(summary.tradeInCredit)}</b>
-              <form action={clearTradeInAction}>
-                <button type="submit" className="cursor-pointer text-[13px] text-muted underline">
-                  გაუქმება
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
+          {tradeIn && (
+            <li className="grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 rounded-[20px] border border-dashed border-brand/40 bg-lav p-3">
+              <span className="grid aspect-square place-items-center rounded-2xl bg-bg text-2xl text-brand">
+                ↺
+              </span>
+              <span className="min-w-0">
+                <b className="block">{tradeIn.modelName}-ის ჩაბარება</b>
+                <small className="text-muted">
+                  კურიერი წაიღებს, საბოლოო ფასს შემოწმებისას დაადასტურებენ
+                </small>
+              </span>
+              <span className="text-right">
+                <b className="block text-brand">−{formatGel(summary.tradeInCredit)}</b>
+                <form action={clearTradeInAction}>
+                  <button type="submit" className="cursor-pointer text-[13px] text-muted underline">
+                    გაუქმება
+                  </button>
+                </form>
+              </span>
+            </li>
+          )}
+        </ul>
       </div>
-      <aside className="h-fit rounded-[18px] border border-line p-5">
+      <aside className="h-fit rounded-[24px] border border-line bg-bg p-5 shadow-[0_8px_30px_rgba(20,10,60,.06)] md:sticky md:top-40">
         <div className="flex justify-between">
-          <span>ნივთები</span>
-          <span>{formatGel(summary.subtotal)}</span>
+          <span className="text-muted">ჯამი</span>
+          <b>{formatGel(summary.subtotal)}</b>
         </div>
         <div className="mt-2 flex justify-between">
-          <span>მიწოდება (ერთი კურიერი)</span>
-          <span>{summary.delivery ? formatGel(summary.delivery) : "უფასო"}</span>
+          <span className="text-muted">მიტანის საფასური</span>
+          <b className={summary.delivery ? "" : "text-ok"}>
+            {summary.delivery ? formatGel(summary.delivery) : "უფასო"}
+          </b>
         </div>
         {summary.tradeInCredit > 0 && (
           <div className="mt-2 flex justify-between text-brand">
             <span>ჩაბარება</span>
-            <span>−{formatGel(summary.tradeInCredit)}</span>
+            <b>−{formatGel(summary.tradeInCredit)}</b>
           </div>
         )}
-        {summary.delivery > 0 && (
-          <p className="mt-2 text-[13px] text-muted">
-            {formatGel(FREE_DELIVERY_FROM - summary.subtotal)} კიდევ და მიწოდება უფასოა (ჩვეულებრივ{" "}
-            {formatGel(DELIVERY_FEE)}).
+        {summary.delivery > 0 && shop.freeDeliveryFrom > summary.subtotal && (
+          <p className="mt-2 rounded-xl bg-lav px-3 py-2 text-[13px]">
+            კიდევ {formatGel(shop.freeDeliveryFrom - summary.subtotal)} და მიტანა უფასოა
           </p>
         )}
-        <div className="mt-4 flex justify-between border-t border-line pt-4 font-bold">
-          <span>სულ</span>
-          <span className="font-display">{formatGel(summary.total)}</span>
+        <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
+          <b className="text-lg">სულ</b>
+          <b className="text-2xl font-extrabold">{formatGel(summary.total)}</b>
         </div>
-        <p className="mt-1.5 text-sm text-muted">
-          დღესვე 19:00-მდე · ან 12 × {formatGel(Math.ceil(summary.total / 1200) * 100)} განვადებით
-        </p>
+        {shop.installmentEnabled && (
+          <p className="mt-1 text-sm text-muted">
+            ან {shop.installmentMonths} ×{" "}
+            {formatGel(Math.ceil(summary.total / shop.installmentMonths / 100) * 100)} განვადებით
+          </p>
+        )}
         <Link href="/checkout" className={buttonClass("brand", "mt-5 w-full")}>
-          გაფორმება
+          შეკვეთის გაფორმება →
         </Link>
       </aside>
     </div>

@@ -54,6 +54,14 @@ export async function addToCart(add: CartItem[]) {
   (await cookies()).set(CART, JSON.stringify(addItems(await readCart(), add)), opts);
 }
 
+export async function setCartQuantity(variantId: string, quantity: number) {
+  const q = Math.max(0, Math.min(10, Math.round(quantity)));
+  const next = (await readCart())
+    .map((i) => (i.variantId === variantId ? { ...i, quantity: q } : i))
+    .filter((i) => i.quantity > 0);
+  (await cookies()).set(CART, JSON.stringify(next), opts);
+}
+
 export async function removeFromCart(variantId: string) {
   (await cookies()).set(CART, JSON.stringify(removeItem(await readCart(), variantId)), opts);
 }

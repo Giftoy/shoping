@@ -184,6 +184,7 @@ const shortText = (max: number) => z.string().trim().max(max);
 
 export const SiteContentInput = z.object({
   storeName: shortText(60).min(1),
+  brandColor: hexColor.default("#6a45f0"),
   phone: shortText(40),
   address: shortText(160),
   heroTitle: shortText(120).min(1),

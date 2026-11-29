@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBag, IconGrid, IconHeart, IconHome, IconUser } from "@/components/icons";
+import { IconGrid, IconHeart, IconHome, IconUser } from "@/components/icons";
 
 /** Bottom navigation on phones: the five places people actually go. */
 export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }) {
@@ -16,16 +16,10 @@ export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }
     },
     {
       href: "/favorites",
-      label: "რჩეულები",
+      label: "სურვილები",
       icon: <IconHeart />,
-      match: (p: string) => p.startsWith("/favorites"),
-    },
-    {
-      href: "/cart",
-      label: "კალათა",
-      icon: <IconBag />,
       badge: count,
-      match: (p: string) => p.startsWith("/cart") || p.startsWith("/checkout"),
+      match: (p: string) => p.startsWith("/favorites"),
     },
     {
       href: signedIn ? "/account" : "/sign-in",
@@ -39,7 +33,7 @@ export function TabBar({ count, signedIn }: { count: number; signedIn: boolean }
       aria-label="ნავიგაცია"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-4">
         {tabs.map((t) => {
           const on = t.match(path);
           return (

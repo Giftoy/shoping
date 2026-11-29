@@ -202,6 +202,8 @@ export const productImages = pgTable(
 
 export type SiteContent = {
   storeName: string;
+  /** Main color of the site and the admin panel (hex). */
+  brandColor: string;
   phone: string;
   address: string;
   heroTitle: string;

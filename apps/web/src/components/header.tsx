@@ -11,6 +11,7 @@ import {
   IconSwap,
   IconUser,
 } from "@/components/icons";
+import { ShopMenu } from "@/components/shop-menu";
 import { TabBar } from "@/components/tab-bar";
 import { cartCount, readFavorites } from "@/lib/cart";
 import { listCategories } from "@/lib/queries";
@@ -63,7 +64,7 @@ export async function Header() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="wrap flex h-[60px] items-center gap-3 md:h-[76px] md:gap-6">
+        <div className="wrap flex h-[60px] items-center gap-2 md:h-[84px] md:gap-8">
           <Link
             href="/"
             aria-label="კოკროჭინა, მთავარი"
@@ -77,7 +78,7 @@ export async function Header() {
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-bold text-bg"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sidebar px-3.5 text-sm font-bold text-white"
               >
                 <IconGear />
                 <span className="max-sm:sr-only">ადმინ პანელი</span>
@@ -85,7 +86,7 @@ export async function Header() {
             )}
             <Link href="/favorites" className={iconLink}>
               <IconHeart />
-              რჩეულები
+              სურვილები
               {badge(favs.length)}
             </Link>
             <Link href={actor ? "/account" : "/sign-in"} className={iconLink}>
@@ -97,7 +98,7 @@ export async function Header() {
               aria-label={`კალათა, ${count} ნივთი`}
               className="relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
             >
-              <span className="grid size-10 place-items-center rounded-full border border-line text-ink md:size-auto md:border-0">
+              <span className="grid size-10 place-items-center rounded-full text-ink md:size-auto">
                 <IconBag />
               </span>
               <span className="hidden md:inline">კალათა</span>
@@ -172,7 +173,7 @@ export async function Header() {
           </div>
         </nav>
       </header>
-      <TabBar count={count} signedIn={Boolean(actor)} />
+      <TabBar count={favs.length} signedIn={Boolean(actor)} />
     </>
   );
 }

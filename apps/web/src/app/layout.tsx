@@ -4,6 +4,9 @@ import { Noto_Sans_Georgian, Unbounded } from "next/font/google";
 import { getSite, mediaUrl, siteUrl } from "@/lib/site";
 import "./globals.css";
 
+// Every page reads shop data from the database; never prerender at build time.
+export const dynamic = "force-dynamic";
+
 const georgian = Noto_Sans_Georgian({
   subsets: ["georgian", "latin"],
   weight: ["400", "500", "700", "800"],
@@ -35,12 +38,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#c4122f",
+  themeColor: "#6a45f0",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = await getSite().catch(() => DEFAULT_SITE);
+  const brand = /^#[0-9a-f]{6}$/i.test(site.brandColor ?? "") ? site.brandColor : "#6a45f0";
   return (
-    <html lang="ka" className={`${georgian.variable} ${unbounded.variable}`}>
+    <html
+      lang="ka"
+      className={`${georgian.variable} ${unbounded.variable}`}
+      style={{ "--brand": brand } as React.CSSProperties}
+    >
       <body>{children}</body>
     </html>
   );

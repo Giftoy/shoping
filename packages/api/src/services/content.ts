@@ -10,19 +10,19 @@ const { media, productImages, products, settings } = schema;
 /** What the site shows before the owner edits anything. */
 export const DEFAULT_SITE: SiteContent = {
   storeName: "კოკროჭინა",
+  brandColor: "#6a45f0",
   phone: "",
   address: "თბილისი",
-  heroTitle: "ახალი ტელეფონი და ყველა აქსესუარი ერთ ადგილას",
-  heroText:
-    "მიტანა იმავე დღეს, ოფიციალური გარანტია. ძველ ტელეფონს ჩაგიბარებთ, ქეისს კი მხოლოდ შენს მოდელზე გაჩვენებთ.",
-  heroCta: "ნახე კატალოგი",
-  heroCtaHref: "/catalog",
+  heroTitle: "ახალი თაობის სმარტფონები",
+  heroText: "საუკეთესო ფასად კოკროჭინაში",
+  heroCta: "იხილეთ შეთავაზებები",
+  heroCtaHref: "/catalog?sale=1",
   heroImageId: null,
   promises: [
-    { title: "მიტანა იმავე დღეს", text: "თბილისში 19:00-მდე, 100 ₾-დან უფასოდ." },
-    { title: "ოფიციალური გარანტია", text: "ახალ ტელეფონებზე 24 თვე, მეორადებზე 6 თვე." },
-    { title: "ძველის ჩაბარება", text: "კურიერი ძველ ტელეფონს ახლის მოტანისას წაიღებს." },
-    { title: "ზუსტი თავსებადობა", text: "აქსესუარს მხოლოდ შენს მოდელზე გაჩვენებთ." },
+    { title: "უფასო მიტანა", text: "100 ₾-ზე ზევით" },
+    { title: "ადგილიდან გატანა", text: "მაღაზიიდან" },
+    { title: "განვადება", text: "სმარტფონები და გაჯეტები" },
+    { title: "ძველის ჩაბარება", text: "ძველი ტელეფონი ახლის ფასიდან აკლდება" },
   ],
   seoTitle: "კოკროჭინა · ტელეფონები და აქსესუარები",
   seoDescription:

@@ -29,10 +29,13 @@ export async function ProductCard({
   product,
   device,
   compact = false,
+  top = false,
 }: {
   product: ProductFull;
   device: MyDevice | null;
   compact?: boolean;
+  /** Best seller badge. */
+  top?: boolean;
 }) {
   const favs = await readFavorites();
   const href = `/product/${product.slug}` as const;
@@ -49,7 +52,7 @@ export async function ProductCard({
       : product.category;
 
   return (
-    <div className="group flex h-full flex-col rounded-[20px] border border-line bg-bg p-2.5 transition-shadow hover:shadow-[0_8px_30px_rgba(29,15,21,.08)] sm:p-3">
+    <div className="group flex h-full flex-col rounded-[22px] border border-line bg-bg p-2.5 shadow-[0_4px_18px_rgba(30,20,70,.05)] transition-shadow hover:shadow-[0_12px_34px_rgba(30,20,70,.12)] sm:p-3">
       <div className="relative">
         <Link
           href={href}
@@ -60,8 +63,13 @@ export async function ProductCard({
         </Link>
         <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
           {pct > 0 && (
+            <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-bold text-white">
+              {compact ? `−${pct}%` : `ფასდაკლება −${pct}%`}
+            </span>
+          )}
+          {top && !pct && (
             <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">
-              −{pct}%
+              ტოპ
             </span>
           )}
           {product.condition === "used" ? (
@@ -70,7 +78,8 @@ export async function ProductCard({
             </span>
           ) : (
             fresh &&
-            !pct && (
+            !pct &&
+            !top && (
               <span className="rounded-full bg-ok px-2 py-0.5 text-xs font-bold text-white">
                 ახალი
               </span>

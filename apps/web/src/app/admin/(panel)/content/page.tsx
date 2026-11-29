@@ -58,7 +58,7 @@ export default async function SiteContentPage() {
 
   return (
     <>
-      <PageHead title="საიტის კონტენტი და SEO" sub="მთავარი გვერდი, კონტაქტი, Google" />
+      <PageHead title="პარამეტრები" sub="საიტის ფერი, მთავარი გვერდი, კონტაქტი, Google" />
 
       <section className={`${card} mb-4 grid gap-5 sm:grid-cols-2`}>
         <SiteImage
@@ -78,6 +78,57 @@ export default async function SiteContentPage() {
       <ActionForm action={updateSiteAction} submit="შენახვა">
         <input type="hidden" name="heroImageId" value={site.heroImageId ?? ""} />
         <input type="hidden" name="ogImageId" value={site.ogImageId ?? ""} />
+
+        <section className={`${card} grid gap-3`}>
+          <h2 className="font-bold">საიტის ფერი</h2>
+          <p className="text-sm text-muted">
+            მთავარი ფერი ღილაკებზე, ბანერებზე და ადმინის მენიუში.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              ["#6a45f0", "იისფერი"],
+              ["#c4122f", "ბროწეულისფერი"],
+              ["#2563eb", "ლურჯი"],
+              ["#0f9f6e", "მწვანე"],
+              ["#e8590c", "ნარინჯისფერი"],
+              ["#1f2937", "შავი"],
+            ].map(([c, l]) => (
+              <label key={c} className="cursor-pointer" title={l}>
+                <input
+                  type="radio"
+                  name="brandColor"
+                  value={c}
+                  defaultChecked={site.brandColor === c}
+                  className="peer sr-only"
+                />
+                <span className="flex items-center gap-2 rounded-full border border-line px-3 py-2 text-sm font-bold peer-checked:border-ink peer-checked:ring-2 peer-checked:ring-ink/20">
+                  <i className="size-5 rounded-full" style={{ background: c }} />
+                  {l}
+                </span>
+              </label>
+            ))}
+            <label className="flex items-center gap-2 text-sm font-bold">
+              <input
+                type="radio"
+                name="brandColor"
+                value="custom"
+                className="size-4"
+                defaultChecked={
+                  !["#6a45f0", "#c4122f", "#2563eb", "#0f9f6e", "#e8590c", "#1f2937"].includes(
+                    site.brandColor,
+                  )
+                }
+              />
+              სხვა:
+              <input
+                type="color"
+                name="brandColorCustom"
+                defaultValue={site.brandColor}
+                className="h-9 w-12 rounded-lg border border-line"
+              />
+            </label>
+          </div>
+        </section>
 
         <section className={`${card} grid gap-3`}>
           <h2 className="font-bold">ჰერო (მთავარი გვერდის ზედა ნაწილი)</h2>

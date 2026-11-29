@@ -44,7 +44,7 @@ export function QuickAddButton({ productId, disabled }: { productId: string; dis
           setState((await quickAddAction(productId)) ? "added" : "out");
         })
       }
-      className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+      className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-bold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted [&_svg]:size-[18px]"
     >
       <IconCart />
       {disabled || state === "out"

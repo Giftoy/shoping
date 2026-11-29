@@ -204,7 +204,7 @@ export function DeviceArt({
         </linearGradient>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#2a3550" />
-          <stop offset="1" stopColor="#c4122f" />
+          <stop offset="1" stopColor="#6a45f0" />
         </linearGradient>
       </defs>
       <rect width="100" height="125" fill={bg} />

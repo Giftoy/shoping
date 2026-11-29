@@ -3,7 +3,7 @@ import { type Condition, isCondition, isStorage, type Storage } from "@kokrochin
 import { eq, getDb, schema } from "@kokrochina/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addToCart, removeFromCart, setTradeIn, toggleFavorite } from "./cart";
+import { addToCart, removeFromCart, setCartQuantity, setTradeIn, toggleFavorite } from "./cart";
 import { setMyDevice } from "./device";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -70,4 +70,10 @@ export async function quickAddAction(productId: string) {
   await addToCart([{ variantId: v.id, quantity: 1 }]);
   refresh();
   return true;
+}
+
+export async function setQuantityAction(variantId: string, quantity: number) {
+  z.uuid().parse(variantId);
+  await setCartQuantity(variantId, z.number().int().min(0).max(10).parse(quantity));
+  refresh();
 }
