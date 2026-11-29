@@ -2,7 +2,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "./schema";
-import { DEMO_SELLER, seedDemo } from "./seed-demo";
+import { DEMO_ADMIN, DEMO_SELLER, seedDemo } from "./seed-demo";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
@@ -13,4 +13,6 @@ if (process.env.NODE_ENV === "production" && !process.env.ALLOW_SEED) {
 const client = postgres(url, { max: 1 });
 await seedDemo(drizzle(client, { schema: s, casing: "snake_case" }));
 await client.end();
-console.log(`✓ seeded demo data (seller login: ${DEMO_SELLER.email} / ${DEMO_SELLER.password})`);
+console.log(
+  `✓ seeded demo data\n  seller: ${DEMO_SELLER.email} / ${DEMO_SELLER.password}\n  admin:  ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`,
+);

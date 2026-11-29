@@ -8,6 +8,10 @@ export const DEMO_SELLER = {
   email: "seller@kokrochina.ge",
   password: "kokrochina-demo-2026",
 } as const;
+export const DEMO_ADMIN = {
+  email: "admin@kokrochina.ge",
+  password: "kokrochina-admin-2026",
+} as const;
 
 const SHOPS = [
   { slug: "mobi-center", name: "Mobi Center", color: "#1d2b4a", initial: "M" },
@@ -343,6 +347,20 @@ export async function seedDemo(db: PostgresJsDatabase<typeof s>) {
       providerId: "credential",
       userId: sellerId,
       password: await hashPassword(DEMO_SELLER.password),
+    });
+    await tx.insert(s.user).values({
+      id: "demo-admin",
+      name: "ადმინისტრატორი",
+      email: DEMO_ADMIN.email,
+      emailVerified: true,
+      role: "admin",
+    });
+    await tx.insert(s.account).values({
+      id: "demo-admin-account",
+      accountId: "demo-admin",
+      providerId: "credential",
+      userId: "demo-admin",
+      password: await hashPassword(DEMO_ADMIN.password),
     });
     const mobi = shopId("mobi-center");
     await tx.insert(s.shopMembers).values({ shopId: mobi, userId: sellerId });

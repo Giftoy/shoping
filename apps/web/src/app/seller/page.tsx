@@ -1,34 +1,17 @@
 import { formatGel } from "@kokrochina/core";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { Pill } from "@/components/panel/shell";
+import { ORDER_STATUS, TRADE_IN_STATUS } from "@/lib/labels";
 import { getDashboard, getSellerShop } from "@/lib/seller";
+import { needSeller } from "@/server/guards";
 
 export const metadata: Metadata = { title: "გამყიდველის პანელი" };
 export const dynamic = "force-dynamic";
 
-const STATUS: Record<string, [string, string]> = {
-  paid: ["გადახდილი", "bg-blush text-brand"],
-  packing: ["იფუთება", "bg-[#fff1c9] text-[#7a5600]"],
-  out_for_delivery: ["გზაშია", "bg-[#fff1c9] text-[#7a5600]"],
-  delivered: ["მიტანილი", "bg-[#dcf3e6] text-[#145f37]"],
-};
-
-const TRADE_IN_STATUS: Record<string, [string, string]> = {
-  quoted: ["შეფასებული", "bg-card"],
-  scheduled: ["კურიერი წაიღებს", "bg-[#fff1c9] text-[#7a5600]"],
-  inspected: ["შემოწმდა", "bg-[#e4e7ff] text-[#2b3a9e]"],
-  accepted: ["მიღებული", "bg-[#dcf3e6] text-[#145f37]"],
-  rejected: ["უარყოფილი", "bg-blush text-brand"],
-};
-
 export default async function SellerPage() {
-  const session = await getSession();
-  if (!session) redirect("/sign-in?next=/seller");
-  const shop = await getSellerShop(session.user.id);
-  if (!shop) {
-    return <p className="text-muted">ეს ანგარიში ჯერ არცერთ მაღაზიას არ ეკუთვნის.</p>;
-  }
+  const actor = await needSeller();
+  const shop = await getSellerShop(actor.userId);
+  if (!shop) return null;
   const d = await getDashboard(shop.id);
   const max = Math.max(1, ...d.daily.map((x) => x.revenue));
   const topMax = Math.max(1, ...d.top.map((x) => x.units));
@@ -91,17 +74,13 @@ export default async function SellerPage() {
             </thead>
             <tbody>
               {d.recent.map((o) => {
-                const [label, cls] = STATUS[o.status] ?? [o.status, "bg-card"];
+                const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "neutral" as const];
                 return (
                   <tr key={o.number}>
                     <td className="border-b border-line py-2.5">#{o.number}</td>
                     <td className="border-b border-line py-2.5">{o.item}</td>
                     <td className="border-b border-line py-2.5">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}
-                      >
-                        {label}
-                      </span>
+                      <Pill tone={tone}>{label}</Pill>
                     </td>
                     <td className="border-b border-line py-2.5 text-right tabular-nums">
                       {formatGel(o.subtotal)}
@@ -139,18 +118,14 @@ export default async function SellerPage() {
         <table className="mt-2 w-full border-collapse text-sm">
           <tbody>
             {d.recentTradeIns.map((t) => {
-              const [label, cls] = TRADE_IN_STATUS[t.status] ?? [t.status, "bg-card"];
+              const [label, tone] = TRADE_IN_STATUS[t.status] ?? [t.status, "neutral" as const];
               return (
                 <tr key={t.id}>
                   <td className="border-b border-line py-2.5">
                     {t.model} · {t.storage} GB
                   </td>
                   <td className="border-b border-line py-2.5">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}
-                    >
-                      {label}
-                    </span>
+                    <Pill tone={tone}>{label}</Pill>
                   </td>
                   <td className="border-b border-line py-2.5 text-right tabular-nums">
                     {formatGel(t.value)}

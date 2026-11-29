@@ -5,6 +5,8 @@ export type { PaymentProvider, WebhookEvent } from "./payments/provider";
 export { getProvider } from "./payments/registry";
 export { sign as signTestWebhook } from "./payments/test-provider";
 export * from "./schemas";
+export * from "./services/account";
+export * from "./services/admin";
 export * from "./services/catalog";
 export * from "./services/checkout";
 export * from "./services/orders";

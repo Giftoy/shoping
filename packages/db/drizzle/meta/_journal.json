@@ -15,6 +15,13 @@
       "when": 1795938029045,
       "tag": "0001_backend",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795945499187,
+      "tag": "0002_accounts",
+      "breakpoints": true
     }
   ]
 }

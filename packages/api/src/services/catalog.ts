@@ -1,8 +1,23 @@
-import { and, arrayOverlaps, asc, type Db, desc, eq, ilike, or, schema } from "@kokrochina/db";
+import {
+  and,
+  arrayOverlaps,
+  asc,
+  type Db,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  schema,
+} from "@kokrochina/db";
 import { AppError } from "../errors";
 import { ProductQuery } from "../schemas";
 
 const { products, shops, deviceModels } = schema;
+
+/** Subquery: only approved shops are visible to shoppers. */
+export const activeShopIds = (db: Db) =>
+  db.select({ id: shops.id }).from(shops).where(eq(shops.status, "active"));
 
 /** Public catalog read used by /api/v1 (and the future mobile app). */
 export async function searchProducts(db: Db, raw: unknown) {
@@ -15,6 +30,7 @@ export async function searchProducts(db: Db, raw: unknown) {
   return db.query.products.findMany({
     where: and(
       eq(products.published, true),
+      inArray(products.shopId, activeShopIds(db)),
       q.category ? eq(products.category, q.category) : undefined,
       shop ? eq(products.shopId, shop.id) : undefined,
       q.condition ? eq(products.condition, q.condition) : undefined,
@@ -37,7 +53,11 @@ export async function searchProducts(db: Db, raw: unknown) {
 
 export async function getProductBySlug(db: Db, slug: string) {
   const p = await db.query.products.findFirst({
-    where: and(eq(products.slug, slug), eq(products.published, true)),
+    where: and(
+      eq(products.slug, slug),
+      eq(products.published, true),
+      inArray(products.shopId, activeShopIds(db)),
+    ),
     with: { shop: { columns: { slug: true, name: true } }, variants: true, deviceModel: true },
   });
   if (!p) throw new AppError("NOT_FOUND", "პროდუქტი ვერ მოიძებნა");

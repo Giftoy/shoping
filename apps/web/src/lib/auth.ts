@@ -1,5 +1,5 @@
 import "server-only";
-import { getDb, schema } from "@kokrochina/db";
+import { eq, getDb, schema } from "@kokrochina/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -19,6 +19,38 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       role: { type: "string", defaultValue: "customer", input: false },
+      phone: { type: "string", required: false, input: true },
+      banned: { type: "boolean", defaultValue: false, input: false },
+    },
+  },
+  session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
+  rateLimit: { enabled: true, window: 60, max: 30 },
+  databaseHooks: {
+    user: {
+      create: {
+        // Bootstrap: emails listed in ADMIN_EMAILS become admins on sign-up.
+        before: async (u) => {
+          const admins = (process.env.ADMIN_EMAILS ?? "")
+            .split(",")
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean);
+          return {
+            data: { ...u, role: admins.includes(u.email.toLowerCase()) ? "admin" : "customer" },
+          };
+        },
+      },
+    },
+    session: {
+      create: {
+        // Banned users cannot sign in.
+        before: async (s) => {
+          const u = await getDb().query.user.findFirst({
+            where: eq(schema.user.id, s.userId),
+            columns: { banned: true },
+          });
+          return u?.banned ? false : { data: s };
+        },
+      },
     },
   },
   plugins: [nextCookies()],

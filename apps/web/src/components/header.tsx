@@ -1,9 +1,10 @@
 import { Logo } from "@kokrochina/ui";
 import Link from "next/link";
 import { cartCount } from "@/lib/cart";
+import { getActor } from "@/server/actor";
 
 export async function Header() {
-  const count = await cartCount();
+  const [count, actor] = await Promise.all([cartCount(), getActor()]);
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-bg">
       <div className="wrap flex h-[68px] items-center gap-4">
@@ -35,8 +36,36 @@ export async function Header() {
           <Link href="/catalog" className="rounded-full px-3 py-2 font-medium">
             კატალოგი
           </Link>
-          <Link href="/seller" className="rounded-full px-3 py-2 font-medium">
-            გამყიდველი
+          <Link href="/compare" className="hidden rounded-full px-3 py-2 font-medium sm:inline">
+            შედარება
+          </Link>
+          {actor?.role === "admin" && (
+            <Link href="/admin" className="hidden rounded-full px-3 py-2 font-medium md:inline">
+              ადმინი
+            </Link>
+          )}
+          {actor && actor.shopIds.length > 0 && (
+            <Link href="/seller" className="hidden rounded-full px-3 py-2 font-medium md:inline">
+              ჩემი მაღაზია
+            </Link>
+          )}
+          <Link
+            href={actor ? "/account" : "/sign-in"}
+            aria-label={actor ? "ჩემი კაბინეტი" : "შესვლა"}
+            className="grid size-11 place-items-center rounded-full border border-line"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
           </Link>
           <Link
             href="/cart"

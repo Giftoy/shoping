@@ -1,20 +1,30 @@
-import { type Db, eq, schema } from "@kokrochina/db";
+import { and, type Db, eq, ne, schema } from "@kokrochina/db";
 import { AppError } from "./errors";
 
 /** Who is calling. Resolved once per request by the web layer from the session. */
 export type Actor = { userId: string; role: "customer" | "seller" | "admin"; shopIds: string[] };
 
+/**
+ * Role and ban flag are read from the database on every request, never trusted from the
+ * session payload, so a demotion or ban takes effect immediately.
+ */
 export async function loadActor(
   db: Db,
-  user: { id: string; role?: string | null } | null | undefined,
+  sessionUser: { id: string } | null | undefined,
 ): Promise<Actor | null> {
-  if (!user) return null;
+  if (!sessionUser) return null;
+  const row = await db.query.user.findFirst({
+    where: eq(schema.user.id, sessionUser.id),
+    columns: { id: true, role: true, banned: true },
+  });
+  if (!row || row.banned) return null;
+  // Suspended shops lose access; pending ones may already prepare their catalogue.
   const memberships = await db
     .select({ shopId: schema.shopMembers.shopId })
     .from(schema.shopMembers)
-    .where(eq(schema.shopMembers.userId, user.id));
-  const role = user.role === "admin" || user.role === "seller" ? user.role : "customer";
-  return { userId: user.id, role, shopIds: memberships.map((m) => m.shopId) };
+    .innerJoin(schema.shops, eq(schema.shops.id, schema.shopMembers.shopId))
+    .where(and(eq(schema.shopMembers.userId, row.id), ne(schema.shops.status, "suspended")));
+  return { userId: row.id, role: row.role, shopIds: memberships.map((m) => m.shopId) };
 }
 
 export function requireUser(actor: Actor | null): Actor {

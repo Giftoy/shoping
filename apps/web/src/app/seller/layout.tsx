@@ -1,20 +1,45 @@
-import { Logo } from "@kokrochina/ui";
-import Link from "next/link";
+import { and, count, eq, getDb, schema } from "@kokrochina/db";
+import { Header } from "@/components/header";
+import { PanelShell } from "@/components/panel/shell";
+import { needSeller } from "@/server/guards";
 
-export default function SellerLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function SellerLayout({ children }: { children: React.ReactNode }) {
+  const actor = await needSeller();
+  const db = getDb();
+  const shop = await db.query.shops.findFirst({ where: eq(schema.shops.id, actor.shopId) });
+  const [toPack] = await db
+    .select({ n: count() })
+    .from(schema.shopOrders)
+    .where(and(eq(schema.shopOrders.shopId, actor.shopId), eq(schema.shopOrders.status, "paid")));
+  const [toInspect] = await db
+    .select({ n: count() })
+    .from(schema.tradeIns)
+    .where(and(eq(schema.tradeIns.shopId, actor.shopId), eq(schema.tradeIns.status, "scheduled")));
+
   return (
     <>
-      <header className="border-b border-line">
-        <div className="wrap flex h-[68px] items-center gap-4">
-          <Link href="/">
-            <Logo />
-          </Link>
-          <span className="rounded-full bg-blush px-3 py-1 text-sm font-bold text-brand">
-            გამყიდველი
-          </span>
+      <Header />
+      {shop?.status === "pending" && (
+        <div className="bg-sun/40">
+          <p className="wrap py-2.5 text-[15px]">
+            <b>მაღაზია განხილვაშია.</b> პროდუქტები დადასტურების შემდეგ გამოჩნდება მყიდველებისთვის.
+          </p>
         </div>
-      </header>
-      <main className="wrap py-[clamp(24px,4vw,52px)]">{children}</main>
+      )}
+      <PanelShell
+        title={`${shop?.name ?? ""} · გამყიდველი`}
+        items={[
+          { href: "/seller", label: "მიმოხილვა" },
+          { href: "/seller/orders", label: "შეკვეთები", badge: toPack?.n },
+          { href: "/seller/products", label: "პროდუქტები" },
+          { href: "/seller/trade-ins", label: "ჩაბარებები", badge: toInspect?.n },
+          { href: "/account", label: "ჩემი კაბინეტი" },
+        ]}
+      >
+        {children}
+      </PanelShell>
     </>
   );
 }

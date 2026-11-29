@@ -130,3 +130,40 @@ export const ProductQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(40),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
+
+const georgianPhone = phone;
+
+export const ShopApplication = z.object({
+  name: z.string().trim().min(2).max(60),
+  slug,
+  phone: georgianPhone,
+  legalId: z
+    .string()
+    .trim()
+    .regex(/^\d{9}(\d{2})?$/, "საიდენტიფიკაციო კოდი 9 ან 11 ციფრია"),
+  description: z.string().trim().max(1000).optional(),
+});
+export type ShopApplication = z.input<typeof ShopApplication>;
+
+export const ProfileUpdate = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  phone: georgianPhone.optional(),
+});
+
+export const ShopStatusInput = z.object({ status: z.enum(["pending", "active", "suspended"]) });
+export const RoleInput = z.object({ role: z.enum(["customer", "seller", "admin"]) });
+export const BanInput = z.object({ banned: z.boolean() });
+
+export const DeviceModelInput = z.object({
+  slug,
+  brand: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(60),
+  tradeInBase: tetri,
+});
+
+export const AdminListQuery = z.object({
+  q: z.string().max(80).optional(),
+  status: z.string().max(30).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
+});

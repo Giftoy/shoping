@@ -33,6 +33,8 @@ export const user = pgTable("user", {
   emailVerified: boolean().notNull().default(false),
   image: text(),
   role: userRole().notNull().default("customer"),
+  phone: text(),
+  banned: boolean().notNull().default(false),
   ...timestamps,
 });
 
@@ -75,6 +77,8 @@ export const verification = pgTable("verification", {
 
 /* ───────────── Marketplace ───────────── */
 
+export const shopStatus = pgEnum("shop_status", ["pending", "active", "suspended"]);
+
 export const shops = pgTable("shops", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),
@@ -82,6 +86,10 @@ export const shops = pgTable("shops", {
   initial: text().notNull(),
   color: text().notNull(),
   description: text(),
+  /** New shops wait for admin approval before their products appear. */
+  status: shopStatus().notNull().default("pending"),
+  phone: text(),
+  legalId: text(),
   ...timestamps,
 });
 
