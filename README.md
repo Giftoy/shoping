@@ -76,9 +76,8 @@ Seed ქმნის სადემო ადმინს: `admin@kokrochina.ge
    pnpm install --frozen-lockfile
    pnpm build --filter=@kokrochina/web...
    ```
-4. **Deploy commands** (ყოველ deploy-მდე, მიგრაციები): `pnpm db:migrate`
-5. Start command ცარიელი დატოვე (`package.json`-ის `start` = `next start`, `PORT`-ს თავად კითხულობს).
-6. Redeploy. შემოწმება: `/api/health` აჩვენებს, რა აკლია (`database`: `ok` / `unreachable` / `not_migrated`, და რომელი ცვლადია დაყენებული).
+4. Deploy და start command-ები ცარიელი დატოვე: `pnpm start` ჯერ მიგრაციებს უშვებს, მერე `next start`-ს (`PORT`-ს თავად კითხულობს).
+5. Redeploy. შემოწმება: `/api/health` აჩვენებს, რა აკლია (`database`: `ok` / `unreachable` / `not_migrated`, და რომელი ცვლადია დაყენებული).
 
 ## Railway-ზე განთავსება
 
