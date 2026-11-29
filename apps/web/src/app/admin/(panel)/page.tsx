@@ -6,18 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductHelp } from "@/components/admin/help";
 import { StatCard } from "@/components/admin/stat";
-import {
-  IconBox,
-  IconCart,
-  IconCash,
-  IconChart,
-  IconChevron,
-  IconGear,
-  IconLayers,
-  IconTag,
-  IconTruck,
-  IconUsers,
-} from "@/components/icons";
+import { IconBox, IconCart, IconCash, IconLayers, IconUsers } from "@/components/icons";
 import { Pill } from "@/components/panel/shell";
 import { getSession } from "@/lib/auth";
 import { ORDER_STATUS } from "@/lib/labels";
@@ -36,23 +25,6 @@ export default async function AdminHome() {
   ]);
   const name = actor.readOnly ? "" : (session?.user.name?.split(" ")[0] ?? "");
 
-  const AREA: Record<string, Parameters<typeof can>[1]> = {
-    "/admin/products": "products",
-    "/admin/discounts": "products",
-    "/admin/orders": "orders",
-    "/admin/delivery": "delivery",
-    "/admin/reports": "reports",
-  };
-  const menu = [
-    { href: "/admin/products", label: "პროდუქტების მართვა", icon: <IconBox /> },
-    { href: "/admin/orders", label: "შეკვეთები", icon: <IconCart />, badge: s.toPack },
-    { href: "/admin/delivery", label: "მიწოდება / გატანა", icon: <IconTruck /> },
-    { href: "/admin/users", label: "მომხმარებლები", icon: <IconUsers /> },
-    { href: "/admin/discounts", label: "ფასდაკლებები", icon: <IconTag /> },
-    { href: "/admin/reports", label: "ანგარიშები", icon: <IconChart /> },
-    { href: "/admin/content", label: "პარამეტრები", icon: <IconGear /> },
-  ].filter((m) => can(actor, AREA[m.href]));
-
   return (
     <div className="grid gap-6">
       <section className="flex flex-wrap items-end justify-between gap-4">
@@ -62,21 +34,27 @@ export default async function AdminHome() {
           </h1>
           <p className="mt-0.5 text-muted">კოკროჭინა · ონლაინ მაღაზიის მართვა</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           {can(actor, "products") && (
-            <Link href="/admin/products/new" className={buttonClass("primary", "", "md")}>
-              + პროდუქტის დამატება
+            <Link
+              href="/admin/products/new"
+              className={buttonClass("primary", "max-sm:px-3", "md")}
+            >
+              + პროდუქტი
             </Link>
           )}
           {can(actor, "orders") && (
-            <Link href="/admin/orders?status=paid" className={buttonClass("secondary", "", "md")}>
-              შესაფუთი შეკვეთები{s.toPack ? ` (${s.toPack})` : ""}
+            <Link
+              href="/admin/orders?status=paid"
+              className={buttonClass("secondary", "max-sm:px-3", "md")}
+            >
+              შესაფუთი{s.toPack ? ` (${s.toPack})` : ""}
             </Link>
           )}
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 max-md:[&>*:last-child]:col-span-2">
         <StatCard
           icon={<IconCart />}
           label="შესაფუთი შეკვეთები"
@@ -98,27 +76,6 @@ export default async function AdminHome() {
           href="/admin/reports"
         />
       </div>
-
-      <nav aria-label="სწრაფი მენიუ" className="grid gap-2 lg:hidden">
-        {menu.map((m) => (
-          <Link
-            key={m.href}
-            href={m.href as "/"}
-            className="flex min-h-14 items-center gap-3 rounded-2xl border border-line px-4 font-bold"
-          >
-            <span className="text-brand">{m.icon}</span>
-            <span className="flex-1">{m.label}</span>
-            {m.badge ? (
-              <b className="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs text-white">
-                {m.badge}
-              </b>
-            ) : null}
-            <span className="text-muted">
-              <IconChevron />
-            </span>
-          </Link>
-        ))}
-      </nav>
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <section className="rounded-[20px] border border-line p-[18px]">
@@ -142,7 +99,9 @@ export default async function AdminHome() {
                     >
                       <b>#{o.number}</b>
                       <span className="truncate text-[15px]">
-                        {o.customerName ?? "—"} · {o.items.map((i) => i.productName).join(", ")}
+                        {[o.customerName, o.items.map((i) => i.productName).join(", ")]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                       <b className="text-right whitespace-nowrap">{formatGel(o.total)}</b>
                       <span />

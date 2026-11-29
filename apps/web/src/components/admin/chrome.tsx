@@ -76,13 +76,32 @@ function Nav({ items, onGo }: { items: AdminNavItem[]; onGo?: () => void }) {
   );
 }
 
-function SidebarBody({ items, onGo }: { items: AdminNavItem[]; onGo?: () => void }) {
+function SidebarBody({
+  items,
+  onGo,
+  user,
+}: {
+  items: AdminNavItem[];
+  onGo?: () => void;
+  user?: { name: string; role: string };
+}) {
   return (
     <div className="flex min-h-full flex-col gap-6 p-4">
       <Link href="/admin" onClick={onGo} className="block px-2 pt-2 text-white no-underline">
         <Logo />
         <small className="block text-[13px] text-white/60">ადმინ პანელი</small>
       </Link>
+      {user && (
+        <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 text-white">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-bold">
+            {user.name.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="min-w-0 leading-tight">
+            <b className="block truncate">{user.name}</b>
+            <small className="text-white/60">{user.role}</small>
+          </span>
+        </div>
+      )}
       <Nav items={items} onGo={onGo} />
       <Link
         href="/"
@@ -125,24 +144,26 @@ export function AdminChrome({
         <SidebarBody items={items} />
       </aside>
 
-      {open && (
+      <div
+        className={`fixed inset-0 z-50 lg:hidden ${open ? "visible" : "invisible"}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="მენიუ"
+        aria-hidden={!open}
+      >
+        <button
+          type="button"
+          aria-label="მენიუს დახურვა"
+          tabIndex={open ? 0 : -1}
+          onClick={() => setOpen(false)}
+          className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+        />
         <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="მენიუ"
+          className={`absolute inset-y-0 left-0 w-[min(86vw,320px)] overflow-y-auto rounded-r-3xl bg-sidebar pb-[env(safe-area-inset-bottom)] shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
-          <button
-            type="button"
-            aria-label="მენიუს დახურვა"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-black/50"
-          />
-          <div className="absolute inset-y-0 left-0 w-[min(86vw,320px)] overflow-y-auto bg-sidebar pb-[env(safe-area-inset-bottom)]">
-            <SidebarBody items={items} onGo={() => setOpen(false)} />
-          </div>
+          <SidebarBody items={items} onGo={() => setOpen(false)} user={{ name: userName, role }} />
         </div>
-      )}
+      </div>
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">

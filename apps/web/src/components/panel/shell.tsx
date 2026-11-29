@@ -10,8 +10,8 @@ export function PageHead({
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {sub && <p className="text-muted">{sub}</p>}
         <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">{title}</h1>
+        {sub && <p className="mt-0.5 text-muted">{sub}</p>}
       </div>
       {action}
     </div>

@@ -62,9 +62,7 @@ export function AccountMenu({ me }: { me: AccountSummary }) {
           </span>
           <span className="min-w-0 flex-1">
             <b className="block">ადმინ პანელი</b>
-            <span className="block truncate text-sm text-white/75">
-              პროდუქტები და შეკვეთები
-            </span>
+            <span className="block truncate text-sm text-white/75">პროდუქტები და შეკვეთები</span>
           </span>
           <IconChevron />
         </Link>
