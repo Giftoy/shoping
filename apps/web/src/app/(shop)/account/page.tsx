@@ -1,53 +1,26 @@
-import { listMyOrders } from "@kokrochina/api";
-import { formatGel } from "@kokrochina/core";
-import { getDb } from "@kokrochina/db";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { EmptyState } from "@/components/empty-state";
-import { IconBox } from "@/components/icons";
-import { card, Pill } from "@/components/panel/shell";
-import { date, ORDER_STATUS } from "@/lib/labels";
-import { needUser } from "@/server/guards";
+import { AccountHello, AccountMenu } from "@/components/account-menu";
+import { getAccountSummary } from "@/server/account-summary";
 
-export const metadata: Metadata = { title: "ჩემი შეკვეთები" };
+export const metadata: Metadata = { title: "ჩემი ანგარიში" };
 
-export default async function MyOrdersPage() {
-  const actor = await needUser("/account");
-  const orders = await listMyOrders(getDb(), actor);
+/** Phones: the account's list of sections. Wider screens show it beside the orders. */
+export default async function AccountPage() {
+  const me = await getAccountSummary();
   return (
-    <>
-      {orders.length === 0 ? (
-        <EmptyState
-          icon={<IconBox />}
-          title="შეკვეთები ჯერ არ გაქვს"
-          text="პირველი შეკვეთის შემდეგ აქ ნახავ მის სტატუსს."
-        />
-      ) : (
-        <div className="grid gap-3">
-          {orders.map((o) => {
-            const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "neutral" as const];
-            const items = o.items;
-            return (
-              <Link
-                key={o.id}
-                href={`/orders/${o.id}`}
-                className={`${card} grid gap-1 hover:border-ink`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <b>
-                    #{o.number} · {date(o.createdAt)}
-                  </b>
-                  <Pill tone={tone}>{label}</Pill>
-                </div>
-                <p className="text-[15px] text-muted">
-                  {items.map((i) => `${i.productName} (${i.label})`).join(", ")}
-                </p>
-                <p className="font-extrabold">{formatGel(o.total)}</p>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </>
+    <div className="grid gap-5">
+      <div className="lg:hidden">
+        <AccountHello me={me} />
+      </div>
+      <div className="lg:hidden">
+        <AccountMenu me={me} />
+      </div>
+      <div className="max-lg:hidden">
+        <h1 className="text-[clamp(24px,3.2vw,34px)] leading-tight font-extrabold">
+          გამარჯობა, {me.name.split(" ")[0]}
+        </h1>
+        <p className="mt-2 text-muted">აირჩიე განყოფილება მარცხენა სიიდან.</p>
+      </div>
+    </div>
   );
 }

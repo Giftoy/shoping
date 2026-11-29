@@ -237,3 +237,17 @@ export const IconAlert = () => (
     <path d="M12 10v4M12 17v.01" />
   </svg>
 );
+export const IconPhone = () => (
+  <svg {...base}>
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+    {p("M11 18.5h2")}
+  </svg>
+);
+export const IconLogout = () => (
+  <svg {...base}>{p("M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10")}</svg>
+);
+export const IconChevronLeft = () => (
+  <svg {...base} width={20} height={20}>
+    {p("m15 6-6 6 6 6")}
+  </svg>
+);
