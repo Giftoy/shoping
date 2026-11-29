@@ -174,32 +174,26 @@ export default async function HomePage() {
         </section>
       )}
 
-      <div className="h-[clamp(28px,4vw,52px)]" />
-      <div className="bg-card">
-        <div className="wrap flex flex-wrap items-center gap-4 py-3.5">
-          <span className="inline-flex min-h-10 items-center rounded-full bg-lav px-3.5 text-sm font-bold text-brand">
-            ✓ ჩემი ტელეფონი
-          </span>
-          {device ? (
-            <>
-              <strong className="text-[17px]">{device.name}</strong>
-              <span className="text-[15px] text-muted">აქსესუარებზე ვაჩვენებთ, ერგება თუ არა.</span>
-            </>
-          ) : (
-            <span className="text-[15px] text-muted">
-              მიუთითე შენი მოდელი და ყველა ქეისზე და მინაზე დაინახავ, ერგება თუ არა.
-            </span>
-          )}
+      <section className="wrap pt-[clamp(28px,4vw,52px)]">
+        <div className="grid gap-3 rounded-[20px] bg-card p-4 sm:flex sm:items-center sm:gap-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-extrabold">ჩემი ტელეფონი{device ? `: ${device.name}` : ""}</h2>
+            <p className="text-sm text-muted">
+              {device
+                ? "ყველა აქსესუარზე ვაჩვენებთ, ერგება თუ არა."
+                : "აირჩიე მოდელი და ქეისებზე და მინებზე დაინახავ, ერგება თუ არა."}
+            </p>
+          </div>
           <DevicePicker models={models} current={device?.slug} />
         </div>
-      </div>
+      </section>
 
       <section id="bundles" className="wrap py-[clamp(24px,4vw,52px)]">
         <div className="mb-[18px]">
           <h2 className={h2}>მზა ნაკრებები</h2>
           <p className="text-muted">ტელეფონი და მისი აქსესუარები ერთად, ერთი დაჭერით კალათაში</p>
         </div>
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+        <div className="-mx-[max(4vw,16px)] flex snap-x snap-mandatory scroll-px-[max(4vw,16px)] gap-3 overflow-x-auto px-[max(4vw,16px)] pb-2 [scrollbar-width:none] sm:gap-4">
           {bundles.map((b) => {
             const items = b.items.map((i) => i.product);
             const sum = items.reduce((a, p) => a + displayPrice(p), 0);

@@ -3,7 +3,7 @@ import { Button, buttonClass } from "@kokrochina/ui";
 import { startTransition, useActionState } from "react";
 import type { FormState } from "@/server/result";
 
-export const field = "w-full rounded-xl border border-line bg-bg px-4 py-3";
+export const field = "w-full rounded-xl border border-line bg-bg px-4 py-3 text-base";
 export const labelCls = "grid gap-1 text-sm font-bold";
 
 /** A form bound to a server action that returns FormState; shows the error or success line. */

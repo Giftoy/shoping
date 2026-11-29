@@ -105,7 +105,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped below
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <div className="wrap grid gap-10 py-[clamp(24px,4vw,52px)] md:grid-cols-[1.1fr_1fr]">
+      <div className="wrap grid gap-6 py-[clamp(16px,4vw,52px)] max-md:pb-24 md:grid-cols-[1.1fr_1fr] md:gap-10">
         {product.images.length > 0 ? (
           <Gallery name={product.name} ids={product.images.map((i) => i.mediaId)} />
         ) : (

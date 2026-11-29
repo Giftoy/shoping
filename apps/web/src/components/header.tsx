@@ -61,8 +61,8 @@ export async function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="wrap flex h-[68px] items-center gap-2 md:h-[84px] md:gap-8">
+      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur max-md:border-transparent">
+        <div className="wrap flex h-[60px] items-center gap-2 md:h-[84px] md:gap-8">
           <Link
             href="/"
             aria-label="კოკროჭინა, მთავარი"
@@ -103,9 +103,6 @@ export async function Header() {
               {badge(count)}
             </Link>
           </nav>
-        </div>
-        <div className="wrap pb-2.5 md:hidden">
-          <Search />
         </div>
         <nav aria-label="კატეგორიები" className="hidden border-t border-line md:block">
           <div className="wrap flex h-14 items-center gap-1 text-[15px]">
@@ -156,6 +153,9 @@ export async function Header() {
           </div>
         </nav>
       </header>
+      <div className="wrap pt-2.5 md:hidden">
+        <Search />
+      </div>
       <TabBar count={favs.length} signedIn={Boolean(actor)} />
     </>
   );

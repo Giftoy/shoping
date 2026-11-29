@@ -12,13 +12,13 @@ export function DevicePicker({
 }) {
   const [pending, start] = useTransition();
   return (
-    <label className="ml-auto inline-flex items-center gap-2 text-sm">
+    <label className="flex w-full items-center gap-2 text-sm sm:ml-auto sm:w-auto">
       <span className="sr-only">ჩემი ტელეფონი</span>
       <select
         value={current ?? ""}
         disabled={pending}
         onChange={(e) => start(() => setDeviceAction(e.target.value))}
-        className="min-h-11 cursor-pointer rounded-full border border-line bg-bg px-4 text-[15px] font-bold"
+        className="min-h-11 w-full cursor-pointer rounded-full border border-line bg-bg px-4 text-base font-bold"
       >
         {!current && <option value="">აირჩიე შენი ტელეფონი…</option>}
         {models.map((m) => (

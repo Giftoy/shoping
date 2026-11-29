@@ -108,18 +108,36 @@ export function BuyBox({
 
       <Button
         variant="brand"
-        className="mt-5 w-full"
+        className="mt-5 w-full max-md:hidden"
         disabled={!selected || pending}
         onClick={() => add()}
       >
-        {added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
+        {!selected ? "ამოიწურა" : added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
       </Button>
+      {/* Phones: price and the buy button stay on screen above the bottom menu. */}
+      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t border-line bg-bg/95 px-4 py-2.5 backdrop-blur md:hidden">
+        <div className="min-w-0">
+          <b className={`block text-xl leading-tight font-extrabold ${was ? "text-sale" : ""}`}>
+            {formatGel(final)}
+          </b>
+          {v && <small className="block truncate text-xs text-muted">{v.label}</small>}
+        </div>
+        <Button
+          variant="primary"
+          size="md"
+          className="ml-auto flex-1"
+          disabled={!selected || pending}
+          onClick={() => add()}
+        >
+          {!selected ? "ამოიწურა" : added ? "✓ კალათაშია" : pending ? "ვამატებ…" : "კალათაში დამატება"}
+        </Button>
+      </div>
       {installmentMonths > 0 && (
         <button
           type="button"
           disabled={!selected || pending}
           onClick={() => add(() => router.push("/checkout?pay=installment"))}
-          className={buttonClass("secondary", "mt-2 w-full")}
+          className={buttonClass("secondary", "mt-5 w-full md:mt-2")}
         >
           <IconCalendar /> განვადებით ყიდვა
         </button>

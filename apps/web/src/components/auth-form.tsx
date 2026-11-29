@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-const input = "w-full rounded-xl border border-line bg-bg px-4 py-3";
+const input = "w-full rounded-xl border border-line bg-bg px-4 py-3 text-base";
 
 const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "ელფოსტა ან პაროლი არასწორია",
