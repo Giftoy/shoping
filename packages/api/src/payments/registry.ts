@@ -21,3 +21,13 @@ export function getProvider(name = process.env.PAYMENT_PROVIDER ?? "test"): Paym
   }
   throw new AppError("NOT_FOUND", `payment provider "${name}" is not configured`);
 }
+
+/** True when an online payment provider (bank or test bank) can be used right now. */
+export function paymentsReady(): boolean {
+  try {
+    getProvider();
+    return true;
+  } catch {
+    return false;
+  }
+}

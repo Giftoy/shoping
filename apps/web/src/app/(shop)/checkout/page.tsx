@@ -1,3 +1,4 @@
+import { paymentsReady } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -28,6 +29,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           shop={shop}
           subtotal={summary.subtotal}
           initialPay={pay === "installment" && shop.installmentEnabled ? "installment" : undefined}
+          onlinePay={paymentsReady()}
         />
       </div>
       <aside className="h-fit rounded-[20px] border border-line p-5">

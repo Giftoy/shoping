@@ -75,12 +75,15 @@ export function CheckoutForm({
   shop,
   subtotal,
   initialPay,
+  onlinePay = true,
 }: {
   idempotencyKey: string;
   defaults?: { name?: string };
   shop: Shop;
   subtotal: number;
   initialPay?: Pay;
+  /** False while no bank is connected: card payment is not offered. */
+  onlinePay?: boolean;
 }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(
     checkoutAction,
@@ -91,7 +94,9 @@ export function CheckoutForm({
   const [how, setHow] = useState<"courier" | "pickup">(
     f?.fulfillment === "pickup" && shop.pickupEnabled ? "pickup" : "courier",
   );
-  const [pay, setPay] = useState<Pay>((f?.paymentMethod as Pay) ?? initialPay ?? "card");
+  const [pay, setPay] = useState<Pay>(
+    (f?.paymentMethod as Pay) ?? initialPay ?? (onlinePay ? "card" : "cash"),
+  );
   const [contact, setContact] = useState({
     name: f?.customerName ?? defaults?.name ?? "",
     phone: f?.phone ?? "",
@@ -114,7 +119,16 @@ export function CheckoutForm({
   }
 
   const payOptions: [Pay, string, string, React.ReactNode][] = [
-    ["card", "ბარათით ონლაინ", "Visa / Mastercard, უსაფრთხო გვერდზე", <IconCard key="c" />],
+    ...(onlinePay
+      ? [
+          [
+            "card",
+            "ბარათით ონლაინ",
+            "Visa / Mastercard, უსაფრთხო გვერდზე",
+            <IconCard key="c" />,
+          ] as [Pay, string, string, React.ReactNode],
+        ]
+      : []),
     [
       "cash",
       how === "pickup" ? "გადახდა მაღაზიაში" : "გადახდა კურიერთან",
@@ -136,7 +150,9 @@ export function CheckoutForm({
           [
             "installment",
             "განვადება",
-            `${shop.installmentMonths} თვემდე, ონლაინ განაცხადით`,
+            onlinePay
+              ? `${shop.installmentMonths} თვემდე, ონლაინ განაცხადით`
+              : `${shop.installmentMonths} თვემდე, განაცხადისთვის დაგიკავშირდებით`,
             <IconCalendar key="i" />,
           ] as [Pay, string, string, React.ReactNode],
         ]

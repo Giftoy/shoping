@@ -3,6 +3,7 @@ import {
   getOrder,
   getProvider,
   handleWebhook,
+  paymentsReady,
   placeOrder,
   signTestWebhook,
   startPayment,
@@ -55,8 +56,11 @@ export async function checkoutAction(_prev: CheckoutState, form: FormData): Prom
   if (!actor) await rememberGuestOrder(orderId);
 
   let payUrl: string | null = null;
-  if (fields.paymentMethod === "card" || fields.paymentMethod === "installment") {
-    // If no payment provider is configured yet the order still exists: the order page offers "pay".
+  if (
+    (fields.paymentMethod === "card" || fields.paymentMethod === "installment") &&
+    paymentsReady()
+  ) {
+    // If starting the payment fails the order still exists: the order page offers "pay".
     payUrl = await startPayment(db, getProvider(), orderId)
       .then((r) => new URL(r.redirectUrl).pathname)
       .catch((err) => {

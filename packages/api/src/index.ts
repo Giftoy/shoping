@@ -10,7 +10,7 @@ export {
 } from "./actor";
 export { AppError, type ErrorCode, toAppError } from "./errors";
 export type { PaymentProvider, WebhookEvent } from "./payments/provider";
-export { getProvider } from "./payments/registry";
+export { getProvider, paymentsReady } from "./payments/registry";
 export { sign as signTestWebhook } from "./payments/test-provider";
 export * from "./schemas";
 export * from "./services/account";

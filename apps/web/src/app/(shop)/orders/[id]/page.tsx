@@ -1,4 +1,4 @@
-import { getOrder, toAppError } from "@kokrochina/api";
+import { getOrder, paymentsReady, toAppError } from "@kokrochina/api";
 import { formatGel } from "@kokrochina/core";
 import { getDb } from "@kokrochina/db";
 import { Button, buttonClass } from "@kokrochina/ui";
@@ -35,9 +35,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
     if (toAppError(err)?.code === "NOT_FOUND" || toAppError(err)?.code === "VALIDATION") notFound();
     throw err;
   }
-  const canPay =
-    order.status === "pending" &&
-    (order.paymentMethod === "card" || order.paymentMethod === "installment");
+  const online = order.paymentMethod === "card" || order.paymentMethod === "installment";
+  // Without a connected bank an online-payment order waits for the shop to call.
+  const canPay = order.status === "pending" && online && paymentsReady();
   const placed = order.status === "paid" || (order.status === "pending" && !canPay);
   const trade = order.tradeIns[0];
 
@@ -59,7 +59,11 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
               ? `გაიტანე მაღაზიიდან: ${shop.pickupAddress}${shop.pickupHours ? ` (${shop.pickupHours})` : ""}. მზადყოფნისას დაგიკავშირდებით.`
               : order.paymentMethod === "cash"
                 ? `გადაიხდი კურიერთან. ${shop.courierNote}.`
-                : `კურიერი მოგიტანს. ${shop.courierNote}.`}
+                : online && order.status === "pending"
+                  ? order.paymentMethod === "installment"
+                    ? "განვადების გასაფორმებლად მალე დაგიკავშირდებით."
+                    : "გადახდის დეტალებისთვის მალე დაგიკავშირდებით."
+                  : `კურიერი მოგიტანს. ${shop.courierNote}.`}
           </p>
           {order.paymentMethod === "transfer" && shop.transferDetails && (
             <div className="mt-4 w-full max-w-md rounded-2xl border border-line bg-bg p-4 text-left text-[15px]">
